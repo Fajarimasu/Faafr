@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mas Bolo: Arena Kendali Motor DC & Servo Dasar (3D Interaktif)</title>
+  <style>
+    :root {
+      --bg-main: #070b14;
+      --bg-card: #0e1525;
+      --bg-subcard: #131c31;
+      --border-color: #1f2d4a;
+      --cyan-title: #00d8ff;
+      --text-primary: #f1f5f9;
+      --text-muted: #94a3b8;
+      --amber-accent: #f59e0b;
+      --green-btn: #15803d;
+      --green-btn-border: #22c55e;
+      --teal-btn: #0e7490;
+      --teal-btn-border: #06b6d4;
+      --slate-btn: #1e293b;
+      --slate-btn-border: #475569;
+      --orange-btn: #b45309;
+      --orange-btn-border: #f59e0b;
+      --red-btn: #b91c1c;
+      --red-btn-border: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header-card {
+      background: linear-gradient(135deg, #0d1526 0%, #111b30 100%);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px 24px;
+    }
+
+    .header-card h1 {
+      color: var(--cyan-title);
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: 0.2px;
+    }
+
+    .header-card p {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    /* Main 2-Column Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-title {
+      color: var(--cyan-title);
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* Left 3D Viewport */
+    .viewport-wrapper {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      min-height: 380px;
+      background: radial-gradient(circle at center, #0e1729 0%, #070b13 100%);
+      border: 1px solid #233252;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: grab;
+    }
+
+    .viewport-wrapper:active {
+      cursor: grabbing;
+    }
+
+    #motor3dCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .overlay-badges {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .badge-pill {
+      background: rgba(10, 17, 32, 0.85);
+      border: 1px solid #2b3d63;
+      color: #e2e8f0;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      width: fit-content;
+      backdrop-filter: blur(4px);
+    }
+
+    .telemetry-strip {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(9, 14, 26, 0.85);
+      border: 1px solid #1e2d4a;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.76rem;
+      color: #93c5fd;
+      pointer-events: none;
+    }
+
+    .controls-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      background-color: #162238;
+      border: 1px solid #2f446e;
+      color: #e2e8f0;
+      padding: 9px 6px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      background-color: #213354;
+      border-color: var(--cyan-title);
+      color: #fff;
+    }
+
+    /* Right Navigation & Content */
+    .summary-box {
+      background-color: var(--bg-subcard);
+      border: 1px solid #263759;
+      border-radius: 9px;
+      padding: 14px 16px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .summary-box h3 {
+      color: var(--amber-accent);
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+
+    .summary-box ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .code-chip {
+      background: #09101f;
+      border: 1px solid #283a5e;
+      color: #7dd3fc;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.8rem;
+    }
+
+    .menu-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .menu-btn {
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .menu-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.1);
+    }
+
+    .menu-btn strong {
+      font-size: 0.94rem;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+
+    .menu-btn span {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .btn-green { background: linear-gradient(90deg, #14532d, #15803d); border: 1px solid var(--green-btn-border); }
+    .btn-teal  { background: linear-gradient(90deg, #164e63, #0e7490); border: 1px solid var(--teal-btn-border); }
+    .btn-slate { background: linear-gradient(90deg, #1e293b, #283548); border: 1px solid var(--slate-btn-border); }
+    .btn-amber { background: linear-gradient(90deg, #78350f, #b45309); border: 1px solid var(--orange-btn-border); }
+    .btn-red   { background: linear-gradient(90deg, #7f1d1d, #b91c1c); border: 1px solid var(--red-btn-border); }
+
+    /* Sub-view styles */
+    .subview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #223152;
+    }
+
+    .back-btn {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      border-color: var(--cyan-title);
+    }
+
+    .content-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .card-box {
+      background: #131c31;
+      border: 1px solid #253659;
+      border-radius: 8px;
+      padding: 13px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .card-box h4 {
+      color: var(--cyan-title);
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+
+    .formula-box {
+      background: #080d1a;
+      border-left: 3px solid var(--amber-accent);
+      padding: 8px 12px;
+      margin: 8px 0;
+      font-family: 'Consolas', monospace;
+      font-size: 0.83rem;
+      color: #fde68a;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pill-btn {
+      background: #0e7490;
+      border: 1px solid #06b6d4;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-btn.warn {
+      background: #b45309;
+      border-color: #f59e0b;
+    }
+
+    .pill-btn.success {
+      background: #15803d;
+      border-color: #22c55e;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+    }
+
+    .input-group input[type="number"],
+    .input-group input[type="range"] {
+      width: 100%;
+      background: #09101f;
+      border: 1px solid #2b3e63;
+      color: #f1f5f9;
+      padding: 5px 8px;
+      border-radius: 5px;
+    }
+
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #0e1628;
+      border: 1px solid #2a3c61;
+      color: #e2e8f0;
+      padding: 9px 12px;
+      border-radius: 6px;
+      margin-top: 6px;
+      cursor: pointer;
+      font-size: 0.83rem;
+    }
+
+    .quiz-option:hover {
+      border-color: var(--cyan-title);
+      background: #16223d;
+    }
+
+    .quiz-option.correct {
+      background: rgba(21, 128, 61, 0.35);
+      border-color: #22c55e;
+      color: #bbf7d0;
+    }
+
+    .quiz-option.wrong {
+      background: rgba(185, 28, 28, 0.35);
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+
+    #scopeCanvas {
+      width: 100%;
+      height: 130px;
+      background: #070b14;
+      border: 1px solid #233354;
+      border-radius: 6px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- HEADER -->
+    <header class="header-card">
+      <h1>Mas Bolo: Arena Kendali Motor DC &amp; Servo Dasar (3D Interaktif)</h1>
+      <p>Media belajar visual 3D, simulator fisika closed-loop &amp; osiloskop PID real-time, kalkulator rumus pulse/Hz/DDA, &amp; bank soal lengkap persiapan UAS.</p>
+    </header>
+
+    <!-- MAIN GRID -->
+    <main class="main-grid">
+      <!-- LEFT PANEL: 3D MODEL VIEWPORT -->
+      <section class="panel-card">
+        <div class="panel-title">MODEL 3D SISTEM CLOSED-LOOP (MOTOR DC 12V + ENCODER 4 LUBANG)</div>
+
+        <div class="viewport-wrapper" id="viewportWrapper">
+          <div class="overlay-badges">
+            <div class="badge-pill">Sistem Servo Dasar: Pulse Feedback = Pulse Interpolator</div>
+            <div class="badge-pill">Encoder Akrilik 4 Lubang (PPR = 4) + Beban Inersia Poros</div>
+          </div>
+
+          <canvas id="motor3dCanvas"></canvas>
+
+          <div class="telemetry-strip" id="telemetryStrip">
+            <span>SP: <b id="telSP">0</b> pulse</span>
+            <span>FB: <b id="telFB">0</b> pulse</span>
+            <span>Err: <b id="telErr">0</b></span>
+            <span>Speed: <b id="telRPM">0</b> RPM</span>
+            <span>Freq: <b id="telHz">0.0</b> Hz</span>
+            <span>Sensor: <b id="telOpto">LOW</b></span>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <button class="ctrl-btn" id="btnRotLeft">&lt; Putar Kiri</button>
+          <button class="ctrl-btn" id="btnRotRight">Putar Kanan &gt;</button>
+          <button class="ctrl-btn" id="btnZoomIn">Zoom +</button>
+          <button class="ctrl-btn" id="btnZoomOut">Zoom -</button>
+          <button class="ctrl-btn" id="btnReset3d">Reset 3D</button>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: NAVIGATION & INTERACTIVE MODULES -->
+      <section class="panel-card">
+        <div class="panel-title" id="rightPanelTitle">NAVIGASI UTAMA PERSIAPAN UAS</div>
+        <div id="rightPanelBody"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE FISIKA MOTOR DC + ENCODER 4 LUBANG + CLOSED-LOOP PID
+    // =========================================================================
+    const simState = {
+      // Kamera 3D (sudut awal langsung menampilkan keseluruhan rakitan dengan jelas)
+      camYaw: -0.58,
+      camPitch: 0.36,
+      camZoom: 1.05,
+      isDragging: false,
+      lastMouseX: 0,
+      lastMouseY: 0,
+
+      // Fisika Motor & Kontrol Closed-Loop
+      theta: 0.2,            // Posisi sudut poros (radian)
+      omega: 0,              // Kecepatan sudut (rad/s)
+      inertia: 1.2,          // Massa beban inersia pada poros
+      damping: 1.8,          // Redaman mekanik
+      spPulses: 16,          // Target pulse dari Interpolator (demo awal 4 putaran = 16 pulse)
+      fbPulses: 0,           // Pulse feedback terbaca dari encoder 4 lubang
+      lastSlotIndex: 0,      // Tracking deteksi lubang encoder
+      optoState: false,      // Status cahaya sensor optocoupler (HIGH/LOW)
+
+      // Parameter PID
+      kp: 4.5,
+      ki: 0.8,
+      kd: 1.2,
+      integralErr: 0,
+      prevErr: 0,
+      pwmDuty: 0,            // -100% s/d +100%
+
+      // Riwayat Osiloskop
+      scopeHistory: [],
+      quizScore: 0,
+      quizAnswered: {}
+    };
+
+    // =========================================================================
+    // 2. MESIN RENDER 3D MANDIRI (ZERO-DEPENDENCY HTML5 CANVAS 3D)
+    //    Menjamin model motor langsung tampil pada frame pertama tanpa CDN!
+    // =========================================================================
+    const canvas = document.getElementById('motor3dCanvas');
+    const ctx = canvas.getContext('2d');
+    const wrapper = document.getElementById('viewportWrapper');
+
+    function resize3DCanvas() {
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(rect.width, 320);
+      const h = Math.max(rect.height, 320);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // ResizeObserver menjamin kanvas tidak pernah berukuran 0x0 saat initial load
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => resize3DCanvas());
+      ro.observe(wrapper);
+    }
+    window.addEventListener('resize', resize3DCanvas);
+    resize3DCanvas();
+
+    // Proyeksi titik 3D (x, y, z) ke koordinat layar 2D + kedalaman zCam
+    function project3D(x, y, z, width, height) {
+      const cy = Math.cos(simState.camYaw);
+      const sy = Math.sin(simState.camYaw);
+      const cp = Math.cos(simState.camPitch);
+      const sp = Math.sin(simState.camPitch);
+
+      // Rotasi Yaw (sumbu Y vertikal)
+      const x1 = x * cy - z * sy;
+      const z1 = x * sy + z * cy;
+
+      // Rotasi Pitch (sumbu X horizontal)
+      const y2 = y * cp - z1 * sp;
+      const z2 = y * sp + z1 * cp;
+
+      const fov = 560 * simState.camZoom;
+      const dist = 420;
+      const scale = fov / (dist + z2);
+
+      return {
+        sx: width * 0.5 + x1 * scale,
+        sy: height * 0.54 - y2 * scale,
+        z: z2,
+        scale: scale
+      };
+    }
+
+    function drawPolygon3D(pts3D, fill, stroke, lineWidth = 1, w, h) {
+      const proj = pts3D.map(p => project3D(p[0], p[1], p[2], w, h));
+      const avgZ = proj.reduce((acc, p) => acc + p.z, 0) / proj.length;
+      return { proj, avgZ, fill, stroke, lineWidth };
+    }
+
+    // Membangun silinder 3D sepanjang sumbu X (x0 sampai x1)
+    function addCylinderX(renderList, x0, x1, radius, segments, colorSide, colorCap, rotOffset, w, h) {
+      const ring0 = [];
+      const ring1 = [];
+      for (let i = 0; i < segments; i++) {
+        const a = rotOffset + (i / segments) * Math.PI * 2;
+        const y = Math.cos(a) * radius;
+        const z = Math.sin(a) * radius;
+        ring0.push([x0, y, z]);
+        ring1.push([x1, y, z]);
+      }
+
+      for (let i = 0; i < segments; i++) {
+        const next = (i + 1) % segments;
+        const aMid = rotOffset + ((i + 0.5) / segments) * Math.PI * 2;
+        const shade = 0.72 + 0.28 * Math.sin(aMid + 0.6);
+        renderList.push(
+          drawPolygon3D(
+            [ring0[i], ring1[i], ring1[next], ring0[next]],
+            shadeColor(colorSide, shade),
+            'rgba(15, 23, 42, 0.35)',
+            0.7,
+            w, h
+          )
+        );
+      }
+
+      // Tutup kiri & kanan
+      renderList.push(drawPolygon3D(ring0.slice().reverse(), colorCap, '#1e293b', 1, w, h));
+      renderList.push(drawPolygon3D(ring1, colorCap, '#1e293b', 1, w, h));
+    }
+
+    function shadeColor(hex, factor) {
+      const num = parseInt(hex.replace('#', ''), 16);
+      const r = Math.min(255, Math.floor(((num >> 16) & 255) * factor));
+      const g = Math.min(255, Math.floor(((num >> 8) & 255) * factor));
+      const b = Math.min(255, Math.floor((num & 255) * factor));
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function render3DScene() {
+      const w = wrapper.clientWidth || 560;
+      const h = wrapper.clientHeight || 460;
+      ctx.clearRect(0, 0, w, h);
+
+      const renderList = [];
+
+      // 1. Baseplate / Papan Dudukan Sistem
+      const baseY = -68;
+      renderList.push(
+        drawPolygon3D(
+          [[-175, baseY, -105], [175, baseY, -105], [175, baseY, 105], [-175, baseY, 105]],
+          '#111b2e',
+          '#2b416b',
+          1.4,
+          w, h
+        )
+      );
+
+      // Grid garis pada baseplate
+      for (let gx = -150; gx <= 150; gx += 30) {
+        const p1 = project3D(gx, baseY + 0.5, -100, w, h);
+        const p2 = project3D(gx, baseY + 0.5, 100, w, h);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(p1.sx, p1.sy);
+        ctx.lineTo(p2.sx, p2.sy);
+        ctx.stroke();
+      }
+
+      // 2. Modul 2 Mikrokontroler (Interpolator + PID) di belakang baseplate
+      const mcuBox = [
+        [-145, baseY + 1, -88], [-35, baseY + 1, -88], [-35, baseY + 1, -38], [-145, baseY + 1, -38],
+        [-145, baseY + 10, -88], [-35, baseY + 10, -88], [-35, baseY + 10, -38], [-145, baseY + 10, -38]
+      ];
+      renderList.push(drawPolygon3D([mcuBox[4], mcuBox[5], mcuBox[6], mcuBox[7]], '#1e3a5f', '#38bdf8', 1, w, h));
+      renderList.push(drawPolygon3D([mcuBox[3], mcuBox[2], mcuBox[6], mcuBox[7]], '#152a45', '#38bdf8', 1, w, h));
+      renderList.push(drawPolygon3D([mcuBox[1], mcuBox[2], mcuBox[6], mcuBox[5]], '#0f2036', '#38bdf8', 1, w, h));
+
+      // 3. Bracket Dudukan Motor DC 12V
+      renderList.push(
+        drawPolygon3D(
+          [[-48, baseY, -34], [-36, baseY, -34], [-36, 28, -34], [-48, 28, -34]],
+          '#334155', '#64748b', 1, w, h
+        )
+      );
+      renderList.push(
+        drawPolygon3D(
+          [[-48, baseY, 34], [-36, baseY, 34], [-36, 28, 34], [-48, 28, 34]],
+          '#334155', '#64748b', 1, w, h
+        )
+      );
+
+      // 4. Bodi Motor DC 12V (kiri: x = -140 sampai x = -42)
+      addCylinderX(renderList, -140, -42, 34, 20, '#475569', '#334155', 0, w, h);
+      // Endbell belakang motor + terminal merah/hitam
+      addCylinderX(renderList, -150, -140, 26, 16, '#1e293b', '#0f172a', 0, w, h);
+      // Bos bearing depan motor
+      addCylinderX(renderList, -42, -30, 13, 14, '#94a3b8', '#cbd5e1', 0, w, h);
+
+      // 5. Poros Utama Motor (berputar sesuai simState.theta)
+      addCylinderX(renderList, -30, 128, 5.5, 12, '#cbd5e1', '#f8fafc', simState.theta, w, h);
+
+      // 6. Piringan Encoder Akrilik 4 Lubang (PPR = 4) di posisi x = 35..40
+      const discX0 = 34;
+      const discX1 = 39;
+      const discR = 46;
+      const segs = 28;
+      const ringA = [];
+      const ringB = [];
+      for (let i = 0; i < segs; i++) {
+        const ang = simState.theta + (i / segs) * Math.PI * 2;
+        ringA.push([discX0, Math.cos(ang) * discR, Math.sin(ang) * discR]);
+        ringB.push([discX1, Math.cos(ang) * discR, Math.sin(ang) * discR]);
+      }
+      renderList.push(drawPolygon3D(ringA, 'rgba(14, 165, 233, 0.34)', '#38bdf8', 1.3, w, h));
+      renderList.push(drawPolygon3D(ringB, 'rgba(56, 189, 248, 0.28)', '#7dd3fc', 1.3, w, h));
+
+      // 4 Lubang Encoder Akrilik (0°, 90°, 180°, 270°) yang ikut berputar
+      const holeOrbitR = 30;
+      const holeR = 7.5;
+      for (let hIdx = 0; hIdx < 4; hIdx++) {
+        const hAng = simState.theta + hIdx * (Math.PI / 2);
+        const hy = Math.cos(hAng) * holeOrbitR;
+        const hz = Math.sin(hAng) * holeOrbitR;
+        const holePts = [];
+        for (let k = 0; k < 12; k++) {
+          const ka = (k / 12) * Math.PI * 2;
+          holePts.push([discX1 + 0.4, hy + Math.cos(ka) * holeR, hz + Math.sin(ka) * holeR]);
+        }
+        renderList.push(drawPolygon3D(holePts, '#070b14', '#e0f2fe', 1.2, w, h));
+      }
+
+      // 7. Sensor Optocoupler U-Slot di bagian atas piringan encoder
+      renderList.push(
+        drawPolygon3D(
+          [[24, 24, -10], [49, 24, -10], [49, 58, -10], [24, 58, -10]],
+          '#1e293b', '#f59e0b', 1.2, w, h
+        )
+      );
+      renderList.push(
+        drawPolygon3D(
+          [[24, 24, 10], [49, 24, 10], [49, 58, 10], [24, 58, 10]],
+          '#0f172a', '#f59e0b', 1.2, w, h
+        )
+      );
+      // Tiang penyangga optocoupler ke baseplate
+      renderList.push(
+        drawPolygon3D(
+          [[31, baseY, 12], [42, baseY, 12], [42, 42, 12], [31, 42, 12]],
+          '#334155', '#64748b', 1, w, h
+        )
+      );
+
+      // 8. Beban Inersia Poros (Flywheel Kuningan/Emas) di ujung poros x = 96..118
+      addCylinderX(renderList, 96, 118, 28, 20, '#d97706', '#f59e0b', simState.theta, w, h);
+
+      // Penanda garis radial pada Beban Inersia agar arah & kecepatan putar jelas terlihat
+      const markY = Math.cos(simState.theta) * 25;
+      const markZ = Math.sin(simState.theta) * 25;
+      renderList.push(
+        drawPolygon3D(
+          [[118.5, 0, 0], [118.5, markY, markZ], [118.5, Math.cos(simState.theta + 0.25) * 25, Math.sin(simState.theta + 0.25) * 25]],
+          '#ef4444', '#ffffff', 1, w, h
+        )
+      );
+
+      // Urutkan polygon dari belakang ke depan (Painter's Algorithm)
+      renderList.sort((a, b) => b.avgZ - a.avgZ);
+
+      for (const item of renderList) {
+        ctx.beginPath();
+        item.proj.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.sx, p.sy);
+          else ctx.lineTo(p.sx, p.sy);
+        });
+        ctx.closePath();
+        ctx.fillStyle = item.fill;
+        ctx.fill();
+        if (item.stroke) {
+          ctx.strokeStyle = item.stroke;
+          ctx.lineWidth = item.lineWidth;
+          ctx.stroke();
+        }
+      }
+
+      // 9. Kabel Common GND (Hijau-Kuning) & Sinar Sensor Optocoupler
+      const gnd1 = project3D(-90, baseY + 4, -38, w, h);
+      const gnd2 = project3D(-40, baseY + 4, 25, w, h);
+      const gnd3 = project3D(36, baseY + 4, 15, w, h);
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      ctx.moveTo(gnd1.sx, gnd1.sy);
+      ctx.lineTo(gnd2.sx, gnd2.sy);
+      ctx.lineTo(gnd3.sx, gnd3.sy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Sinar laser IR Optocoupler menembus lubang encoder
+      const beamA = project3D(36.5, 30, -9, w, h);
+      const beamB = project3D(36.5, 30, 9, w, h);
+      ctx.strokeStyle = simState.optoState ? '#00ffcc' : '#ef4444';
+      ctx.lineWidth = simState.optoState ? 3.5 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(beamA.sx, beamA.sy);
+      ctx.lineTo(beamB.sx, beamB.sy);
+      ctx.stroke();
+
+      // Label komponen 3D langsung di kanvas
+      drawLabel3D('Motor DC 12V', -92, 44, 0, '#e2e8f0', w, h);
+      drawLabel3D('Encoder Akrilik (4 Lubang)', 36, 68, 0, '#38bdf8', w, h);
+      drawLabel3D('Beban Inersia', 108, 38, 0, '#fbbf24', w, h);
+      drawLabel3D('2-MCU + Common GND', -90, baseY + 18, -62, '#4ade80', w, h);
+    }
+
+    function drawLabel3D(text, x, y, z, color, w, h) {
+      const p = project3D(x, y, z, w, h);
+      ctx.font = '600 11px Segoe UI, sans-serif';
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, p.sx, p.sy);
+    }
+
+    // =========================================================================
+    // 3. LOOP SIMULASI FISIKA CLOSED-LOOP & DETEKSI PULSE ENCODER (PPR = 4)
+    // =========================================================================
+    let lastTime = performance.now();
+
+    function stepPhysics(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      // Hitung Pulse Feedback dari sudut poros (4 lubang per 2*PI radian)
+      const currentPulse = Math.round((simState.theta / (Math.PI * 2)) * 4);
+      simState.fbPulses = currentPulse;
+
+      // Status optocoupler: HIGH jika salah satu dari 4 lubang sejajar di puncak (cos(4*theta) > 0.65)
+      simState.optoState = Math.cos(4 * simState.theta) > 0.65;
+
+      // Kontroler PID Closed-Loop: Error = SP - FB
+      const error = simState.spPulses - simState.fbPulses;
+      simState.integralErr = Math.max(-25, Math.min(25, simState.integralErr + error * dt));
+      const derivative = (error - simState.prevErr) / Math.max(dt, 0.001);
+      simState.prevErr = error;
+
+      let controlOutput =
+        simState.kp * error +
+        simState.ki * simState.integralErr +
+        simState.kd * derivative;
+
+      // Batasi tegangan/PWM motor (-100% s/d +100%)
+      controlOutput = Math.max(-100, Math.min(100, controlOutput));
+      simState.pwmDuty = controlOutput;
+
+      // Persamaan Dinamika Rotasi dengan Beban Inersia Poros: J * alpha = T_motor - B * omega
+      const torque = controlOutput * 0.42;
+      const alpha = (torque - simState.damping * simState.omega) / simState.inertia;
+      simState.omega += alpha * dt;
+      simState.theta += simState.omega * dt;
+
+      // Update telemetri UI
+      const rpm = Math.abs((simState.omega * 60) / (Math.PI * 2));
+      const freqHz = (rpm * 4) / 60;
+
+      document.getElementById('telSP').textContent = simState.spPulses;
+      document.getElementById('telFB').textContent = simState.fbPulses;
+      document.getElementById('telErr').textContent = error;
+      document.getElementById('telRPM').textContent = rpm.toFixed(0);
+      document.getElementById('telHz').textContent = freqHz.toFixed(1);
+      const optoEl = document.getElementById('telOpto');
+      optoEl.textContent = simState.optoState ? 'HIGH (1)' : 'LOW (0)';
+      optoEl.style.color = simState.optoState ? '#4ade80' : '#f87171';
+
+      // Simpan data untuk Osiloskop jika sedang aktif
+      simState.scopeHistory.push({
+        sp: simState.spPulses,
+        fb: simState.fbPulses,
+        pwm: simState.pwmDuty
+      });
+      if (simState.scopeHistory.length > 180) simState.scopeHistory.shift();
+
+      render3DScene();
+      drawOscilloscopeIfVisible();
+      requestAnimationFrame(stepPhysics);
+    }
+
+    // =========================================================================
+    // 4. INTERAKSI MOUSE & TOMBOL KAMERA 3D
+    // =========================================================================
+    wrapper.addEventListener('mousedown', (e) => {
+      simState.isDragging = true;
+      simState.lastMouseX = e.clientX;
+      simState.lastMouseY = e.clientY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!simState.isDragging) return;
+      const dx = e.clientX - simState.lastMouseX;
+      const dy = e.clientY - simState.lastMouseY;
+      simState.lastMouseX = e.clientX;
+      simState.lastMouseY = e.clientY;
+      simState.camYaw += dx * 0.008;
+      simState.camPitch = Math.max(-1.1, Math.min(1.1, simState.camPitch + dy * 0.008));
+    });
+
+    window.addEventListener('mouseup', () => {
+      simState.isDragging = false;
+    });
+
+    wrapper.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      simState.camZoom = Math.max(0.55, Math.min(2.0, simState.camZoom - e.deltaY * 0.0008));
+    }, { passive: false });
+
+    document.getElementById('btnRotLeft').onclick = () => { simState.camYaw -= 0.25; };
+    document.getElementById('btnRotRight').onclick = () => { simState.camYaw += 0.25; };
+    document.getElementById('btnZoomIn').onclick = () => { simState.camZoom = Math.min(2.0, simState.camZoom + 0.15); };
+    document.getElementById('btnZoomOut').onclick = () => { simState.camZoom = Math.max(0.55, simState.camZoom - 0.15); };
+    document.getElementById('btnReset3d').onclick = () => {
+      simState.camYaw = -0.58;
+      simState.camPitch = 0.36;
+      simState.camZoom = 1.05;
+    };
+
+    // =========================================================================
+    // 5. KONTEN MATERI BAB 1-8 & BANK SOAL UAS (20 SOAL LENGKAP)
+    // =========================================================================
+    const chaptersData = [
+      {
+        bab: 'Bab 1: Konsep Dasar Servo Closed-Loop, Beban Poros & Common GND',
+        desc: 'Sistem servo dasar bekerja berdasarkan prinsip <b>Pulse Feedback = Pulse Interpolator</b>. Beban bermassa pada poros menambah momen inersia (J) sehingga membutuhkan torsi akselerasi lebih besar. Selain itu, wajib menghubungkan <b>Common GND</b> antar 2 mikrokontroler, driver motor, dan sensor encoder agar referensi tegangan logika (0V) identik.',
+        formula: 'Error (e) = Pulse_Interpolator (SP) - Pulse_Feedback (FB) -> Target Steady-State: e = 0',
+        preset: () => { simState.spPulses += 12; simState.inertia = 1.6; },
+        q: 'Mengapa Common GND wajib dipasang pada sistem kendali motor dengan 2 mikrokontroler dan driver?',
+        opts: [
+          'Agar memiliki referensi tegangan 0V yang sama sehingga sinyal pulsa & PWM terbaca akurat',
+          'Untuk menaikkan tegangan baterai 12V menjadi 24V',
+          'Supaya motor DC dapat berputar tanpa sensor encoder'
+        ],
+        ans: 0
+      },
+      {
+        bab: 'Bab 2: Encoder Akrilik 4 Lubang (PPR = 4)',
+        desc: 'Piringan encoder akrilik memiliki <b>4 lubang</b> terpisah 90° mekanik. Setiap 1 putaran penuh poros menghasilkan <b>4 pulsa (PPR = 4)</b> pada sensor optocoupler (HIGH saat cahaya menembus lubang, LOW saat terhalang akrilik).',
+        formula: '1 Putaran Poros = 4 Pulse | Sudut per Pulse = 360° / 4 = 90° mekanik',
+        preset: () => { simState.spPulses += 4; },
+        q: 'Jika piringan encoder akrilik 4 lubang berputar sebanyak 15 putaran penuh, berapa total pulsa yang dibaca sensor?',
+        opts: ['30 pulse', '60 pulse', '150 pulse'],
+        ans: 1
+      },
+      {
+        bab: 'Bab 3: Hitungan Wajib UAS (Pulse, RPM, Hz, Perioda T, Half-Period)',
+        desc: 'Untuk motor berkecepatan <b>2000 RPM</b> dengan encoder <b>4 lubang (PPR = 4)</b>, laju pulsa per menit adalah <b>2000 × 4 = 8000 pulse/min</b>. Frekuensi pulsa dalam Hertz (pulse/detik) diperoleh dengan membagi 60 detik.',
+        formula: 'Pulse/min = 2000 × 4 = 8000 pulse/min\nf = 8000 / 60 = 133.33 Hz\nPerioda T = 1 / f = 7.5 ms | Half-Period (T/2) = 3.75 ms',
+        preset: () => { simState.spPulses += 24; },
+        q: 'Berapa Half-Period (T/2) untuk membangkitkan sinyal pulsa dengan frekuensi 133.33 Hz?',
+        opts: ['7.50 ms', '3.75 ms', '1.50 ms'],
+        ans: 1
+      },
+      {
+        bab: 'Bab 4: Arsitektur 2 Mikrokontroler (Interpolator x, v, a & PID)',
+        desc: 'Tugas dibagi ke 2 MCU agar deterministik: <b>MCU 1 (Interpolator)</b> menghitung profil lintasan posisi (x), kecepatan (v), dan percepatan (a) lalu mengirim pulsa SP. <b>MCU 2 (Kontroler PID)</b> menghitung selisih SP dan FB lalu mengatur duty cycle PWM motor.',
+        formula: 'MCU 1: Trayektori (x, v, a) -> Pulsa SP | MCU 2: PID(SP - FB) -> Sinyal PWM + Dir',
+        preset: () => { simState.kp = 6.0; simState.spPulses += 16; },
+        q: 'Apa peran utama Mikrokontroler ke-2 dalam arsitektur kendali motor 2-MCU?',
+        opts: [
+          'Menjalankan algoritma kendali PID tertutup (closed-loop) dan menghasilkan PWM ke driver',
+          'Menghitung profil percepatan (a) lintasan G-Code',
+          'Menggantikan fungsi sensor optocoupler'
+        ],
+        ans: 0
+      },
+      {
+        bab: 'Bab 5: Manajemen 3 Timer AVR (PWM, C1, C2)',
+        desc: 'Pada mikrokontroler AVR (seperti ATmega328P/ATmega16), 3 modul Timer dialokasikan secara khusus: <b>Timer PWM</b> untuk mengendalikan kecepatan motor, <b>Timer/Counter C1</b> untuk mencacah pulsa SP dari Interpolator, dan <b>Timer/Counter C2</b> untuk mencacah pulsa FB dari Encoder.',
+        formula: 'Timer 0/1/2 -> [1] Pembangkit PWM | [2] Counter C1 (Pulse SP) | [3] Counter C2 (Pulse FB)',
+        preset: () => { simState.spPulses -= 12; },
+        q: 'Dalam konfigurasi 3 Timer AVR untuk kendali servo, fungsi Counter C1 dan C2 adalah...',
+        opts: [
+          'Mencacah pulsa referensi (SP) dari Interpolator dan pulsa umpan balik (FB) dari Encoder',
+          'Menghasilkan komunikasi Bluetooth dan Wi-Fi',
+          'Mengukur suhu driver MOSFET'
+        ],
+        ans: 0
+      },
+      {
+        bab: 'Bab 6: Timer 8-Bit (Max 255), Overflow & Perioda Basic',
+        desc: 'Timer 8-bit mencacah dari <b>0 hingga 255</b> (total <b>256 langkah/tick</b>) sebelum mengalami <b>Overflow</b> kembali ke 0. Perioda Basic adalah waktu 1 kali tick timer setelah dibagi Prescaler.',
+        formula: 'T_basic = Prescaler / F_CPU | T_overflow = 256 × T_basic\nContoh F_CPU = 16 MHz, Prescaler 64 -> T_basic = 4 µs, T_overflow = 1024 µs',
+        preset: () => { simState.spPulses += 8; },
+        q: 'Nilai cacahan maksimum register Timer 8-bit sebelum terjadi overflow kembali ke 0 adalah...',
+        opts: ['127', '255', '65535'],
+        ans: 1
+      },
+      {
+        bab: 'Bab 7: Teknik DDA (Digital Differential Analyzer) Integrator',
+        desc: 'Teknik <b>DDA Integrator</b> menjumlahkan nilai inkremen kecepatan ke dalam akumulator setiap interupsi perioda tetap (<i>fixed time slice</i>). Setiap kali akumulator melewati ambang batas (overflow), 1 pulsa step dibangkitkan secara presisi tanpa delay blocking.',
+        formula: 'Acc = Acc + Step_Increment; if (Acc >= Max_Acc) { Acc -= Max_Acc; Toggle_Pulse(); }',
+        preset: () => { simState.spPulses += 20; },
+        q: 'Keunggulan utama teknik DDA Integrator dalam pembangkitan pulsa interpolator adalah...',
+        opts: [
+          'Menghasilkan frekuensi pulsa presisi dan halus pada interupsi timer tetap tanpa blocking delay',
+          'Menghapus kebutuhan akan sumber daya listrik motor',
+          'Mengubah encoder 4 lubang menjadi 1000 lubang secara fisik'
+        ],
+        ans: 0
+      },
+      {
+        bab: 'Bab 8: Migrasi AVR ke ESP32 (Dedicated Pin vs GPIO Matrix)',
+        desc: 'Saat migrasi ke <b>ESP32</b>, keterbatasan Timer 8-bit dan <b>Pin Dedicated</b> pada AVR (misal pin T0/T1/OC1A yang terkunci di kaki fisik tertentu) teratasi oleh <b>GPIO Matrix ESP32</b> yang dapat merutekan sinyal LEDC PWM maupun modul PCNT (Pulse Counter hardware) ke hampir semua pin GPIO.',
+        formula: 'AVR: Pin Fungsi Tetap (Dedicated) & Timer 8/16-bit\nESP32: GPIO Matrix Fleksibel + Timer 64-bit + Hardware PCNT',
+        preset: () => { simState.spPulses -= 16; },
+        q: 'Perbedaan mendasar pemetaan pin periferal antara AVR dan ESP32 adalah...',
+        opts: [
+          'AVR menggunakan pin dedicated tetap, sedangkan ESP32 memiliki GPIO Matrix untuk merutekan sinyal ke berbagai pin',
+          'ESP32 hanya memiliki 1 pin GPIO aktif',
+          'AVR memiliki GPIO Matrix sedangkan ESP32 tidak memiliki timer'
+        ],
+        ans: 0
+      }
+    ];
+
+    const uasQuestions = [
+      { q: '1. Motor DC berputar pada 2000 RPM dengan encoder akrilik 4 lubang. Berapa jumlah pulsa per menit?', opts: ['2000 pulse/min', '4000 pulse/min', '8000 pulse/min', '16000 pulse/min'], ans: 2, exp: 'Pulse/min = RPM × PPR = 2000 × 4 = 8000 pulse/min.' },
+      { q: '2. Dari soal nomor 1 (8000 pulse/min), berapa frekuensi sinyal pulsa dalam satuan Hertz (Hz)?', opts: ['66.67 Hz', '133.33 Hz', '250.00 Hz', '500.00 Hz'], ans: 1, exp: 'Frekuensi f = (8000 pulse/menit) / 60 detik = 133.33 Hz.' },
+      { q: '3. Jika frekuensi pulsa encoder adalah 133.33 Hz, berapa nilai Perioda (T) sinyal tersebut?', opts: ['3.75 ms', '7.50 ms', '15.0 ms', '13.3 ms'], ans: 1, exp: 'Perioda T = 1 / f = 1 / 133.33 Hz = 0.0075 detik = 7.50 ms.' },
+      { q: '4. Berapa nilai Half-Period (T/2) untuk timer toggle pulsa pada frekuensi 133.33 Hz?', opts: ['1.875 ms', '3.75 ms', '7.50 ms', '15.0 ms'], ans: 1, exp: 'Half-Period = T / 2 = 7.50 ms / 2 = 3.75 ms.' },
+      { q: '5. Prinsip kesetimbangan posisi pada sistem servo dasar dinyatakan dengan persamaan...', opts: ['Pulse Feedback = Pulse Interpolator', 'Pulse Feedback = 2 × PWM', 'Error = Setpoint + Feedback', 'RPM = Tegangan × Arus'], ans: 0, exp: 'Sistem servo posisi berhenti tepat di target ketika jumlah pulsa umpan balik sama dengan pulsa perintah interpolator (Error = 0).' },
+      { q: '6. Penambahan beban bermassa pada poros motor secara langsung meningkatkan parameter fisik...', opts: ['Resistansi kabel', 'Momen Inersia (J) poros', 'Resolusi encoder', 'Frekuensi kristal MCU'], ans: 1, exp: 'Massa yang berputar pada jari-jari poros menambah momen inersia (J), memperbesar waktu akselerasi dan risiko overshoot jika Kd kurang.' },
+      { q: '7. Mengapa Common GND wajib terhubung antara MCU Interpolator, MCU PID, dan Driver Motor?', opts: ['Agar sinyal logika HIGH/LOW memiliki acuan potensial 0V yang sama', 'Agar motor berputar lebih cepat', 'Untuk mengurangi jumlah lubang encoder', 'Sebagai pengganti catu daya 12V'], ans: 0, exp: 'Tanpa Common GND, sinyal pulsa antar mikrokontroler mengambang (floating) sehingga salah terbaca.' },
+      { q: '8. Dalam arsitektur 2 mikrokontroler Mas Bolo, besaran apa yang dihitung oleh MCU Interpolator?', opts: ['Profil posisi (x), kecepatan (v), dan percepatan (a)', 'Arus bocor MOSFET', 'Suhu ruangan', 'Tegangan PLN'], ans: 0, exp: 'Interpolator membangkitkan profil gerak kinematik x, v, a dan mengirimkannya dalam bentuk deretan pulsa SP.' },
+      { q: '9. Pada sistem AVR dengan 3 Timer, pembagian tugas timer yang tepat adalah...', opts: ['1 Timer PWM, Counter C1 untuk SP, Counter C2 untuk FB', 'Semua Timer untuk komunikasi serial', '3 Timer hanya untuk menyalakan LED', '1 Timer untuk ADC dan 2 Timer untuk EEPROM'], ans: 0, exp: 'Tiga timer dipakai untuk membangkitkan PWM motor serta mencacah dua sumber pulsa eksternal (SP dan FB).' },
+      { q: '10. Nilai cacahan maksimal pada Timer 8-bit sebelum mengalami overflow adalah...', opts: ['128', '255', '512', '1024'], ans: 1, exp: 'Register 8-bit memiliki rentang 0 sampai 2^8 - 1 = 255 (256 state).' },
+      { q: '11. Jika F_CPU = 16 MHz dan Prescaler Timer = 64, berapa Perioda Basic (1 tick timer)?', opts: ['1 µs', '4 µs', '16 µs', '64 µs'], ans: 1, exp: 'T_basic = Prescaler / F_CPU = 64 / 16.000.000 Hz = 4 × 10^-6 s = 4 µs.' },
+      { q: '12. Dengan T_basic = 4 µs pada Timer 8-bit, berapa lama waktu hingga terjadi 1 kali Overflow?', opts: ['256 µs', '512 µs', '1024 µs', '2048 µs'], ans: 2, exp: 'T_overflow = 256 tick × 4 µs = 1024 µs (1.024 ms).' },
+      { q: '13. Apa fungsi utama teknik DDA (Digital Differential Analyzer) Integrator pada pembangkit pulsa?', opts: ['Membangkitkan frekuensi pulsa halus dengan menjumlahkan inkremen ke akumulator tiap interupsi tetap', 'Mengubah arus AC menjadi DC', 'Menyimpan data ke kartu SD', 'Mengkalibrasi sensor suhu'], ans: 0, exp: 'DDA melakukan akumulasi fraksional setiap tick timer tetap dan menghasilkan pulsa tiap terjadi overflow akumulator.' },
+      { q: '14. Keunggulan fitur GPIO Matrix pada ESP32 dibandingkan arsitektur AVR saat migrasi adalah...', opts: ['Sinyal periferal seperti PWM dan Pulse Counter dapat diarahkan ke hampir semua pin GPIO', 'ESP32 tidak memerlukan kode program', 'ESP32 bekerja pada tegangan 220V AC', 'Pin ESP32 tidak bisa digunakan sebagai input'], ans: 0, exp: 'AVR mengikat fungsi Timer/Counter ke pin dedicated tertentu, sedangkan ESP32 memiliki matriks perutean sinyal yang fleksibel.' },
+      { q: '15. Periferal perangkat keras khusus pada ESP32 yang sangat efisien untuk membaca pulsa encoder tanpa membebani CPU adalah...', opts: ['PCNT (Pulse Counter)', 'DAC Audio', 'Hall Sensor Internal', 'Touch Pad'], ans: 0, exp: 'Modul PCNT (Pulse Counter) ESP32 mencacah pulsa naik/turun secara hardware.' },
+      { q: '16. Jika motor dengan encoder 4 lubang berputar 1500 RPM, berapa frekuensi pulsanya?', opts: ['50 Hz', '100 Hz', '150 Hz', '200 Hz'], ans: 1, exp: 'f = (1500 × 4) / 60 = 6000 / 60 = 100 Hz.' },
+      { q: '17. Pada frekuensi pulsa 100 Hz, berapa nilai Half-Period (T/2)?', opts: ['2.5 ms', '5.0 ms', '10.0 ms', '20.0 ms'], ans: 1, exp: 'T = 1/100 Hz = 10 ms, maka Half-Period T/2 = 5.0 ms.' },
+      { q: '18. Dalam kendali PID motor DC berbeban inersia tinggi, parameter yang berfungsi meredam osilasi/overshoot saat mendekati target adalah...', opts: ['Kp (Proportional)', 'Ki (Integral)', 'Kd (Derivative)', 'Prescaler'], ans: 2, exp: 'Suku Derivative (Kd) merespons laju perubahan error sehingga berperan sebagai peredam (damping) mekanik virtual.' },
+      { q: '19. Apa akibatnya jika sensor optocoupler terhalang debu tebal sehingga selalu membaca LOW?', opts: ['Pulse Feedback = 0, Error membesar, dan PID memacu motor terus berputar (runaway)', 'Motor langsung berhenti halus di target', 'Frekuensi encoder menjadi tak terhingga', 'Common GND terputus otomatis'], ans: 0, exp: 'Karena FB tetap 0 sementara SP > 0, kontroler PID mengira motor belum bergerak dan terus memberi PWM maksimal.' },
+      { q: '20. Jika target interpolator mengirim 40 pulsa ke sistem dengan encoder akrilik 4 lubang, berapa putaran penuh yang ditempuh poros motor?', opts: ['4 putaran', '10 putaran', '40 putaran', '160 putaran'], ans: 1, exp: 'Jumlah putaran = Total Pulse / PPR = 40 / 4 = 10 putaran penuh.' }
+    ];
+
+    // =========================================================================
+    // 6. NAVIGASI PANEL KANAN (5 MODE LENGKAP)
+    // =========================================================================
+    const rightTitle = document.getElementById('rightPanelTitle');
+    const rightBody = document.getElementById('rightPanelBody');
+    let activeMode = 'menu';
+
+    function renderMainMenu() {
+      activeMode = 'menu';
+      rightTitle.textContent = 'NAVIGASI UTAMA PERSIAPAN UAS';
+      rightBody.innerHTML = `
+        <div class="summary-box" style="margin-bottom:12px;">
+          <h3>Cakupan Inti Catatan Mas Bolo &amp; Migrasi ESP32:</h3>
+          <ul>
+            <li><b>Konsep Utama:</b> Dasar servo kontrol, beban bermassa pada poros, &amp; Common GND.</li>
+            <li><b>Hitungan Wajib:</b> Pulse, RPM, Frekuensi (Hz), Perioda (<i>T</i>), Half-Period, &amp; <span class="code-chip">2000 × 4 pulse/min</span>.</li>
+            <li><b>Arsitektur MCU:</b> 2 Mikrokontroler (Interpolator <i>x, v, a</i> &amp; PID), 3 Timer (PWM, C1, C2).</li>
+            <li><b>AVR vs ESP32:</b> Timer 8-bit (Max 255), Overflow, Perioda Basic, Teknik <b>DDA Integrator</b>, &amp; Pin Dedicated AVR vs GPIO Matrix ESP32.</li>
+          </ul>
+        </div>
+
+        <div class="menu-stack">
+          <button class="menu-btn btn-green" onclick="openChapters(0)">
+            <strong>1. MULAI DARI AWAL</strong>
+            <span>Belajar berurutan dari Bab 1 sampai Bab 8 lengkap dengan simulasi 3D &amp; kuis tiap bab</span>
+          </button>
+
+          <button class="menu-btn btn-teal" onclick="openTopicPicker()">
+            <strong>2. PEMILIHAN MATERI</strong>
+            <span>Pilih langsung topik tertentu (Encoder 4 Lubang, Timer 8-Bit, DDA, 3 Timer AVR, Migrasi ESP32, PID)</span>
+          </button>
+
+          <button class="menu-btn btn-slate" onclick="openLabSimulator()">
+            <strong>3. LAB SIMULASI 3D, OSILOSKOP PID &amp; KALKULATOR</strong>
+            <span>Kirim pulsa SP maju/mundur, uji gangguan poros, tuning Kp/Ki/Kd real-time, &amp; kalkulator rumus UAS</span>
+          </button>
+
+          <button class="menu-btn btn-amber" onclick="openExamSimulator()">
+            <strong>4. SIMULASI UJIAN UAS (20 SOAL LENGKAP)</strong>
+            <span>Latihan 20 soal campuran hitungan &amp; konsep AVR/ESP32 dengan pembahasan langkah demi langkah</span>
+          </button>
+
+          <button class="menu-btn btn-red" onclick="resetSession()">
+            <strong>5. EXIT / RESET SESI BELAJAR</strong>
+            <span>Keluar dari sesi atau atur ulang skor latihan</span>
+          </button>
+        </div>
+      `;
+    }
+
+    // MODE 1: BELAJAR BERURUTAN BAB 1 - BAB 8
+    function openChapters(idx) {
+      activeMode = 'chapter';
+      const ch = chaptersData[idx];
+      rightTitle.textContent = `MODE BELAJAR TERSTRUKTUR (${idx + 1} / ${chaptersData.length})`;
+
+      rightBody.innerHTML = `
+        <div class="subview-header">
+          <span style="font-size:0.84rem; color:#94a3b8;">Progres Materi: Bab ${idx + 1} dari 8</span>
+          <button class="back-btn" onclick="renderMainMenu()">← Menu Utama</button>
+        </div>
+
+        <div class="content-scroll" style="margin-top:10px;">
+          <div class="card-box">
+            <h4>${ch.bab}</h4>
+            <p>${ch.desc}</p>
+            <div class="formula-box">${ch.formula.replace(/\n/g, '<br>')}</div>
+            <div class="action-row">
+              <button class="pill-btn" id="btnRunPreset">▶ Terapkan ke Simulasi Motor 3D</button>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <h4>Kuis Pemahaman ${ch.bab.split(':')[0]}</h4>
+            <p>${ch.q}</p>
+            <div id="chapQuizOpts">
+              ${ch.opts.map((opt, i) => `
+                <button class="quiz-option" onclick="checkChapterQuiz(${idx}, ${i}, this)">${String.fromCharCode(65 + i)}. ${opt}</button>
+              `).join('')}
+            </div>
+            <div id="chapQuizFeedback" style="margin-top:8px; font-size:0.82rem;"></div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; gap:8px;">
+            <button class="back-btn" ${idx === 0 ? 'disabled style="opacity:0.4"' : ''} onclick="openChapters(${idx - 1})">← Bab Sebelumnya</button>
+            ${idx < chaptersData.length - 1
+              ? `<button class="pill-btn success" onclick="openChapters(${idx + 1})">Lanjut Bab ${idx + 2} →</button>`
+              : `<button class="pill-btn warn" onclick="openExamSimulator()">Mulai Ujian UAS (20 Soal) →</button>`
+            }
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnRunPreset').onclick = () => ch.preset();
+    }
+
+    function checkChapterQuiz(chIdx, optIdx, btnEl) {
+      const ch = chaptersData[chIdx];
+      const allBtns = document.querySelectorAll('#chapQuizOpts .quiz-option');
+      allBtns.forEach(b => b.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById('chapQuizFeedback');
+      if (optIdx === ch.ans) {
+        btnEl.classList.add('correct');
+        fb.innerHTML = '<span style="color:#4ade80;">✔ Jawaban tepat! Konsep siap diterapkan pada simulasi maupun ujian.</span>';
+      } else {
+        btnEl.classList.add('wrong');
+        allBtns[ch.ans].classList.add('correct');
+        fb.innerHTML = '<span style="color:#fca5a5;">✘ Belum tepat. Perhatikan opsi hijau yang benar di atas.</span>';
+      }
+    }
+
+    // MODE 2: PEMILIHAN MATERI
+    function openTopicPicker() {
+      activeMode = 'topics';
+      rightTitle.textContent = 'PEMILIHAN TOPIK MATERI UAS';
+      rightBody.innerHTML = `
+        <div class="subview-header">
+          <span style="font-size:0.84rem; color:#94a3b8;">Pilih langsung topik yang ingin dipelajari:</span>
+          <button class="back-btn" onclick="renderMainMenu()">← Menu Utama</button>
+        </div>
+        <div class="content-scroll" style="margin-top:10px;">
+          ${chaptersData.map((ch, idx) => `
+            <button class="menu-btn btn-slate" onclick="openChapters(${idx})">
+              <strong>${ch.bab}</strong>
+              <span>Klik untuk buka ringkasan rumus, simulasi 3D, dan latihan soal bab ini</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // MODE 3: LAB SIMULASI 3D, OSILOSKOP PID & KALKULATOR RUMUS UAS
+    function openLabSimulator() {
+      activeMode = 'lab';
+      rightTitle.textContent = 'LAB SIMULASI 3D, OSILOSKOP PID & KALKULATOR';
+      rightBody.innerHTML = `
+        <div class="subview-header">
+          <span style="font-size:0.82rem; color:#94a3b8;">Kontrol Closed-Loop &amp; Kalkulator Real-Time</span>
+          <button class="back-btn" onclick="renderMainMenu()">← Menu Utama</button>
+        </div>
+
+        <div class="content-scroll" style="margin-top:8px;">
+          <div class="card-box">
+            <h4>1. Kirim Pulsa Interpolator (SP) &amp; Uji Gangguan Poros</h4>
+            <div class="action-row">
+              <button class="pill-btn" onclick="simState.spPulses += 8">+8 Pulse (2 Putaran)</button>
+              <button class="pill-btn" onclick="simState.spPulses -= 8">-8 Pulse (Mundur)</button>
+              <button class="pill-btn" onclick="simState.spPulses += 40">+40 Pulse (10 Putaran)</button>
+              <button class="pill-btn warn" onclick="applyDisturbance()">⚡ Beri Gangguan Poros</button>
+            </div>
+
+            <div class="grid-2" style="margin-top:10px;">
+              <div class="input-group">
+                <label>Kp (Proportional): <b id="lblKp">${simState.kp.toFixed(1)}</b></label>
+                <input type="range" min="0.5" max="15" step="0.5" value="${simState.kp}" oninput="simState.kp=parseFloat(this.value); document.getElementById('lblKp').textContent=this.value;">
+              </div>
+              <div class="input-group">
+                <label>Ki (Integral): <b id="lblKi">${simState.ki.toFixed(1)}</b></label>
+                <input type="range" min="0" max="5" step="0.2" value="${simState.ki}" oninput="simState.ki=parseFloat(this.value); document.getElementById('lblKi').textContent=this.value;">
+              </div>
+              <div class="input-group">
+                <label>Kd (Derivative): <b id="lblKd">${simState.kd.toFixed(1)}</b></label>
+                <input type="range" min="0" max="6" step="0.2" value="${simState.kd}" oninput="simState.kd=parseFloat(this.value); document.getElementById('lblKd').textContent=this.value;">
+              </div>
+              <div class="input-group">
+                <label>Beban Inersia Poros (J): <b id="lblIn">${simState.inertia.toFixed(1)}</b></label>
+                <input type="range" min="0.4" max="4.0" step="0.2" value="${simState.inertia}" oninput="simState.inertia=parseFloat(this.value); document.getElementById('lblIn').textContent=this.value;">
+              </div>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <h4>2. Osiloskop PID Real-Time (<span style="color:#38bdf8;">SP</span> vs <span style="color:#4ade80;">FB</span>)</h4>
+            <canvas id="scopeCanvas" width="480" height="130"></canvas>
+          </div>
+
+          <div class="card-box">
+            <h4>3. Kalkulator Cepat Rumus UAS (Pulse, Hz, T, Half-Period, Timer 8-Bit)</h4>
+            <div class="grid-2">
+              <div class="input-group">
+                <label>Kecepatan Motor (RPM)</label>
+                <input type="number" id="calcRPM" value="2000" oninput="updateUASCalc()">
+              </div>
+              <div class="input-group">
+                <label>Lubang Encoder (PPR)</label>
+                <input type="number" id="calcPPR" value="4" oninput="updateUASCalc()">
+              </div>
+              <div class="input-group">
+                <label>F_CPU AVR (MHz)</label>
+                <input type="number" id="calcFCPU" value="16" oninput="updateUASCalc()">
+              </div>
+              <div class="input-group">
+                <label>Prescaler Timer 8-Bit</label>
+                <input type="number" id="calcPresc" value="64" oninput="updateUASCalc()">
+              </div>
+            </div>
+            <div class="formula-box" id="calcResultBox" style="margin-top:8px;"></div>
+          </div>
+        </div>
+      `;
+      updateUASCalc();
+    }
+
+    function applyDisturbance() {
+      // Simulasi dorongan luar tiba-tiba pada poros motor
+      simState.omega -= 14.0 / simState.inertia;
+      simState.theta -= 1.4;
+    }
+
+    function updateUASCalc() {
+      const box = document.getElementById('calcResultBox');
+      if (!box) return;
+      const rpm = parseFloat(document.getElementById('calcRPM').value) || 0;
+      const ppr = parseFloat(document.getElementById('calcPPR').value) || 4;
+      const fcpu = (parseFloat(document.getElementById('calcFCPU').value) || 16) * 1e6;
+      const presc = parseFloat(document.getElementById('calcPresc').value) || 64;
+
+      const pulsePerMin = rpm * ppr;
+      const freqHz = pulsePerMin / 60;
+      const periodMs = freqHz > 0 ? 1000 / freqHz : 0;
+      const halfPeriodMs = periodMs / 2;
+      const tBasicUs = (presc / fcpu) * 1e6;
+      const tOverflowUs = tBasicUs * 256;
+
+      box.innerHTML = `
+        • Laju Pulsa = <b>${pulsePerMin.toFixed(0)} pulse/min</b> | Frekuensi (f) = <b>${freqHz.toFixed(2)} Hz</b><br>
+        • Perioda (T) = <b>${periodMs.toFixed(3)} ms</b> | Half-Period (T/2) = <b>${halfPeriodMs.toFixed(3)} ms</b><br>
+        • Timer 8-Bit (Max 255): T_basic = <b>${tBasicUs.toFixed(2)} µs</b> | T_overflow (256 tick) = <b>${tOverflowUs.toFixed(2)} µs</b>
+      `;
+    }
+
+    function drawOscilloscopeIfVisible() {
+      if (activeMode !== 'lab') return;
+      const sc = document.getElementById('scopeCanvas');
+      if (!sc) return;
+      const sctx = sc.getContext('2d');
+      const w = sc.width;
+      const h = sc.height;
+
+      sctx.clearRect(0, 0, w, h);
+      sctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+      sctx.lineWidth = 1;
+      for (let y = 20; y < h; y += 25) {
+        sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(w, y); sctx.stroke();
+      }
+
+      const hist = simState.scopeHistory;
+      if (hist.length < 2) return;
+
+      let minV = Infinity, maxV = -Infinity;
+      hist.forEach(pt => {
+        minV = Math.min(minV, pt.sp, pt.fb);
+        maxV = Math.max(maxV, pt.sp, pt.fb);
+      });
+      if (maxV - minV < 10) { maxV += 5; minV -= 5; }
+
+      const mapY = (val) => h - 14 - ((val - minV) / (maxV - minV)) * (h - 28);
+
+      // Garis Setpoint (Cyan)
+      sctx.strokeStyle = '#38bdf8';
+      sctx.lineWidth = 2;
+      sctx.beginPath();
+      hist.forEach((pt, i) => {
+        const x = (i / (hist.length - 1)) * w;
+        const y = mapY(pt.sp);
+        if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+      });
+      sctx.stroke();
+
+      // Garis Feedback (Hijau)
+      sctx.strokeStyle = '#4ade80';
+      sctx.lineWidth = 2;
+      sctx.beginPath();
+      hist.forEach((pt, i) => {
+        const x = (i / (hist.length - 1)) * w;
+        const y = mapY(pt.fb);
+        if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+      });
+      sctx.stroke();
+    }
+
+    // MODE 4: SIMULASI UJIAN UAS (20 SOAL LENGKAP)
+    function openExamSimulator() {
+      activeMode = 'exam';
+      rightTitle.textContent = 'SIMULASI UJIAN UAS (20 SOAL LENGKAP)';
+      renderExamList();
+    }
+
+    function renderExamList() {
+      const totalAnswered = Object.keys(simState.quizAnswered).length;
+      rightBody.innerHTML = `
+        <div class="subview-header">
+          <span style="font-size:0.84rem; color:#fbbf24;">Skor: <b>${simState.quizScore} / 20</b> (${totalAnswered} terjawab)</span>
+          <button class="back-btn" onclick="renderMainMenu()">← Menu Utama</button>
+        </div>
+        <div class="content-scroll" style="margin-top:10px;">
+          ${uasQuestions.map((item, qIdx) => {
+            const chosen = simState.quizAnswered[qIdx];
+            return `
+              <div class="card-box">
+                <p style="font-weight:600; color:#f8fafc;">${item.q}</p>
+                ${item.opts.map((opt, oIdx) => {
+                  let cls = 'quiz-option';
+                  if (chosen !== undefined) {
+                    if (oIdx === item.ans) cls += ' correct';
+                    else if (oIdx === chosen) cls += ' wrong';
+                  }
+                  return `<button class="${cls}" onclick="answerExam(${qIdx}, ${oIdx})">${String.fromCharCode(65 + oIdx)}. ${opt}</button>`;
+                }).join('')}
+                ${chosen !== undefined ? `<div class="formula-box" style="margin-top:8px;"><b>Pembahasan:</b> ${item.exp}</div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function answerExam(qIdx, oIdx) {
+      if (simState.quizAnswered[qIdx] !== undefined) return;
+      simState.quizAnswered[qIdx] = oIdx;
+      if (oIdx === uasQuestions[qIdx].ans) {
+        simState.quizScore++;
+        simState.spPulses += 4; // Bonus putaran 1 siklus encoder di model 3D!
+      }
+      renderExamList();
+    }
+
+    // MODE 5: RESET SESI BELAJAR
+    function resetSession() {
+      simState.theta = 0.2;
+      simState.omega = 0;
+      simState.spPulses = 16;
+      simState.fbPulses = 0;
+      simState.integralErr = 0;
+      simState.prevErr = 0;
+      simState.kp = 4.5;
+      simState.ki = 0.8;
+      simState.kd = 1.2;
+      simState.inertia = 1.2;
+      simState.quizScore = 0;
+      simState.quizAnswered = {};
+      simState.scopeHistory = [];
+      simState.camYaw = -0.58;
+      simState.camPitch = 0.36;
+      simState.camZoom = 1.05;
+      renderMainMenu();
+    }
+
+    // =========================================================================
+    // 7. INISIALISASI LANGSUNG SAAT HALAMAN DIMUAT
+    // =========================================================================
+    renderMainMenu();
+    resize3DCanvas();
+    render3DScene();
+    requestAnimationFrame(stepPhysics);
+  </script>
+</body>
+</html>
