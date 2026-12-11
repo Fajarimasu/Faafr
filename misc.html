@@ -1,0 +1,3344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Arsyad 3D: Petualangan Nusantara hingga Negeri China</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b101b;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      touch-action: none;
+    }
+    #game-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #182338 0%, #090d16 100%);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 177.78vh;
+      max-height: 56.25vw;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+      border-radius: 12px;
+      background: #4894eb;
+    }
+    @media (max-width: 900px) {
+      canvas {
+        max-width: 100vw;
+        max-height: 100vh;
+        border-radius: 0;
+      }
+    }
+    .touch-btn {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 0.08s ease, background-color 0.1s ease;
+    }
+    .touch-btn:active, .touch-btn.pressed {
+      transform: scale(0.91);
+      background-color: rgba(255, 208, 32, 0.45) !important;
+      border-color: #ffd020 !important;
+    }
+  </style>
+</head>
+<body>
+<div id="game-wrapper">
+  <canvas id="gameCanvas" width="960" height="560"></canvas>
+
+  <!-- Tombol Audio & Pause Cepat di Pojok Kanan Atas -->
+  <div id="top-controls" class="fixed top-3 right-3 z-30 flex items-center gap-2">
+    <button id="btnAudio" class="touch-btn px-3 py-2 rounded-xl bg-slate-900/75 border border-amber-400/60 text-amber-300 text-xs sm:text-sm font-bold shadow-lg flex items-center gap-1.5" title="Suara & Musik">
+      <span id="audioIcon">🔊</span>
+      <span class="hidden sm:inline" id="audioLabel">BGM ON</span>
+    </button>
+    <button id="btnPause" class="touch-btn hidden px-3 py-2 rounded-xl bg-slate-900/75 border border-cyan-400/60 text-cyan-200 text-xs sm:text-sm font-bold shadow-lg">
+      ⏸ PAUSE
+    </button>
+  </div>
+
+  <!-- Kontrol Sentuh Virtual (HP / Tablet / Layar Sentuh) -->
+  <div id="mobile-controls" class="hidden fixed inset-x-0 bottom-3 px-4 sm:px-8 z-20 pointer-events-none flex justify-between items-end">
+    <!-- Kiri: Pindah Jalur -->
+    <div class="flex gap-3 pointer-events-auto">
+      <button id="btnLeft" class="touch-btn w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-900/55 border-2 border-white/40 text-white text-2xl sm:text-3xl font-extrabold shadow-xl flex items-center justify-center">
+        ◀
+      </button>
+      <button id="btnRight" class="touch-btn w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-900/55 border-2 border-white/40 text-white text-2xl sm:text-3xl font-extrabold shadow-xl flex items-center justify-center">
+        ▶
+      </button>
+    </div>
+
+    <!-- Kanan: Lompat & Jurus Karate -->
+    <div class="flex gap-3 pointer-events-auto items-end">
+      <button id="btnKarate" class="touch-btn hidden w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-rose-600/70 border-2 border-amber-300 text-amber-200 text-xs sm:text-sm font-extrabold shadow-xl flex flex-col items-center justify-center leading-tight">
+        <span class="text-xl sm:text-2xl">👊</span>
+        <span>KARATE</span>
+      </button>
+      <button id="btnJump" class="touch-btn w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-amber-500/65 border-2 border-amber-200 text-slate-950 text-xs sm:text-sm font-extrabold shadow-xl flex flex-col items-center justify-center leading-tight">
+        <span class="text-xl sm:text-2xl">▲</span>
+        <span>LOMPAT</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // =====================================================================
+  // 1. KONFIGURASI LAYAR, KAMERA 3D & KONSTANTA
+  // =====================================================================
+  const WIDTH = 960;
+  const HEIGHT = 560;
+  const HORIZON_Y = 215;
+  const FOV = 440.0;
+
+  const LANES = [-145.0, 0.0, 145.0];
+  const PLAYER_Z = 210.0;
+  const SPAWN_Z = 2500.0;
+
+  const TARGET_GARUT = 1000;
+  const AAN_BOSS_DURATION = 15.0;
+  const FIKRUL_MAX_HP = 100;
+  const CIMAHI_CHASE_TARGET = 520;
+  const MAGLEV_MAX_HP = 120;
+  const CONVOY_TARGET = 420;
+  const ALIF_MAX_HP = 140;
+
+  // Palet Warna
+  const WHITE = [255, 255, 255];
+  const BLACK = [20, 22, 28];
+  const GOLD = [255, 208, 32];
+  const RED = [225, 55, 65];
+  const ORANGE = [255, 125, 35];
+  const CYAN_GLOW = [110, 245, 255];
+  const EMERALD_GLOW = [70, 235, 165];
+  const MAGENTA_MAGNET = [225, 85, 255];
+  const CHINA_RED = [205, 34, 42];
+
+  const rgbStr = (c, a = 1) => a < 1 ? `rgba(${c[0]},${c[1]},${c[2]},${a})` : `rgb(${c[0]},${c[1]},${c[2]})`;
+  const shade = (rgb, factor) => [
+    Math.max(0, Math.min(255, Math.floor(rgb[0] * factor))),
+    Math.max(0, Math.min(255, Math.floor(rgb[1] * factor))),
+    Math.max(0, Math.min(255, Math.floor(rgb[2] * factor))),
+  ];
+
+  // =====================================================================
+  // 2. NASKAH CERITA, CHAPTER & DATA GALERI 3D (100% SESUAI ASLI)
+  // =====================================================================
+  const CHAPTER_LIST = [
+    ["Chapter 1: Petualangan Negeri Garut", "GARUT"],
+    ["Chapter 2: Ujian Keris Aan Jawa (Boss 1)", "BOSS_AAN"],
+    ["Chapter 3: Duel Karate Langit vs Fikrul (Boss 2)", "KARATE"],
+    ["Chapter 4: Kejaran Domba Cimahi & Gigitan", "CIMAHI"],
+    ["Chapter 5: Badai: Maglev Nan-stabil (Boss 3)", "MAGLEV"],
+    ["Chapter 6: Konvoi Nusantara & Prasasti Alif", "CONVOY"],
+    ["Chapter 7: Negeri China vs Alif 'MALU!' (Boss 4)", "CHINA"],
+    ["Chapter 8: Kembali ke Garut (Endless Mode)", "ENDLESS"],
+  ];
+
+  const GALLERY_ITEMS = [
+    ["Arsyad (Pendekar Garut)", "Pemuda Pasundan beriket biru yang bertekad menemukan domba terkuat demi kejayaan Garut.", "arsyad"],
+    ["Si Raja Tanduk", "Domba agung bertanduk emas yang setia menggendong Arsyad & Aan Jawa melintasi Nusantara.", "domba_raja"],
+    ["Aan Jawa (Pendekar Tanah Jawi)", "Pendekar berblangkon yang menjadi sahabat sekaligus perisai pelindung Arsyad.", "aan_jawa"],
+    ["Fikrul (Judan Tanah Tasik)", "Ahli bela diri langit berjubah zamrud yang luluh setelah merasakan gigitan Si Raja Tanduk.", "fikrul"],
+    ["Fajar (Pengembara Cimahi)", "Pengembara padang tandus berkacamata yang berduet dengan Fikrul di atas domba kedua.", "fajar"],
+    ["Badai: Maglev Nan-stabil", "Wujud gabungan kontrak Fajar & Fikrul dengan badai pasir dan medan magnet ekstrem.", "maglev_boss"],
+    ["Alif (Pengembara Rancaekek Jauh)", "Pengembara misterius di Negeri China dengan jurus andalan teriakan 'MALU!' yang menggelegar.", "alif"],
+  ];
+
+  const DIALOG_AAN = [
+    ["Arsyad", "Alhamdulillah! Akhirnya aku menemukanmu, Si Raja Tanduk!", null],
+    ["Suara Misterius", "Tahan langkahmu, anak muda dari tanah Pasundan!", null],
+    ["Aan Jawa", "Aku Aan Jawa, Pendekar dari Tanah Jawi. Domba agung itu hanya layak dimiliki pendekar sejati!", null],
+    ["Narasi", "Langit Garut seketika gelap gulita diselimuti aura mistis Tanah Jawi...", "DARK"],
+    ["Aan Jawa", "Buktikan ketangkasanmu! Hindari lemparan keris pusakaku selama 15 detik!", "DARK"],
+  ];
+
+  const DIALOG_ALLY = [
+    ["Aan Jawa", "Luar biasa! Gerakanmu lincah bagai angin Gunung Guntur, Arsyad!", null],
+    ["Aan Jawa", "Aku akui kelayakanmu. Mulai sekarang aku akan mendampingimu sebagai sahabat!", null],
+    ["Sistem", "Aan Jawa bergabung sebagai SIDE FRIEND! (+Perlindungan 3 Damage & Bantuan Tempur)", "ALLY"],
+    ["Narasi", "Tiba-tiba bumi bergetar hebat... Gunung di kejauhan meletus membelah langit!", "ERUPT_NEXT"],
+  ];
+
+  const DIALOG_FIKRUL = [
+    ["Arsyad", "Kita selamat sampai di atas awan! Negeri apakah yang megah ini?", null],
+    ["Fikrul", "Selamat datang di cakrawala tinggi, wahai pengembara Garut dan pendekar Tanah Jawi.", null],
+    ["Fikrul", "Aku Fikrul, Judan dari Tanah Tasik yang hilang. Hanya pemenang duel sejati yang boleh melintas!", null],
+    ["Aan Jawa", "Hati-hati Arsyad! Aku akan maju membantumu menggempur jurus Judan-nya!", null],
+    ["Sistem", "DUEL KARATE LANGIT! [A/D] Pindah Jalur | [W] Lompat | [SPASI] Pukulan & Tendangan Karate!", null],
+  ];
+
+  const DIALOG_CIMAHI = [
+    ["Narasi", "Jembatan awan runtuh! Arsyad jatuh kembali ke bumi di 'Cimahi: Padang Tandus yang dilupakan'...", null],
+    ["Arsyad", "Syukurlah Si Raja Tanduk selamat! Darahku juga pulih penuh kembali!", "SHEEP_MOUNT"],
+    ["Aan Jawa", "Cepat naik ke punggung Si Raja Tanduk, Arsyad! Aku membonceng di belakangmu!", "SHEEP_MOUNT"],
+    ["Fikrul", "Jangan harap bisa menangkapku! Rasakan kecepatan JURUS JUDAN LANGIT!", "SHEEP_MOUNT"],
+    ["Arsyad", "Ayo pacu Si Raja Tanduk sampai kita berhasil menangkap Fikrul!", "SHEEP_MOUNT"],
+  ];
+
+  const DIALOG_BITE_FAJAR = [
+    ["Fikrul", "ADUUUH!! Ampun! Tanduk dan gigitan domba Garut ini sakit sekali!", null],
+    ["Fajar", "Cukup! Lepaskan dia, wahai penunggang domba dari Pasundan!", null],
+    ["Fajar", "Aku Fajar, Pengembara dari Padang Tandus Cimahi. Bangkitlah, Fikrul!", null],
+    ["Fikrul", "Fajar... Mari kita jalin kontrak terlarang untuk menghentikan mereka!", "CONTRACT"],
+    ["Narasi", "Kontrak terjalin! Fajar & Fikrul menyatu menjadi 'BADAI: MAGLEV NAN-STABIL'!", "CONTRACT"],
+  ];
+
+  const DIALOG_RECRUIT = [
+    ["Narasi", "Badai mereda... Fajar dan Fikrul kini terkapar kelelahan di atas pasir Cimahi.", null],
+    ["Fajar", "Uhuk... Kekuatan kami telah habis. Lakukanlah apa yang kau mau, Arsyad...", null],
+    ["Arsyad", "Aku tidak mencari musuh. Ayo ikut bersama kami mengarungi seluruh Nusantara!", null],
+    ["Arsyad", "Ini ku berikan satu domba tangguh untuk kalian berdua saling berboncengan!", "DOUBLE_SHEEP"],
+    ["Sistem", "Formasi Konvoi Nusantara! Arsyad-Aan di depan & Fajar-Fikrul di belakang (+6 Perlindungan!)", "DOUBLE_SHEEP"],
+  ];
+
+  const DIALOG_ALIF = [
+    ["Narasi", "Tangan raksasa itu membawa Arsyad melintasi benua hingga tiba di Negeri Jauh China!", null],
+    ["Alif", "Hahaha! Akhirnya kau sampai juga setelah mengendarai domba sejauh ini!", null],
+    ["Alif", "Aku Alif, Pengembara dari Negeri Rancaekek Jauh! Rasakan serangan teriakan MALU-ku!", null],
+    ["Aan Jawa", "Waspada gelombang teriakan 'MALU!'-nya, Arsyad! Ambil inti energi agar kita bisa membalas!", null],
+  ];
+
+  const DIALOG_ALIF_RECRUIT = [
+    ["Alif", "Luar biasa... Teriakan 'MALU!'-ku tak mampu menggoyahkan tekad kalian berempat!", null],
+    ["Arsyad", "Perjalanan Nusantara masih luas, Alif. Mari ikut bersama kami pulang dan menjelajah!", null],
+    ["Arsyad", "Ini ku berikan satu domba lagi khusus untukmu agar kita mengarungi Nusantara bersama!", "TRIPLE_SHEEP"],
+    ["Alif", "Terima kasih, Arsyad! Rancaekek, Garut, Cimahi, Tasik, dan Tanah Jawi bersatu!", "TRIPLE_SHEEP"],
+  ];
+
+  // =====================================================================
+  // 3. MODERN WEB AUDIO API SYNTHESIZER (BGM & SFX MULTI-LAYER)
+  // =====================================================================
+  class ModernSoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.masterGain = null;
+      this.bgmGain = null;
+      this.sfxGain = null;
+      this.muted = false;
+      this.currentTrack = null;
+      this.stepIdx = 0;
+      this.nextNoteTime = 0;
+      this.timerID = null;
+
+      // 7 Aransemen Musik Modern Multi-Track (Lead + Chord Pad + Bass + Drum Beat)
+      this.tracks = {
+        // 1. Garut & Nusantara: Sundanese Tropical Lo-Fi / Synth-Pop
+        bgm_garut: {
+          tempo: 118,
+          leadType: "marimba",
+          bassType: "sub",
+          lead: [523.25, 0, 659.25, 783.99, 659.25, 587.33, 523.25, 392.00, 440.00, 523.25, 659.25, 0, 783.99, 659.25, 587.33, 440.00],
+          bass: [130.81, 0, 130.81, 196.00, 164.81, 0, 164.81, 146.83, 110.00, 0, 110.00, 164.81, 196.00, 0, 196.00, 146.83],
+          chords: [
+            [261.63, 329.63, 392.00, 493.88], null, null, null,
+            [329.63, 392.00, 493.88, 587.33], null, null, null,
+            [220.00, 261.63, 329.63, 392.00], null, null, null,
+            [196.00, 246.94, 293.66, 392.00], null, null, null,
+          ],
+          drums: ["K", "H", "S", "H", "K", "K", "S", "H", "K", "H", "S", "H", "K", "H", "S", "H"],
+        },
+        // 2. Boss Aan Jawa: Modern Gamelan-Trap / Cinematic Slendro Bass
+        bgm_boss_aan: {
+          tempo: 132,
+          leadType: "gamelan",
+          bassType: "808",
+          lead: [293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63, 293.66, 440.00, 523.25, 587.33, 523.25, 440.00, 392.00, 261.63],
+          bass: [73.42, 0, 0, 73.42, 0, 73.42, 82.41, 0, 65.41, 0, 0, 65.41, 0, 98.00, 87.31, 73.42],
+          chords: [
+            [146.83, 220.00, 293.66], null, null, null,
+            [164.81, 246.94, 329.63], null, null, null,
+            [130.81, 196.00, 261.63], null, null, null,
+            [146.83, 220.00, 261.63], null, null, null,
+          ],
+          drums: ["K", "H", "H", "K", "S", "H", "K", "H", "K", "K", "H", "H", "S", "H", "S", "H"],
+        },
+        // 3. Langit & Duel Karate Fikrul: High-Energy Synthwave / J-Rock Electro
+        bgm_sky_fikrul: {
+          tempo: 146,
+          leadType: "synthlead",
+          bassType: "arp",
+          lead: [659.25, 493.88, 587.33, 659.25, 783.99, 659.25, 587.33, 493.88, 523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33],
+          bass: [164.81, 164.81, 329.63, 164.81, 130.81, 130.81, 261.63, 130.81, 146.83, 146.83, 293.66, 146.83, 196.00, 196.00, 246.94, 196.00],
+          chords: [
+            [329.63, 392.00, 493.88], null, null, null,
+            [261.63, 329.63, 392.00], null, null, null,
+            [293.66, 349.23, 440.00], null, null, null,
+            [196.00, 246.94, 293.66], null, null, null,
+          ],
+          drums: ["K", "H", "S", "H", "K", "H", "S", "H", "K", "H", "S", "H", "K", "K", "S", "S"],
+        },
+        // 4. Padang Tandus Cimahi: Desert Electro-Rock / Plucked Oud Synth
+        bgm_cimahi: {
+          tempo: 128,
+          leadType: "pluck",
+          bassType: "sub",
+          lead: [293.66, 311.13, 369.99, 440.00, 466.16, 440.00, 369.99, 311.13, 293.66, 440.00, 587.33, 523.25, 466.16, 440.00, 369.99, 311.13],
+          bass: [146.83, 0, 146.83, 146.83, 110.00, 0, 110.00, 130.81, 146.83, 0, 146.83, 174.61, 155.56, 0, 146.83, 110.00],
+          chords: [
+            [293.66, 369.99, 440.00], null, null, null,
+            [311.13, 392.00, 466.16], null, null, null,
+            [293.66, 369.99, 440.00], null, null, null,
+            [261.63, 311.13, 392.00], null, null, null,
+          ],
+          drums: ["K", "H", "S", "K", "K", "H", "S", "H", "K", "H", "S", "K", "K", "S", "S", "H"],
+        },
+        // 5. Boss Badai: Maglev Nan-stabil: Cyberpunk Industrial / Dark Electro Bass
+        bgm_boss_maglev: {
+          tempo: 152,
+          leadType: "cyber",
+          bassType: "acid",
+          lead: [196.00, 392.00, 233.08, 466.16, 261.63, 523.25, 246.94, 493.88, 196.00, 392.00, 293.66, 587.33, 261.63, 233.08, 196.00, 185.00],
+          bass: [98.00, 98.00, 196.00, 98.00, 116.54, 116.54, 233.08, 116.54, 130.81, 130.81, 261.63, 130.81, 98.00, 116.54, 98.00, 87.31],
+          chords: [
+            [196.00, 233.08, 293.66], null, null, null,
+            [233.08, 277.18, 349.23], null, null, null,
+            [261.63, 311.13, 392.00], null, null, null,
+            [196.00, 246.94, 293.66], null, null, null,
+          ],
+          drums: ["K", "H", "S", "H", "K", "H", "S", "K", "K", "H", "S", "H", "K", "K", "S", "S"],
+        },
+        // 6. Negeri China & Boss Alif: Modern Oriental Future-Bass / Guzheng Trap
+        bgm_china_alif: {
+          tempo: 136,
+          leadType: "guzheng",
+          bassType: "808",
+          lead: [523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 523.25, 659.25, 783.99, 1046.50, 880.00, 783.99, 659.25, 587.33],
+          bass: [130.81, 0, 0, 196.00, 110.00, 0, 0, 164.81, 87.31, 0, 0, 130.81, 98.00, 0, 146.83, 196.00],
+          chords: [
+            [261.63, 329.63, 392.00], null, null, null,
+            [220.00, 261.63, 329.63], null, null, null,
+            [174.61, 220.00, 261.63], null, null, null,
+            [196.00, 246.94, 293.66], null, null, null,
+          ],
+          drums: ["K", "H", "H", "H", "S", "H", "K", "H", "K", "K", "H", "H", "S", "H", "K", "S"],
+        },
+        // 7. Fotbar & Kemenangan: Uplifting Celebration Synth-Pop Fanfare
+        bgm_fotbar: {
+          tempo: 134,
+          leadType: "marimba",
+          bassType: "sub",
+          lead: [523.25, 659.25, 783.99, 1046.50, 0, 880.00, 1046.50, 0, 587.33, 739.99, 880.00, 1174.66, 0, 987.77, 1046.50, 0],
+          bass: [130.81, 0, 196.00, 0, 164.81, 0, 196.00, 0, 146.83, 0, 220.00, 0, 196.00, 0, 130.81, 0],
+          chords: [
+            [261.63, 329.63, 392.00, 523.25], null, null, null,
+            [220.00, 261.63, 329.63, 440.00], null, null, null,
+            [293.66, 369.99, 440.00, 587.33], null, null, null,
+            [196.00, 246.94, 293.66, 392.00], null, null, null,
+          ],
+          drums: ["K", "H", "S", "H", "K", "K", "S", "H", "K", "H", "S", "H", "K", "S", "S", "H"],
+        },
+      };
+    }
+
+    unlock() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = this.muted ? 0 : 0.72;
+        this.masterGain.connect(this.ctx.destination);
+
+        this.bgmGain = this.ctx.createGain();
+        this.bgmGain.gain.value = 0.34;
+        this.bgmGain.connect(this.masterGain);
+
+        this.sfxGain = this.ctx.createGain();
+        this.sfxGain.gain.value = 0.65;
+        this.sfxGain.connect(this.masterGain);
+      }
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume();
+      }
+    }
+
+    toggleMute() {
+      this.unlock();
+      this.muted = !this.muted;
+      if (this.masterGain) {
+        this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.72, this.ctx.currentTime, 0.03);
+      }
+      return this.muted;
+    }
+
+    playBGM(trackName) {
+      if (this.currentTrack === trackName) return;
+      this.currentTrack = trackName;
+      if (!this.ctx) return;
+      this.stepIdx = 0;
+      this.nextNoteTime = this.ctx.currentTime + 0.04;
+      if (!this.timerID) {
+        this.timerID = setInterval(() => this._scheduler(), 35);
+      }
+    }
+
+    _scheduler() {
+      if (!this.ctx || !this.currentTrack || this.ctx.state !== "running") return;
+      const track = this.tracks[this.currentTrack];
+      if (!track) return;
+      const stepDur = (60.0 / track.tempo) / 2.0; // 8th-note groove
+
+      while (this.nextNoteTime < this.ctx.currentTime + 0.14) {
+        this._triggerStep(track, this.stepIdx, this.nextNoteTime, stepDur);
+        this.nextNoteTime += stepDur;
+        this.stepIdx = (this.stepIdx + 1) % 16;
+      }
+    }
+
+    _triggerStep(track, step, t, dur) {
+      // 1. Lead Synth
+      const fLead = track.lead[step];
+      if (fLead > 0) {
+        this._playLeadNote(fLead, t, dur * 0.92, track.leadType);
+      }
+      // 2. Bassline
+      const fBass = track.bass[step];
+      if (fBass > 0) {
+        this._playBassNote(fBass, t, dur * 1.15, track.bassType);
+      }
+      // 3. Warm Chord Pad
+      const chord = track.chords[step];
+      if (chord) {
+        chord.forEach(cf => this._playPadNote(cf, t, dur * 3.8));
+      }
+      // 4. Drum Machine
+      const drum = track.drums[step];
+      if (drum === "K") this._playKick(t);
+      else if (drum === "S") this._playSnare(t);
+      else if (drum === "H") this._playHat(t);
+    }
+
+    _playLeadNote(freq, t, dur, type) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
+
+      if (type === "marimba") {
+        osc.type = "sine";
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(2400, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.28, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + Math.min(dur, 0.24));
+      } else if (type === "gamelan") {
+        osc.type = "triangle";
+        const mod = this.ctx.createOscillator();
+        const modG = this.ctx.createGain();
+        mod.frequency.setValueAtTime(freq * 2.41, t);
+        modG.gain.setValueAtTime(freq * 0.55, t);
+        modG.gain.exponentialRampToValueAtTime(1, t + 0.25);
+        mod.connect(modG);
+        modG.connect(osc.frequency);
+        mod.start(t);
+        mod.stop(t + dur);
+        gain.gain.setValueAtTime(0.24, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      } else if (type === "synthlead") {
+        osc.type = "sawtooth";
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(2600, t);
+        filter.frequency.exponentialRampToValueAtTime(900, t + dur);
+        gain.gain.setValueAtTime(0.16, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      } else if (type === "cyber") {
+        osc.type = "square";
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(1400, t);
+        filter.Q.value = 3.0;
+        gain.gain.setValueAtTime(0.15, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      } else if (type === "guzheng") {
+        osc.type = "sawtooth";
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(3200, t);
+        filter.frequency.exponentialRampToValueAtTime(520, t + dur);
+        gain.gain.setValueAtTime(0.22, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      } else {
+        osc.type = "triangle";
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1900, t);
+        gain.gain.setValueAtTime(0.22, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      }
+
+      osc.frequency.setValueAtTime(freq, t);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.bgmGain);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    }
+
+    _playBassNote(freq, t, dur, type) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = "lowpass";
+
+      if (type === "808") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq * 1.35, t);
+        osc.frequency.exponentialRampToValueAtTime(freq, t + 0.06);
+        filter.frequency.setValueAtTime(320, t);
+        gain.gain.setValueAtTime(0.36, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur * 1.4);
+      } else if (type === "acid") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, t);
+        filter.frequency.setValueAtTime(950, t);
+        filter.frequency.exponentialRampToValueAtTime(180, t + dur);
+        filter.Q.value = 5.0;
+        gain.gain.setValueAtTime(0.24, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      } else {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t);
+        filter.frequency.setValueAtTime(480, t);
+        gain.gain.setValueAtTime(0.30, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      }
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.bgmGain);
+      osc.start(t);
+      osc.stop(t + dur * 1.45);
+    }
+
+    _playPadNote(freq, t, dur) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.055, t + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain);
+      gain.connect(this.bgmGain);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    }
+
+    _playKick(t) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(135, t);
+      osc.frequency.exponentialRampToValueAtTime(38, t + 0.11);
+      gain.gain.setValueAtTime(0.42, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      osc.connect(gain);
+      gain.connect(this.bgmGain);
+      osc.start(t);
+      osc.stop(t + 0.15);
+    }
+
+    _playSnare(t) {
+      const bufferSize = this.ctx.sampleRate * 0.11;
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = "highpass";
+      filter.frequency.value = 900;
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.18, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.bgmGain);
+      noise.start(t);
+    }
+
+    _playHat(t) {
+      const bufferSize = this.ctx.sampleRate * 0.04;
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = "highpass";
+      filter.frequency.value = 6500;
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.08, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.bgmGain);
+      noise.start(t);
+    }
+
+    // Efek Suara Modern (SFX)
+    playSFX(name) {
+      this.unlock();
+      if (this.muted || !this.ctx) return;
+      const t = this.ctx.currentTime;
+
+      const tone = (type, f1, f2, dur, vol = 0.25, delay = 0) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, t + delay);
+        if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + delay + dur);
+        g.gain.setValueAtTime(vol, t + delay);
+        g.gain.exponentialRampToValueAtTime(0.001, t + delay + dur);
+        osc.connect(g);
+        g.connect(this.sfxGain);
+        osc.start(t + delay);
+        osc.stop(t + delay + dur + 0.02);
+      };
+
+      const noiseBurst = (dur, filterFreq = 800, vol = 0.25, delay = 0) => {
+        const len = Math.floor(this.ctx.sampleRate * dur);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = "bandpass";
+        flt.frequency.value = filterFreq;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(vol, t + delay);
+        g.gain.exponentialRampToValueAtTime(0.001, t + delay + dur);
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(this.sfxGain);
+        src.start(t + delay);
+      };
+
+      switch (name) {
+        case "ui":
+          tone("sine", 620, 920, 0.08, 0.22);
+          break;
+        case "lane":
+          tone("triangle", 280, 440, 0.07, 0.16);
+          break;
+        case "jump":
+          tone("sine", 260, 560, 0.15, 0.24);
+          break;
+        case "collect":
+          tone("sine", 587.33, 587.33, 0.08, 0.22, 0);
+          tone("sine", 880.00, 1174.66, 0.16, 0.24, 0.06);
+          break;
+        case "sheep":
+          tone("sawtooth", 340, 310, 0.12, 0.18, 0);
+          tone("sawtooth", 420, 390, 0.18, 0.20, 0.11);
+          break;
+        case "bite":
+          noiseBurst(0.10, 1200, 0.35, 0);
+          tone("square", 210, 90, 0.12, 0.28, 0.04);
+          tone("sine", 520, 740, 0.14, 0.22, 0.12);
+          break;
+        case "hit":
+          noiseBurst(0.18, 450, 0.35, 0);
+          tone("sawtooth", 150, 55, 0.22, 0.30, 0);
+          break;
+        case "shield":
+          tone("sine", 520, 780, 0.10, 0.24, 0);
+          tone("triangle", 780, 1046, 0.18, 0.24, 0.07);
+          break;
+        case "dark":
+          tone("sawtooth", 146, 65, 0.55, 0.30, 0);
+          tone("sine", 98, 49, 0.65, 0.32, 0.05);
+          break;
+        case "keris":
+          noiseBurst(0.12, 2800, 0.18, 0);
+          tone("sine", 920, 340, 0.14, 0.20, 0);
+          break;
+        case "erupt":
+          noiseBurst(0.75, 220, 0.42, 0);
+          tone("sawtooth", 120, 36, 0.85, 0.35, 0);
+          break;
+        case "ascend":
+          tone("sine", 260, 980, 0.70, 0.24, 0);
+          tone("triangle", 523, 1318, 0.55, 0.20, 0.25);
+          break;
+        case "karate":
+          noiseBurst(0.08, 1600, 0.28, 0);
+          tone("triangle", 260, 95, 0.10, 0.26, 0);
+          break;
+        case "judan":
+          tone("sawtooth", 680, 260, 0.22, 0.22, 0);
+          break;
+        case "collapse":
+          noiseBurst(0.80, 350, 0.40, 0);
+          tone("sawtooth", 210, 48, 0.85, 0.32, 0);
+          break;
+        case "fusion":
+          tone("sawtooth", 180, 760, 0.55, 0.26, 0);
+          tone("sine", 360, 1120, 0.55, 0.24, 0.1);
+          break;
+        case "magnet":
+          tone("sine", 140, 380, 0.32, 0.24, 0);
+          break;
+        case "hand":
+          noiseBurst(0.45, 500, 0.26, 0);
+          tone("sine", 95, 360, 0.65, 0.28, 0);
+          break;
+        case "camera":
+          noiseBurst(0.06, 4200, 0.32, 0);
+          tone("sine", 1200, 1560, 0.16, 0.24, 0.04);
+          break;
+        case "win":
+          [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
+            tone("triangle", f, f, 0.24, 0.24, idx * 0.09);
+          });
+          break;
+        case "malu": {
+          // Sintesis Vokal Formant "MA-LUU!" untuk Jurus Alif
+          const osc = this.ctx.createOscillator();
+          const f1 = this.ctx.createBiquadFilter();
+          const f2 = this.ctx.createBiquadFilter();
+          const g = this.ctx.createGain();
+
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(165, t);
+          osc.frequency.linearRampToValueAtTime(195, t + 0.14);
+          osc.frequency.linearRampToValueAtTime(135, t + 0.42);
+
+          f1.type = "bandpass";
+          f1.Q.value = 4.5;
+          f1.frequency.setValueAtTime(420, t);
+          f1.frequency.linearRampToValueAtTime(780, t + 0.12); // "MA"
+          f1.frequency.linearRampToValueAtTime(320, t + 0.24); // "LUU"
+
+          f2.type = "bandpass";
+          f2.Q.value = 5.0;
+          f2.frequency.setValueAtTime(980, t);
+          f2.frequency.linearRampToValueAtTime(1280, t + 0.12);
+          f2.frequency.linearRampToValueAtTime(820, t + 0.24);
+
+          g.gain.setValueAtTime(0.01, t);
+          g.gain.linearRampToValueAtTime(0.36, t + 0.04);
+          g.gain.setValueAtTime(0.32, t + 0.22);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.44);
+
+          osc.connect(f1);
+          osc.connect(f2);
+          f1.connect(g);
+          f2.connect(g);
+          g.connect(this.sfxGain);
+          osc.start(t);
+          osc.stop(t + 0.46);
+          break;
+        }
+      }
+    }
+  }
+
+  const audio = new ModernSoundEngine();
+
+  // =====================================================================
+  // 4. ENGINE PROYEKSI & RENDERER LOW-POLY 3D
+  // =====================================================================
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+
+  function project(x, y, z, cam_x, cam_y) {
+    const dz = Math.max(18.0, z);
+    const scale = FOV / dz;
+    const sx = WIDTH * 0.5 + (x - cam_x) * scale;
+    const sy = HORIZON_Y - (y - cam_y) * scale;
+    return [sx, sy, scale];
+  }
+
+  function drawPoly(pts, fillCol, strokeCol = null, lineWidth = 1) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) {
+      ctx.lineTo(pts[i][0], pts[i][1]);
+    }
+    ctx.closePath();
+    if (fillCol) {
+      ctx.fillStyle = fillCol;
+      ctx.fill();
+    }
+    if (strokeCol) {
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+    }
+  }
+
+  function drawGroundShadow(x, z, radius_x, radius_z, cam_x, cam_y, alpha = 0.35) {
+    if (z <= 25) return;
+    const [sx, sy, scale] = project(x, 0.5, z, cam_x, cam_y);
+    const rw = Math.max(4, radius_x * scale);
+    const rh = Math.max(2, radius_z * scale * 0.35);
+    ctx.fillStyle = `rgba(15, 18, 25, ${alpha})`;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, rw, rh, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function draw3DBox(box, cam_x, cam_y) {
+    const [cx, cy, cz, w, h, d, color] = box;
+    const x0 = cx - w * 0.5, x1 = cx + w * 0.5;
+    const y0 = cy, y1 = cy + h;
+    let z0 = cz - d * 0.5;
+    const z1 = cz + d * 0.5;
+
+    if (z1 <= 22) return;
+    z0 = Math.max(22.0, z0);
+
+    const fbl = project(x0, y0, z0, cam_x, cam_y);
+    const fbr = project(x1, y0, z0, cam_x, cam_y);
+    const ftl = project(x0, y1, z0, cam_x, cam_y);
+    const ftr = project(x1, y1, z0, cam_x, cam_y);
+
+    const bbl = project(x0, y0, z1, cam_x, cam_y);
+    const bbr = project(x1, y0, z1, cam_x, cam_y);
+    const btl = project(x0, y1, z1, cam_x, cam_y);
+    const btr = project(x1, y1, z1, cam_x, cam_y);
+
+    if (x0 > cam_x) {
+      drawPoly([bbl, fbl, ftl, btl], rgbStr(shade(color, 0.75)));
+    } else if (x1 < cam_x) {
+      drawPoly([fbr, bbr, btr, ftr], rgbStr(shade(color, 0.75)));
+    }
+
+    if (y1 < cam_y) {
+      drawPoly([ftl, ftr, btr, btl], rgbStr(shade(color, 1.15)));
+    }
+
+    drawPoly([fbl, fbr, ftr, ftl], rgbStr(color), rgbStr(shade(color, 0.55)), 1);
+  }
+
+  function draw3DMesh(boxes, cam_x, cam_y) {
+    const ordered = [...boxes].sort((a, b) => {
+      if (b[2] !== a[2]) return b[2] - a[2];
+      const da = Math.abs(a[0] - cam_x);
+      const db = Math.abs(b[0] - cam_x);
+      if (db !== da) return db - da;
+      return a[1] - b[1];
+    });
+    for (let i = 0; i < ordered.length; i++) {
+      draw3DBox(ordered[i], cam_x, cam_y);
+    }
+  }
+
+  // =====================================================================
+  // 5. PEMBANGUN MODEL 3D (KARAKTER, DOMBA KONVOI, PRASASTI, ALIF, MALU!)
+  // =====================================================================
+  function buildArsyad3D(x, y, z, run_phase, shield_charges = 0, ticks = 0, punch_timer = 0, fotbar = false) {
+    const swing = (y <= 1.0 && !fotbar) ? Math.sin(run_phase) * 10.0 : (!fotbar ? 8.0 : 0.0);
+    const skin = [242, 192, 148];
+    const pangsi = [38, 40, 48];
+    const iket = [32, 88, 195];
+    const sabuk = [210, 45, 45];
+    const sandal = [135, 88, 45];
+
+    const punch_reach = punch_timer > 0 ? 22.0 : 0.0;
+    const kick_reach = (punch_timer > 0 && y > 5.0) ? 20.0 : 0.0;
+
+    const arm_l_y = fotbar ? y + 48 : y + 31;
+    const arm_r_y = fotbar ? y + 52 : y + 34;
+
+    const parts = [
+      [x - 9, y, z + swing * 0.5, 11, 5, 16, sandal],
+      [x + 9, y + kick_reach * 0.4, z - swing * 0.5 + kick_reach, 11, 5, 16, sandal],
+      [x - 9, y + 5, z + swing * 0.4, 11, 22, 12, pangsi],
+      [x + 9, y + 5 + kick_reach * 0.3, z - swing * 0.4 + kick_reach * 0.7, 11, 22, 12, pangsi],
+      [x, y + 27, z, 30, 26, 18, pangsi],
+      [x, y + 28, z, 32, 6, 20, sabuk],
+      [x - 20, arm_l_y, z - swing * 0.5, 9, 21, 10, pangsi],
+      [x + 20, arm_r_y, z + swing * 0.5 + punch_reach, 9, 18, 12 + punch_reach * 0.5, pangsi],
+      [x - 20, arm_l_y + (fotbar ? 20 : -5), z - swing * 0.5, 8, 6, 9, fotbar ? GOLD : skin],
+      [x + 20, arm_r_y + (fotbar ? 18 : 0), z + swing * 0.5 + punch_reach + (fotbar ? 0 : 6), 10, 9, 10, (punch_timer > 0 || fotbar) ? GOLD : skin],
+      [x, y + 53, z, 24, 21, 22, skin],
+      [x, y + 66, z, 26, 9, 24, iket],
+      [x, y + 74, z + 3, 12, 6, 12, iket],
+    ];
+
+    const vis_orbs = Math.min(9, shield_charges);
+    for (let i = 0; i < vis_orbs; i++) {
+      const angle = ticks * 0.005 + (i * (2 * Math.PI / Math.max(1, vis_orbs)));
+      const ox = x + Math.cos(angle) * 36.0;
+      const oz = z + Math.sin(angle) * 28.0;
+      const oy = y + 38.0 + Math.sin(ticks * 0.008 + i) * 5.0;
+      parts.push([ox, oy, oz, 8, 8, 8, GOLD]);
+      parts.push([ox, oy + 2, oz, 11, 4, 11, CYAN_GLOW]);
+    }
+    return parts;
+  }
+
+  function buildAanJawa3D(x, y, z, ticks, is_ally = false, attack_glow = false) {
+    const hover = Math.sin(ticks * 0.006) * 4.0;
+    const cy = y + hover;
+    const scale = is_ally ? 0.88 : 1.0;
+    const skin = [232, 178, 132];
+    const blangkon = [118, 74, 38];
+    const surjan = is_ally ? [32, 108, 135] : [95, 22, 34];
+    const gold_trim = [245, 200, 50];
+    const jarik = [68, 46, 30];
+    const eye_col = is_ally ? CYAN_GLOW : [255, 80, 80];
+
+    const parts = [
+      [x, cy, z, 34 * scale, 28 * scale, 22 * scale, jarik],
+      [x, cy + 8 * scale, z, 35 * scale, 5 * scale, 23 * scale, gold_trim],
+      [x, cy + 28 * scale, z, 36 * scale, 30 * scale, 22 * scale, surjan],
+      [x, cy + 28 * scale, z - 11 * scale, 8 * scale, 28 * scale, 3 * scale, gold_trim],
+      [x - 25 * scale, cy + 38 * scale, z - 6 * scale, 11 * scale, 22 * scale, 12 * scale, surjan],
+      [x + 25 * scale, cy + 38 * scale, z - 6 * scale, 11 * scale, 22 * scale, 12 * scale, surjan],
+      [x - 25 * scale, cy + 32 * scale, z - 10 * scale, 9 * scale, 8 * scale, 9 * scale, skin],
+      [x + 25 * scale, cy + 32 * scale, z - 10 * scale, 9 * scale, 8 * scale, 9 * scale, skin],
+      [x, cy + 58 * scale, z, 26 * scale, 22 * scale, 24 * scale, skin],
+      [x - 6 * scale, cy + 66 * scale, z - 12 * scale, 5 * scale, 4 * scale, 3 * scale, eye_col],
+      [x + 6 * scale, cy + 66 * scale, z - 12 * scale, 5 * scale, 4 * scale, 3 * scale, eye_col],
+      [x, cy + 74 * scale, z, 29 * scale, 10 * scale, 27 * scale, blangkon],
+      [x, cy + 72 * scale, z + 15 * scale, 14 * scale, 12 * scale, 10 * scale, blangkon],
+    ];
+    if (attack_glow) {
+      parts.push([x, cy + 35 * scale, z + 16 * scale, 26, 26, 26, CYAN_GLOW]);
+    }
+    return parts;
+  }
+
+  function buildSheepTandem3D(x, y, z, ticks, mode = "FRONT_ARSYAD_AAN", shield_charges = 0, lean = 0.0) {
+    const gallop = y <= 1.0 ? Math.sin(ticks * 0.025) * 6.0 : 4.0;
+    const bounce = y <= 1.0 ? Math.abs(Math.sin(ticks * 0.025)) * 3.0 : 0.0;
+    const cy = y + bounce;
+    const is_raja = mode === "FRONT_ARSYAD_AAN";
+
+    const wool = [248, 248, 242];
+    const face = [42, 42, 48];
+    const leg = [35, 35, 40];
+    const horn = is_raja ? GOLD : [115, 78, 42];
+    const body_len = mode === "REAR_ALIF" ? 50 : 62;
+
+    const parts = [
+      [x - 14, cy, z + 18 + gallop, 9, 20, 9, leg],
+      [x + 14, cy, z + 18 - gallop, 9, 20, 9, leg],
+      [x - 14, cy, z - 18 - gallop, 9, 20, 9, leg],
+      [x + 14, cy, z - 18 + gallop, 9, 20, 9, leg],
+      [x, cy + 19, z, 38, 28, body_len, wool],
+      [x, cy + 45, z - 2, 30, 7, body_len - 10, wool],
+      [x + lean * 0.4, cy + 28, z + body_len * 0.5 + 5, 24, 22, 20, face],
+      [x - 17 + lean * 0.4, cy + 39, z + body_len * 0.5 + 1, 11, 15, 15, horn],
+      [x + 17 + lean * 0.4, cy + 39, z + body_len * 0.5 + 1, 11, 15, 15, horn],
+      [x - 21 + lean * 0.4, cy + 31, z + body_len * 0.5 + 5, 9, 11, 13, horn],
+      [x + 21 + lean * 0.4, cy + 31, z + body_len * 0.5 + 5, 9, 11, 13, horn],
+    ];
+
+    if (mode === "FRONT_ARSYAD_AAN") {
+      parts.push([x + lean * 0.4, cy + 22, z + 29, 30, 7, 10, RED]);
+      parts.push([x + lean * 0.4, cy + 17, z + 34, 10, 10, 6, GOLD]);
+      // Arsyad (depan)
+      parts.push(
+        [x + lean * 0.3, cy + 46, z + 10, 26, 24, 16, [38, 40, 48]],
+        [x + lean * 0.3, cy + 50, z + 20, 28, 7, 14, [38, 40, 48]],
+        [x + lean * 0.3, cy + 70, z + 10, 20, 18, 18, [242, 192, 148]],
+        [x + lean * 0.3, cy + 81, z + 10, 22, 8, 20, [32, 88, 195]]
+      );
+      // Aan Jawa (belakang)
+      parts.push(
+        [x + lean * 0.2, cy + 47, z - 14, 26, 24, 16, [32, 108, 135]],
+        [x + lean * 0.2, cy + 50, z - 4, 28, 7, 12, [32, 108, 135]],
+        [x + lean * 0.2, cy + 71, z - 14, 20, 18, 18, [232, 178, 132]],
+        [x + lean * 0.2, cy + 83, z - 14, 23, 8, 21, [118, 74, 38]],
+        [x + lean * 0.2, cy + 81, z - 25, 11, 9, 8, [118, 74, 38]]
+      );
+    } else if (mode === "REAR_FAJAR_FIKRUL") {
+      // Fajar (depan)
+      parts.push(
+        [x + lean * 0.3, cy + 46, z + 10, 26, 24, 16, [148, 86, 44]],
+        [x + lean * 0.3, cy + 66, z + 10, 28, 7, 18, [215, 145, 60]],
+        [x + lean * 0.3, cy + 70, z + 10, 20, 18, 18, [224, 172, 126]],
+        [x + lean * 0.3, cy + 78, z + 18, 18, 5, 4, [85, 215, 245]],
+        [x + lean * 0.3, cy + 83, z + 10, 26, 6, 24, [105, 62, 34]]
+      );
+      // Fikrul (belakang)
+      parts.push(
+        [x + lean * 0.2, cy + 47, z - 14, 26, 24, 16, [22, 118, 92]],
+        [x + lean * 0.2, cy + 50, z - 4, 28, 7, 12, [22, 118, 92]],
+        [x + lean * 0.2, cy + 71, z - 14, 20, 18, 18, [238, 192, 150]],
+        [x + lean * 0.2, cy + 83, z - 14, 23, 8, 21, [225, 232, 240]]
+      );
+    } else if (mode === "REAR_ALIF") {
+      // Alif dari Rancaekek Jauh menunggang domba ketiganya!
+      parts.push(
+        [x + lean * 0.3, cy + 47, z, 28, 25, 18, [28, 52, 96]],
+        [x + lean * 0.3, cy + 52, z + 10, 30, 7, 14, [55, 205, 245]],
+        [x + lean * 0.3, cy + 71, z, 21, 18, 19, [236, 188, 144]],
+        [x + lean * 0.3, cy + 82, z, 23, 6, 21, [225, 58, 62]],
+        [x + lean * 0.3, cy + 87, z, 20, 6, 18, [32, 34, 42]]
+      );
+    }
+
+    const vis_orbs = Math.min(9, shield_charges);
+    for (let i = 0; i < vis_orbs; i++) {
+      const angle = ticks * 0.006 + (i * (2 * Math.PI / Math.max(1, vis_orbs)));
+      const ox = x + Math.cos(angle) * 44.0;
+      const oz = z + Math.sin(angle) * 48.0;
+      const oy = cy + 46.0 + Math.sin(ticks * 0.008 + i) * 5.0;
+      parts.push([ox, oy, oz, 9, 9, 9, GOLD]);
+      parts.push([ox, oy + 2, oz, 12, 4, 12, CYAN_GLOW]);
+    }
+    return parts;
+  }
+
+  function buildFikrul3D(x, y, z, ticks, judan_aura = false, running = false, collapsed = false) {
+    if (collapsed) {
+      return [
+        [x, y + 6, z, 28, 12, 58, [22, 118, 92]],
+        [x, y + 8, z - 32, 20, 14, 20, [238, 192, 150]],
+        [x, y + 10, z - 40, 22, 12, 8, [225, 232, 240]],
+      ];
+    }
+
+    const hover = Math.sin(ticks * 0.005) * (!running ? 4.0 : 2.0);
+    const swing = running ? Math.sin(ticks * 0.025) * 14.0 : 0.0;
+    const cy = y + (running ? 2.0 : 6.0) + hover;
+    const skin = [238, 192, 150];
+    const robe_emerald = [22, 118, 92];
+    const robe_inner = [242, 245, 240];
+    const gold = [255, 210, 55];
+    const hair_silver = [225, 232, 240];
+    const aura = EMERALD_GLOW;
+
+    const parts = [
+      [x - 10, cy, z + swing * 0.5, 12, 28, 14, robe_emerald],
+      [x + 10, cy, z - swing * 0.5, 12, 28, 14, robe_emerald],
+      [x, cy + 28, z, 34, 4, 26, gold],
+      [x, cy + 32, z, 36, 30, 22, robe_inner],
+      [x - 14, cy + 32, z - 2, 12, 30, 24, robe_emerald],
+      [x + 14, cy + 32, z - 2, 12, 30, 24, robe_emerald],
+      [x - 24, cy + 38, z - 4 - swing * 0.4, 10, 22, 11, robe_emerald],
+      [x + 24, cy + 38, z - 4 + swing * 0.4, 10, 22, 11, robe_emerald],
+      [x - 24, cy + 32, z - 6 - swing * 0.4, 8, 7, 8, skin],
+      [x + 24, cy + 32, z - 6 + swing * 0.4, 8, 7, 8, skin],
+      [x, cy + 62, z, 25, 22, 23, skin],
+      [x - 6, cy + 70, z - 12, 5, 4, 3, aura],
+      [x + 6, cy + 70, z - 12, 5, 4, 3, aura],
+      [x, cy + 79, z, 28, 9, 26, hair_silver],
+      [x, cy + 84, z - 10, 10, 8, 6, gold],
+    ];
+    if (judan_aura || running) {
+      parts.push([x, cy + 36, z - 18, 46, 54, 22, aura]);
+    }
+    return parts;
+  }
+
+  function buildFajar3D(x, y, z, ticks, collapsed = false) {
+    if (collapsed) {
+      return [
+        [x, y + 6, z, 28, 12, 56, [148, 86, 44]],
+        [x, y + 8, z - 30, 20, 14, 20, [224, 172, 126]],
+        [x, y + 12, z - 38, 26, 8, 12, [105, 62, 34]],
+      ];
+    }
+
+    const hover = Math.sin(ticks * 0.005) * 3.0;
+    const cy = y + hover;
+    const skin = [224, 172, 126];
+    const cloak = [148, 86, 44];
+    const scarf = [215, 145, 60];
+    const pants = [58, 48, 42];
+    const goggles = [85, 215, 245];
+    const hat = [105, 62, 34];
+
+    return [
+      [x - 10, cy, z, 11, 28, 12, pants],
+      [x + 10, cy, z, 11, 28, 12, pants],
+      [x, cy + 28, z, 36, 30, 24, cloak],
+      [x, cy + 52, z, 38, 9, 28, scarf],
+      [x - 24, cy + 34, z, 10, 22, 11, cloak],
+      [x + 24, cy + 34, z, 10, 22, 11, cloak],
+      [x - 24, cy + 28, z, 8, 6, 8, skin],
+      [x + 24, cy + 28, z, 8, 6, 8, skin],
+      [x, cy + 61, z, 24, 20, 22, skin],
+      [x, cy + 71, z - 11, 22, 6, 4, goggles],
+      [x, cy + 79, z, 34, 7, 32, hat],
+      [x, cy + 85, z, 20, 8, 20, hat],
+    ];
+  }
+
+  function buildAlif3D(x, y, z, ticks, shouting = false) {
+    const hover = Math.sin(ticks * 0.006) * 5.0;
+    const cy = y + hover;
+    const skin = [236, 188, 144];
+    const coat_navy = [28, 52, 96];
+    const tech_trim = [55, 205, 245];
+    const pants = [36, 38, 46];
+    const headband = [225, 58, 62];
+
+    const parts = [
+      [x - 10, cy, z, 11, 28, 12, pants],
+      [x + 10, cy, z, 11, 28, 12, pants],
+      [x, cy + 28, z, 36, 30, 22, coat_navy],
+      [x, cy + 30, z - 11, 10, 26, 3, tech_trim],
+      [x - 25, cy + 38, z - 8, 10, 22, 11, coat_navy],
+      [x + 25, cy + 38, z - 8, 10, 22, 11, coat_navy],
+      [x - 25, cy + 34, z - 12, 8, 7, 8, skin],
+      [x + 25, cy + 34, z - 12, 8, 7, 8, skin],
+      [x, cy + 60, z, 25, 21, 23, skin],
+      [x, cy + 63, z - 12, shouting ? 10 : 6, shouting ? 8 : 3, 4, [150, 25, 35]],
+      [x - 6, cy + 70, z - 12, 6, 4, 3, tech_trim],
+      [x + 6, cy + 70, z - 12, 6, 4, 3, tech_trim],
+      [x, cy + 76, z, 27, 7, 25, headband],
+      [x, cy + 82, z, 24, 7, 22, [32, 34, 42]],
+    ];
+    if (shouting) {
+      parts.push([x, cy + 56, z - 24, 44, 34, 14, GOLD]);
+      parts.push([x, cy + 56, z - 36, 62, 46, 12, CHINA_RED]);
+    }
+    return parts;
+  }
+
+  function buildMaluShout3D(x, y, z, ticks) {
+    const pulse = Math.sin(ticks * 0.03 + z * 0.04) * 5.0;
+    return [
+      [x, y + 6, z, 78 + pulse, 34, 24, CHINA_RED],
+      [x, y + 10, z - 6, 62 + pulse, 24, 18, GOLD],
+      [x, y + 13, z - 12, 46, 16, 14, WHITE],
+    ];
+  }
+
+  function buildPrasasti3D(x, y, z, ticks) {
+    const glow = Math.floor(200 + Math.sin(ticks * 0.008) * 55);
+    const stone = [108, 114, 126];
+    const stone_dark = [74, 78, 88];
+    const rune_col = [65, glow, 255];
+    return [
+      [x, y, z, 96, 16, 48, stone_dark],
+      [x, y + 16, z, 80, 12, 38, stone],
+      [x, y + 28, z, 64, 78, 24, stone],
+      [x, y + 106, z, 48, 14, 20, stone_dark],
+      [x, y + 48, z - 13, 44, 42, 4, rune_col],
+      [x, y + 68, z - 15, 32, 8, 4, GOLD],
+    ];
+  }
+
+  function buildGiantHand3D(x, y, z) {
+    const skin = [232, 182, 138];
+    const cuff = [28, 52, 96];
+    const glow = CYAN_GLOW;
+    return [
+      [x, y + 95, z + 20, 74, 260, 64, cuff],
+      [x, y + 85, z + 20, 82, 18, 72, glow],
+      [x, y + 22, z + 12, 86, 66, 44, skin],
+      [x - 36, y + 2, z - 18, 16, 44, 28, skin],
+      [x - 14, y - 4, z - 22, 16, 48, 28, skin],
+      [x + 8, y - 4, z - 22, 16, 48, 28, skin],
+      [x + 30, y + 2, z - 18, 16, 42, 28, skin],
+      [x - 48, y + 28, z - 10, 18, 26, 32, skin],
+    ];
+  }
+
+  function buildMaglevBoss3D(x, y, z, ticks, magnet_mode = "NONE") {
+    const hover = 28.0 + Math.sin(ticks * 0.008) * 9.0;
+    const jitter_x = Math.sin(ticks * 0.04) * 5.0;
+    const cx = x + jitter_x;
+    const cy = y + hover;
+
+    const hull_dark = [52, 58, 72];
+    const hull_copper = [185, 112, 54];
+    const core_col = magnet_mode !== "NONE" ? MAGENTA_MAGNET : CYAN_GLOW;
+    const sand_col = [218, 168, 98];
+
+    const parts = [
+      [cx, cy + 16, z, 96, 48, 86, hull_dark],
+      [cx, cy + 62, z, 78, 16, 72, hull_copper],
+      [cx, cy + 22, z - 46, 74, 34, 24, hull_copper],
+      [cx, cy + 28, z - 56, 42, 24, 14, core_col],
+      [cx - 58, cy + 24, z, 18, 36, 66, MAGENTA_MAGNET],
+      [cx + 58, cy + 24, z, 18, 36, 66, CYAN_GLOW],
+      [cx - 78, cy + 44, z + 10, 28, 10, 44, GOLD],
+      [cx + 78, cy + 44, z + 10, 28, 10, 44, GOLD],
+    ];
+    for (let i = 0; i < 6; i++) {
+      const ang = ticks * 0.007 + i * (Math.PI / 3.0);
+      const sx = cx + Math.cos(ang) * 92.0;
+      const sz = z + Math.sin(ang) * 68.0;
+      const sy = cy + 10.0 + (i % 3) * 18.0;
+      parts.push([sx, sy, sz, 18, 14, 18, i % 2 === 0 ? sand_col : core_col]);
+    }
+    return parts;
+  }
+
+  function buildKeris3D(x, y, z, ticks) {
+    const wobble = Math.sin(ticks * 0.02 + z * 0.03) * 3.0;
+    const cy = y + wobble;
+    return [
+      [x, cy + 4, z, 18, 12, 68, CYAN_GLOW],
+      [x, cy + 5, z - 28, 6, 5, 18, [225, 238, 250]],
+      [x - 4, cy + 5, z - 12, 7, 5, 16, [225, 238, 250]],
+      [x + 4, cy + 5, z + 4, 7, 5, 16, [225, 238, 250]],
+      [x, cy + 5, z + 15, 16, 7, 6, GOLD],
+      [x, cy + 5, z + 26, 9, 9, 16, [120, 72, 32]],
+    ];
+  }
+
+  function buildJudanWave3D(x, y, z, ticks) {
+    const pulse = Math.sin(ticks * 0.02) * 4.0;
+    return [
+      [x, y + 6, z, 68 + pulse, 28, 22, EMERALD_GLOW],
+      [x, y + 10, z - 4, 52, 16, 16, WHITE],
+    ];
+  }
+
+  function buildMagnetHazard3D(x, y, z, ticks) {
+    const rot = Math.sin(ticks * 0.02 + z * 0.02) * 5.0;
+    return [
+      [x, y + 6 + rot, z, 44, 32, 34, [72, 58, 92]],
+      [x, y + 12 + rot, z, 52, 14, 24, MAGENTA_MAGNET],
+      [x, y + 24 + rot, z, 28, 16, 28, CYAN_GLOW],
+    ];
+  }
+
+  function buildStabilizerOrb3D(x, y, z, ticks) {
+    const bob = Math.sin(ticks * 0.01 + z * 0.02) * 6.0;
+    return [
+      [x, y + 10 + bob, z, 26, 26, 26, GOLD],
+      [x, y + 14 + bob, z, 34, 12, 34, CYAN_GLOW],
+    ];
+  }
+
+  function buildDomba3D(x, y, z, is_raja = false) {
+    const scale = is_raja ? 1.35 : 1.0;
+    const wool = [248, 248, 242];
+    const face = [42, 42, 48];
+    const leg = [35, 35, 40];
+    const horn = is_raja ? GOLD : [115, 78, 42];
+    const parts = [
+      [x - 13 * scale, y, z - 16 * scale, 8 * scale, 18 * scale, 8 * scale, leg],
+      [x + 13 * scale, y, z - 16 * scale, 8 * scale, 18 * scale, 8 * scale, leg],
+      [x - 13 * scale, y, z + 16 * scale, 8 * scale, 18 * scale, 8 * scale, leg],
+      [x + 13 * scale, y, z + 16 * scale, 8 * scale, 18 * scale, 8 * scale, leg],
+      [x, y + 18 * scale, z, 36 * scale, 28 * scale, 48 * scale, wool],
+      [x, y + 44 * scale, z, 28 * scale, 7 * scale, 38 * scale, wool],
+      [x, y + 26 * scale, z - 28 * scale, 22 * scale, 20 * scale, 18 * scale, face],
+      [x - 16 * scale, y + 36 * scale, z - 24 * scale, 10 * scale, 14 * scale, 14 * scale, horn],
+      [x + 16 * scale, y + 36 * scale, z - 24 * scale, 10 * scale, 14 * scale, 14 * scale, horn],
+      [x - 20 * scale, y + 28 * scale, z - 28 * scale, 8 * scale, 10 * scale, 12 * scale, horn],
+      [x + 20 * scale, y + 28 * scale, z - 28 * scale, 8 * scale, 10 * scale, 12 * scale, horn],
+    ];
+    if (is_raja) {
+      parts.push([x, y + 21 * scale, z - 22 * scale, 28 * scale, 7 * scale, 10 * scale, RED]);
+      parts.push([x, y + 16 * scale, z - 26 * scale, 10 * scale, 10 * scale, 6 * scale, GOLD]);
+    }
+    return parts;
+  }
+
+  function buildDodol3D(x, y, z, ticks) {
+    const bob = Math.sin(ticks * 0.008 + z * 0.02) * 6.0;
+    const cy = y + bob;
+    return [
+      [x, cy, z, 22, 22, 22, [255, 218, 55]],
+      [x, cy + 5, z, 24, 12, 24, [220, 48, 52]],
+      [x - 14, cy + 6, z, 7, 10, 10, [255, 218, 55]],
+      [x + 14, cy + 6, z, 7, 10, 10, [255, 218, 55]],
+    ];
+  }
+
+  function buildBatu3D(x, y, z, is_desert = false) {
+    const c1 = is_desert ? [128, 86, 54] : [78, 82, 90];
+    const c2 = is_desert ? [156, 108, 68] : [102, 107, 116];
+    return [
+      [x, y, z, 54, 24, 36, c1],
+      [x - 6, y + 22, z + 2, 36, 16, 26, c2],
+      [x + 12, y + 18, z - 4, 22, 12, 20, c1],
+    ];
+  }
+
+  // =====================================================================
+  // 6. RENDER LINGKUNGAN 3D (GARUT, LANGIT, CIMAHI, NEGERI CHINA)
+  // =====================================================================
+  function draw3DEnvironment(scroll_z, cam_x, cam_y, env_mode = "DAY", collapse_prog = 0.0) {
+    let sky_top, sky_bot;
+    if (env_mode === "SKY" || env_mode === "SKY_COLLAPSE") {
+      sky_top = env_mode === "SKY_COLLAPSE" ? [25, 22, 48] : [38, 115, 215];
+      sky_bot = env_mode === "SKY_COLLAPSE" ? [135, 72, 92] : [255, 236, 178];
+    } else if (env_mode === "ERUPTION") {
+      sky_top = [65, 14, 12]; sky_bot = [235, 95, 35];
+    } else if (env_mode === "DARK") {
+      sky_top = [10, 8, 22]; sky_bot = [34, 20, 52];
+    } else if (env_mode === "CIMAHI") {
+      sky_top = [165, 105, 58]; sky_bot = [238, 192, 132];
+    } else if (env_mode === "CIMAHI_STORM") {
+      sky_top = [78, 48, 36]; sky_bot = [195, 138, 78];
+    } else if (env_mode === "CHINA") {
+      sky_top = [145, 28, 34]; sky_bot = [252, 198, 108];
+    } else {
+      sky_top = [72, 148, 235]; sky_bot = [198, 232, 255];
+    }
+
+    const grad = ctx.createLinearGradient(0, 0, 0, HORIZON_Y);
+    grad.addColorStop(0, rgbStr(sky_top));
+    grad.addColorStop(1, rgbStr(sky_bot));
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, WIDTH, HORIZON_Y);
+
+    const orb_x = 760 - cam_x * 0.15;
+    const orb_y = 82;
+    const drawCircle = (cx, cy, r, col) => {
+      ctx.fillStyle = rgbStr(col);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    if (env_mode === "DARK") {
+      drawCircle(orb_x, orb_y, 48, [110, 20, 30]);
+      drawCircle(orb_x, orb_y, 36, [220, 48, 55]);
+    } else if (env_mode === "CHINA") {
+      drawCircle(orb_x, orb_y, 48, [255, 225, 120]);
+      drawCircle(orb_x, orb_y, 34, GOLD);
+    } else if (env_mode === "SKY" || env_mode === "SKY_COLLAPSE") {
+      drawCircle(orb_x, orb_y, 52, [255, 250, 210]);
+    } else if (env_mode === "CIMAHI" || env_mode === "CIMAHI_STORM") {
+      drawCircle(orb_x, orb_y, 46, [255, 210, 120]);
+    } else {
+      drawCircle(orb_x, orb_y, 38, [255, 246, 185]);
+    }
+
+    const shift = cam_x * 0.25;
+    if (env_mode === "SKY" || env_mode === "SKY_COLLAPSE") {
+      const bg_sky = env_mode === "SKY_COLLAPSE" ? [90, 65, 95] : [165, 212, 250];
+      ctx.fillStyle = rgbStr(bg_sky);
+      ctx.fillRect(0, HORIZON_Y, WIDTH, HEIGHT - HORIZON_Y);
+      const islands = [[-260, 140, 55], [60, 180, 75], [350, 150, 60]];
+      islands.forEach(([ix, iw, ih], idx) => {
+        const px = WIDTH * 0.5 + ix - shift;
+        const drop = collapse_prog * (160 + idx * 50);
+        drawPoly([[px - iw, HORIZON_Y - 12 + drop], [px + iw, HORIZON_Y - 12 + drop], [px, HORIZON_Y + ih + drop]], rgbStr([82, 138, 118]));
+      });
+    } else if (env_mode === "CHINA") {
+      const karsts = [
+        [-320, 130, 135, [92, 54, 58]],
+        [-60, 150, 165, [112, 62, 64]],
+        [240, 140, 145, [88, 50, 54]],
+      ];
+      karsts.forEach(([kx, kw, kh, kcol]) => {
+        const px = WIDTH * 0.5 + kx - shift;
+        drawPoly([
+          [px - kw, HORIZON_Y],
+          [px - kw * 0.35, HORIZON_Y - kh],
+          [px + kw * 0.35, HORIZON_Y - kh],
+          [px + kw, HORIZON_Y],
+        ], rgbStr(kcol));
+      });
+      const pg_x = WIDTH * 0.5 + 85 - shift;
+      for (let tier = 0; tier < 3; tier++) {
+        const ty = HORIZON_Y - 35 - tier * 28;
+        const tw = 68 - tier * 14;
+        ctx.fillStyle = rgbStr(CHINA_RED);
+        ctx.fillRect(pg_x - tw * 0.4, ty, tw * 0.8, 22);
+        drawPoly([[pg_x - tw, ty], [pg_x + tw, ty], [pg_x, ty - 14]], rgbStr(GOLD));
+      }
+    } else if (env_mode === "CIMAHI" || env_mode === "CIMAHI_STORM") {
+      const mesas = [
+        [-310, 240, 85, [142, 92, 54]],
+        [60, 280, 105, [128, 82, 48]],
+        [380, 250, 80, [148, 96, 58]],
+      ];
+      mesas.forEach(([mx, mw, mh, col]) => {
+        const px = WIDTH * 0.5 + mx - shift;
+        drawPoly([
+          [px - mw, HORIZON_Y],
+          [px - mw * 0.45, HORIZON_Y - mh],
+          [px + mw * 0.45, HORIZON_Y - mh],
+          [px + mw, HORIZON_Y],
+        ], rgbStr(col));
+      });
+    } else {
+      const mountains = env_mode === "DARK"
+        ? [[-280, 260, 135, [28, 22, 42], [18, 14, 30]], [40, 320, 160, [34, 26, 50], [22, 16, 36]], [360, 290, 125, [26, 20, 40], [16, 12, 28]]]
+        : [[-280, 260, 135, [74, 122, 108], [56, 98, 86]], [40, 320, 160, [86, 136, 114], [66, 112, 92]], [360, 290, 125, [72, 124, 104], [54, 98, 82]]];
+      mountains.forEach(([mx, mw, mh, cl, cr], idx) => {
+        const px = WIDTH * 0.5 + mx - shift;
+        const col_l = env_mode === "ERUPTION" ? [68, 32, 28] : cl;
+        const col_r = env_mode === "ERUPTION" ? [48, 22, 20] : cr;
+        drawPoly([[px - mw, HORIZON_Y], [px, HORIZON_Y - mh], [px + 25, HORIZON_Y]], rgbStr(col_l));
+        drawPoly([[px + 25, HORIZON_Y], [px, HORIZON_Y - mh], [px + mw, HORIZON_Y]], rgbStr(col_r));
+        if (env_mode === "ERUPTION" && idx === 1) {
+          drawPoly([[px - 32, HORIZON_Y - mh + 22], [px, HORIZON_Y - mh - 28], [px + 32, HORIZON_Y - mh + 22]], rgbStr(ORANGE));
+          drawPoly([[px - 16, HORIZON_Y - mh + 18], [px, HORIZON_Y - mh - 12], [px + 16, HORIZON_Y - mh + 18]], rgbStr(GOLD));
+        }
+      });
+    }
+
+    const step = 100.0;
+    const offset = scroll_z % step;
+    let z = 2600.0 - offset;
+    while (z > 20.0) {
+      const z_far = z + step;
+      const z_near = Math.max(20.0, z);
+      const strip_idx = Math.floor((z + scroll_z) / step);
+      const is_even = (strip_idx % 2 === 0);
+
+      if (env_mode === "SKY" || env_mode === "SKY_COLLAPSE") {
+        const drop_y = env_mode === "SKY_COLLAPSE" ? -collapse_prog * (60.0 + (strip_idx % 5) * 45.0) : 0.0;
+        const t_col = is_even ? [245, 248, 255] : [222, 232, 248];
+        const tl_far = project(-225, 0.2 + drop_y, z_far, cam_x, cam_y);
+        const tr_far = project(225, 0.2 + drop_y, z_far, cam_x, cam_y);
+        const tr_near = project(225, 0.2 + drop_y, z_near, cam_x, cam_y);
+        const tl_near = project(-225, 0.2 + drop_y, z_near, cam_x, cam_y);
+        drawPoly([tl_far, tr_far, tr_near, tl_near], rgbStr(t_col));
+
+        ctx.strokeStyle = rgbStr(GOLD);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(tl_far[0], tl_far[1]); ctx.lineTo(tl_near[0], tl_near[1]);
+        ctx.moveTo(tr_far[0], tr_far[1]); ctx.lineTo(tr_near[0], tr_near[1]);
+        ctx.stroke();
+
+        if (is_even) {
+          ctx.lineWidth = 2;
+          for (const div_x of [-72.5, 72.5]) {
+            const p1 = project(div_x, 0.5 + drop_y, z_far - 15, cam_x, cam_y);
+            const p2 = project(div_x, 0.5 + drop_y, z_near + 15, cam_x, cam_y);
+            ctx.beginPath();
+            ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
+            ctx.stroke();
+          }
+        }
+        if (strip_idx % 4 === 0) {
+          draw3DBox([-248, drop_y, z_near, 16, 55, 16, GOLD], cam_x, cam_y);
+          draw3DBox([248, drop_y, z_near, 16, 55, 16, GOLD], cam_x, cam_y);
+        }
+      } else {
+        let g_col, t_col, line_col, fence_col, trunk_col, leaf1_col, leaf2_col;
+        if (env_mode === "CHINA") {
+          g_col = is_even ? [68, 128, 76] : [56, 112, 64];
+          t_col = is_even ? [182, 168, 148] : [162, 148, 130];
+          line_col = GOLD; fence_col = [135, 125, 115]; trunk_col = CHINA_RED; leaf1_col = CHINA_RED; leaf2_col = GOLD;
+        } else if (env_mode === "CIMAHI" || env_mode === "CIMAHI_STORM") {
+          g_col = is_even ? [198, 152, 92] : [182, 136, 78];
+          t_col = is_even ? [138, 102, 68] : [122, 88, 58];
+          line_col = [212, 178, 125]; fence_col = [92, 64, 44]; trunk_col = [88, 62, 44]; leaf1_col = [132, 96, 58]; leaf2_col = [152, 112, 68];
+        } else if (env_mode === "DARK") {
+          g_col = is_even ? [24, 46, 36] : [18, 36, 28];
+          t_col = is_even ? [54, 44, 48] : [42, 34, 38];
+          line_col = [110, 95, 135]; fence_col = [58, 42, 34]; trunk_col = [46, 32, 24]; leaf1_col = [20, 48, 36]; leaf2_col = [28, 62, 46];
+        } else if (env_mode === "ERUPTION") {
+          g_col = is_even ? [92, 54, 36] : [76, 44, 30];
+          t_col = is_even ? [128, 76, 48] : [110, 64, 40];
+          line_col = ORANGE; fence_col = [85, 42, 28]; trunk_col = [65, 35, 25]; leaf1_col = [145, 58, 28]; leaf2_col = [185, 78, 32];
+        } else {
+          g_col = is_even ? [76, 168, 82] : [64, 148, 70];
+          t_col = is_even ? [168, 134, 96] : [150, 118, 82];
+          line_col = [215, 195, 160]; fence_col = [125, 82, 45]; trunk_col = [110, 72, 40]; leaf1_col = [46, 132, 62]; leaf2_col = [62, 152, 76];
+        }
+
+        const gl_far = project(-1800, 0, z_far, cam_x, cam_y);
+        const gr_far = project(1800, 0, z_far, cam_x, cam_y);
+        const gr_near = project(1800, 0, z_near, cam_x, cam_y);
+        const gl_near = project(-1800, 0, z_near, cam_x, cam_y);
+        drawPoly([gl_far, gr_far, gr_near, gl_near], rgbStr(g_col));
+
+        const tl_far = project(-225, 0.2, z_far, cam_x, cam_y);
+        const tr_far = project(225, 0.2, z_far, cam_x, cam_y);
+        const tr_near = project(225, 0.2, z_near, cam_x, cam_y);
+        const tl_near = project(-225, 0.2, z_near, cam_x, cam_y);
+        drawPoly([tl_far, tr_far, tr_near, tl_near], rgbStr(t_col));
+
+        if (is_even) {
+          ctx.strokeStyle = rgbStr(line_col);
+          ctx.lineWidth = 2;
+          for (const div_x of [-72.5, 72.5]) {
+            const p1 = project(div_x, 0.5, z_far - 15, cam_x, cam_y);
+            const p2 = project(div_x, 0.5, z_near + 15, cam_x, cam_y);
+            ctx.beginPath();
+            ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
+            ctx.stroke();
+          }
+        }
+
+        if (strip_idx % 3 === 0) {
+          const h_wall = env_mode === "CHINA" ? 44 : 36;
+          const w_wall = env_mode === "CHINA" ? 22 : 12;
+          draw3DBox([-248, 0, z_near, w_wall, h_wall, 24, fence_col], cam_x, cam_y);
+          draw3DBox([248, 0, z_near, w_wall, h_wall, 24, fence_col], cam_x, cam_y);
+        }
+        if (strip_idx % 5 === 0) {
+          for (const side_x of [-380, 380]) {
+            if (env_mode === "CHINA") {
+              draw3DBox([side_x, 0, z_near, 20, 95, 20, trunk_col], cam_x, cam_y);
+              draw3DBox([side_x, 92, z_near, 52, 12, 52, leaf2_col], cam_x, cam_y);
+              draw3DBox([side_x + (side_x < 0 ? 32 : -32), 62, z_near, 24, 28, 24, leaf1_col], cam_x, cam_y);
+            } else {
+              draw3DBox([side_x, 0, z_near, 22, 65, 22, trunk_col], cam_x, cam_y);
+              draw3DBox([side_x, 60, z_near, 74, 52, 74, leaf1_col], cam_x, cam_y);
+              draw3DBox([side_x, 108, z_near, 48, 36, 48, leaf2_col], cam_x, cam_y);
+            }
+          }
+        }
+      }
+      z -= step;
+    }
+  }
+
+  function drawHeart(x, y, filled = true) {
+    ctx.fillStyle = filled ? rgbStr(RED) : "rgb(120,125,135)";
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0, Math.PI * 2);
+    ctx.arc(x + 12, y, 8, 0, Math.PI * 2);
+    ctx.fill();
+    drawPoly([[x - 8, y + 3], [x + 20, y + 3], [x + 6, y + 18]], ctx.fillStyle);
+  }
+
+  function drawShieldBadge(x, y, filled = true) {
+    const color = filled ? rgbStr(CYAN_GLOW) : "rgb(90,95,110)";
+    const border = filled ? rgbStr(GOLD) : "rgb(60,65,75)";
+    drawPoly([[x, y - 8], [x + 14, y - 8], [x + 14, y + 4], [x + 7, y + 13], [x, y + 4]], color, border, 2);
+  }
+
+  // =====================================================================
+  // 7. STATE MANAGEMENT & LOGIKA GAMEPLAY
+  // =====================================================================
+  const ACTIVE_PLAY_STATES = new Set(["PLAYING", "BOSS_AAN", "KARATE_DUEL", "SHEEP_CHASE", "MAGLEV_BOSS", "CONVOY_RUN", "ALIF_BOSS", "ENDLESS_GARUT"]);
+  const STORY_STATES = new Set(["STORY_AAN", "STORY_ALLY", "STORY_FIKRUL", "STORY_CIMAHI", "STORY_BITE_FAJAR", "STORY_RECRUIT", "STORY_ALIF", "STORY_ALIF_RECRUIT"]);
+  const MENU_OPTIONS = ["START", "CHAPTER", "GALERI", "EXIT"];
+  const PAUSE_OPTIONS = ["LANJUTKAN", "ULANGI CHAPTER", "KEMBALI KE MENU"];
+
+  function buildInitialState(checkpoint = "GARUT") {
+    const base = {
+      state: "PLAYING",
+      paused_from: null,
+      pause_idx: 0,
+      menu_idx: 0,
+      chapter_idx: 0,
+      gallery_idx: 0,
+      checkpoint,
+      lane_idx: 1,
+      player_x: 0.0,
+      rear_sheep_x: 0.0,
+      rear_alif_x: 0.0,
+      player_y: 0.0,
+      vel_y: 0.0,
+      jump_count: 0,
+      run_phase: 0.0,
+      invuln: 0,
+      punch_timer: 0,
+      scroll_z: 0.0,
+      distance: 0.0,
+      chase_dist: 0.0,
+      convoy_dist: 0.0,
+      score: 0,
+      lives: 3,
+      aan_ally: false,
+      shield: 0,
+      mount_mode: "NONE", // NONE, SINGLE_SHEEP, DOUBLE_SHEEP, TRIPLE_SHEEP
+      env_mode: "DAY",
+      story_list: [],
+      story_idx: 0,
+      cutscene_timer: 0.0,
+      shake_timer: 0,
+      boss_timer: AAN_BOSS_DURATION,
+      aan_lane: 1,
+      aan_x: 0.0,
+      aan_z: 900.0,
+      aan_ai_timer: 90,
+      aan_ai_attack_anim: 0,
+      keris_cooldown: 38,
+      fikrul_hp: FIKRUL_MAX_HP,
+      fikrul_lane: 1,
+      fikrul_x: 0.0,
+      fikrul_z: 480.0,
+      fikrul_ai_timer: 65,
+      maglev_hp: MAGLEV_MAX_HP,
+      maglev_x: 0.0,
+      maglev_z: 880.0,
+      magnet_mode: "NONE",
+      magnet_timer: 90,
+      maglev_spawn_timer: 30,
+      prasasti_spawned: false,
+      alif_hp: ALIF_MAX_HP,
+      alif_lane: 1,
+      alif_x: 0.0,
+      alif_z: 880.0,
+      alif_throw_timer: 34,
+      alif_shout_anim: 0,
+      fotbar_info: null,
+      spawn_timer: 0,
+      next_sheep_mark: 300,
+      boss_spawned: false,
+      entities: [],
+      particles: [],
+      popups: [],
+      clickZones: [],
+    };
+
+    if (checkpoint === "BOSS_AAN") {
+      Object.assign(base, {
+        state: "STORY_AAN",
+        story_list: DIALOG_AAN,
+        entities: [
+          { kind: "domba_raja", x: 68.0, y: 0.0, z: 620.0 },
+          { kind: "aan_jawa", x: 0.0, y: 0.0, z: 780.0, ally: false },
+        ],
+      });
+    } else if (checkpoint === "KARATE") {
+      Object.assign(base, {
+        state: "STORY_FIKRUL",
+        aan_ally: true,
+        shield: 3,
+        env_mode: "SKY",
+        story_list: DIALOG_FIKRUL,
+        entities: [{ kind: "fikrul", x: 0.0, y: 0.0, z: 520.0 }],
+      });
+    } else if (checkpoint === "CIMAHI") {
+      Object.assign(base, {
+        state: "SHEEP_CHASE",
+        aan_ally: true,
+        shield: 3,
+        mount_mode: "SINGLE_SHEEP",
+        env_mode: "CIMAHI",
+        fikrul_z: 850.0,
+      });
+    } else if (checkpoint === "MAGLEV") {
+      Object.assign(base, {
+        state: "MAGLEV_BOSS",
+        aan_ally: true,
+        shield: 3,
+        mount_mode: "SINGLE_SHEEP",
+        env_mode: "CIMAHI_STORM",
+      });
+    } else if (checkpoint === "CONVOY") {
+      Object.assign(base, {
+        state: "CONVOY_RUN",
+        aan_ally: true,
+        shield: 9,
+        mount_mode: "DOUBLE_SHEEP",
+        env_mode: "CIMAHI",
+      });
+    } else if (checkpoint === "CHINA") {
+      Object.assign(base, {
+        state: "ALIF_BOSS",
+        aan_ally: true,
+        shield: 9,
+        mount_mode: "DOUBLE_SHEEP",
+        env_mode: "CHINA",
+      });
+    } else if (checkpoint === "ENDLESS") {
+      Object.assign(base, {
+        state: "ENDLESS_GARUT",
+        aan_ally: true,
+        shield: 9,
+        mount_mode: "TRIPLE_SHEEP",
+        env_mode: "DAY",
+      });
+    }
+    return base;
+  }
+
+  let game = buildInitialState("GARUT");
+  game.state = "MAIN_MENU";
+
+  function triggerFotbar(title_text, sub_text, next_action, participants) {
+    audio.playSFX("camera");
+    game.state = "FOTBAR_CUTSCENE";
+    game.cutscene_timer = 0.0;
+    game.player_x = 0.0;
+    game.player_y = 0.0;
+    game.vel_y = 0.0;
+    game.lane_idx = 1;
+    game.fotbar_info = {
+      title: title_text,
+      sub: sub_text,
+      next: next_action,
+      participants,
+    };
+  }
+
+  function spawnParticles(x, y, z, count, colors, speed_range = [2, 8], up_bias = 4.0, size = 10) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = speed_range[0] + Math.random() * (speed_range[1] - speed_range[0]);
+      game.particles.push({
+        x, y, z,
+        vx: Math.cos(ang) * spd,
+        vy: 1.0 + Math.random() * 5.0 + up_bias,
+        vz: Math.sin(ang) * spd,
+        size,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 24 + Math.floor(Math.random() * 25),
+      });
+    }
+  }
+
+  function updatePlayerMovement(max_jumps = 2) {
+    const target_x = LANES[game.lane_idx];
+    game.player_x += (target_x - game.player_x) * 0.24;
+
+    if (game.mount_mode === "TRIPLE_SHEEP") {
+      const target_left = Math.max(-172.0, Math.min(172.0, game.player_x - 56.0));
+      const target_right = Math.max(-172.0, Math.min(172.0, game.player_x + 56.0));
+      game.rear_sheep_x += (target_left - game.rear_sheep_x) * 0.16;
+      game.rear_alif_x += (target_right - game.rear_alif_x) * 0.16;
+    } else {
+      game.rear_sheep_x += (game.player_x - game.rear_sheep_x) * 0.14;
+      game.rear_alif_x = game.player_x;
+    }
+
+    if (game.player_y > 0 || game.vel_y > 0) {
+      game.player_y += game.vel_y;
+      game.vel_y -= 0.78;
+      if (game.player_y <= 0) {
+        game.player_y = 0.0;
+        game.vel_y = 0.0;
+        game.jump_count = 0;
+      }
+    }
+    if (game.invuln > 0) game.invuln--;
+    if (game.punch_timer > 0) game.punch_timer--;
+  }
+
+  function applyDamage(source_x, source_z, label_hit) {
+    game.invuln = 65;
+    game.shake_timer = 14;
+    if (game.shield > 0) {
+      game.shield--;
+      audio.playSFX("shield");
+      game.popups.push([`Ditangkis Perisai! (Sisa: ${game.shield})`, source_x, 72, source_z, 48]);
+    } else {
+      game.lives--;
+      audio.playSFX("hit");
+      game.popups.push([label_hit, source_x, 62, source_z, 42]);
+      if (game.lives <= 0) {
+        game.state = "GAME_OVER";
+      }
+    }
+  }
+
+  // =====================================================================
+  // 8. AKSI INPUT TERPADU (KEYBOARD, MOUSE & TOUCH HP)
+  // =====================================================================
+  function moveLeft() {
+    audio.unlock();
+    if (game.state === "CHAPTER_SELECT") {
+      game.chapter_idx = (game.chapter_idx - 1 + CHAPTER_LIST.length) % CHAPTER_LIST.length;
+      audio.playSFX("lane");
+    } else if (game.state === "GALLERY") {
+      game.gallery_idx = (game.gallery_idx - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length;
+      audio.playSFX("lane");
+    } else if (ACTIVE_PLAY_STATES.has(game.state) && game.lane_idx > 0) {
+      game.lane_idx--;
+      audio.playSFX("lane");
+    }
+  }
+
+  function moveRight() {
+    audio.unlock();
+    if (game.state === "CHAPTER_SELECT") {
+      game.chapter_idx = (game.chapter_idx + 1) % CHAPTER_LIST.length;
+      audio.playSFX("lane");
+    } else if (game.state === "GALLERY") {
+      game.gallery_idx = (game.gallery_idx + 1) % GALLERY_ITEMS.length;
+      audio.playSFX("lane");
+    } else if (ACTIVE_PLAY_STATES.has(game.state) && game.lane_idx < 2) {
+      game.lane_idx++;
+      audio.playSFX("lane");
+    }
+  }
+
+  function triggerJump() {
+    audio.unlock();
+    if (game.state === "KARATE_DUEL") {
+      if (game.jump_count < 1) {
+        game.vel_y = 14.0;
+        game.jump_count++;
+        audio.playSFX("jump");
+      }
+    } else if (ACTIVE_PLAY_STATES.has(game.state) && game.jump_count < 2) {
+      game.vel_y = 14.5;
+      game.jump_count++;
+      audio.playSFX("jump");
+    }
+  }
+
+  function triggerKarateAttack() {
+    audio.unlock();
+    if (game.state === "KARATE_DUEL" && game.punch_timer === 0) {
+      game.punch_timer = 16;
+      audio.playSFX("karate");
+      spawnParticles(game.player_x, game.player_y + 40, PLAYER_Z + 45, 8, [GOLD, WHITE], [2, 6], 1.5, 8);
+      if (Math.abs(game.player_x - game.fikrul_x) < 65) {
+        const dmg = game.player_y > 8.0 ? 16 : 12;
+        game.fikrul_hp = Math.max(0, game.fikrul_hp - dmg);
+        game.score += 120;
+        game.shake_timer = 8;
+        const label = dmg > 12 ? `-${dmg} Tendangan Langit!` : `-${dmg} Pukulan Karate!`;
+        game.popups.push([label, game.fikrul_x, 78, game.fikrul_z, 35]);
+        spawnParticles(game.fikrul_x, 45, game.fikrul_z, 12, [EMERALD_GLOW, GOLD], [3, 9], 3.0, 9);
+      }
+    }
+  }
+
+  function executeMainMenu(idx) {
+    audio.playSFX("ui");
+    if (idx === 0) {
+      game = buildInitialState("GARUT");
+    } else if (idx === 1) {
+      game.state = "CHAPTER_SELECT";
+      game.chapter_idx = 0;
+    } else if (idx === 2) {
+      game.state = "GALLERY";
+      game.gallery_idx = 0;
+    } else if (idx === 3) {
+      game.popups.push(["Terima kasih sudah bermain Arsyad 3D!", 0, 110, 340, 80]);
+    }
+  }
+
+  function executePauseMenu(idx) {
+    audio.playSFX("ui");
+    if (idx === 0) {
+      game.state = game.paused_from;
+      game.paused_from = null;
+    } else if (idx === 1) {
+      game = buildInitialState(game.checkpoint);
+    } else if (idx === 2) {
+      game = buildInitialState("GARUT");
+      game.state = "MAIN_MENU";
+    }
+  }
+
+  function advanceStoryOrFotbar() {
+    audio.unlock();
+    if (game.state === "FOTBAR_CUTSCENE" && game.cutscene_timer > 0.6) {
+      audio.playSFX("ui");
+      const nxt = game.fotbar_info.next;
+      if (nxt === "POST_AAN") {
+        game.env_mode = "DAY";
+        game.state = "STORY_ALLY";
+        game.story_list = DIALOG_ALLY;
+        game.story_idx = 0;
+        game.entities = [
+          { kind: "domba_raja", x: 70.0, y: 0.0, z: 580.0 },
+          { kind: "aan_jawa", x: -48.0, y: 0.0, z: 460.0, ally: true },
+        ];
+      } else if (nxt === "POST_FIKRUL") {
+        game.state = "SKY_COLLAPSE";
+        game.env_mode = "SKY_COLLAPSE";
+        game.cutscene_timer = 0.0;
+        game.shake_timer = 190;
+        game.entities = [];
+        audio.playSFX("collapse");
+      } else if (nxt === "POST_MAGLEV") {
+        game.env_mode = "CIMAHI";
+        game.state = "STORY_RECRUIT";
+        game.story_list = DIALOG_RECRUIT;
+        game.story_idx = 0;
+        game.entities = [
+          { kind: "fajar", x: -48.0, y: 0.0, z: 520.0, collapsed: true },
+          { kind: "fikrul", x: 48.0, y: 0.0, z: 520.0, collapsed: true },
+        ];
+      } else if (nxt === "POST_ALIF") {
+        game.state = "STORY_ALIF_RECRUIT";
+        game.story_list = DIALOG_ALIF_RECRUIT;
+        game.story_idx = 0;
+        game.entities = [{ kind: "alif", x: 0.0, y: 0.0, z: 560.0 }];
+      }
+      return;
+    }
+
+    if (STORY_STATES.has(game.state)) {
+      audio.playSFX("ui");
+      game.story_idx++;
+      if (game.story_idx < game.story_list.length) {
+        const [, , flag] = game.story_list[game.story_idx];
+        if (flag === "DARK" && game.env_mode !== "DARK") {
+          game.env_mode = "DARK";
+          audio.playSFX("dark");
+        } else if (flag === "ALLY" && !game.aan_ally) {
+          game.aan_ally = true;
+          game.shield = 3;
+          audio.playSFX("shield");
+        } else if (flag === "SHEEP_MOUNT" && game.mount_mode === "NONE") {
+          game.mount_mode = "SINGLE_SHEEP";
+          game.lives = 3;
+          audio.playSFX("sheep");
+          game.popups.push(["Darah FULL & Si Raja Tanduk Siap!", 0.0, 82, PLAYER_Z, 55]);
+        } else if (flag === "CONTRACT") {
+          audio.playSFX("fusion");
+        } else if (flag === "DOUBLE_SHEEP" && game.mount_mode !== "DOUBLE_SHEEP") {
+          game.mount_mode = "DOUBLE_SHEEP";
+          game.shield += 6;
+          game.entities = [];
+          audio.playSFX("shield");
+          game.popups.push(["+6 Perlindungan Konvoi Domba!", 0.0, 90, 265.0, 60]);
+        } else if (flag === "TRIPLE_SHEEP" && game.mount_mode !== "TRIPLE_SHEEP") {
+          game.mount_mode = "TRIPLE_SHEEP";
+          game.shield += 3;
+          game.entities = [];
+          audio.playSFX("sheep");
+          game.popups.push(["Alif Bergabung! Konvoi 3 Domba!", 0.0, 95, 275.0, 65]);
+        }
+      } else {
+        if (game.state === "STORY_AAN") {
+          game.state = "BOSS_AAN";
+          game.checkpoint = "BOSS_AAN";
+          game.entities = [];
+          game.keris_cooldown = 35;
+        } else if (game.state === "STORY_ALLY") {
+          game.state = "ERUPTION_CUTSCENE";
+          game.env_mode = "ERUPTION";
+          game.cutscene_timer = 0.0;
+          game.shake_timer = 180;
+          audio.playSFX("erupt");
+        } else if (game.state === "STORY_FIKRUL") {
+          game.state = "KARATE_DUEL";
+          game.checkpoint = "KARATE";
+          game.entities = [];
+          game.fikrul_hp = FIKRUL_MAX_HP;
+          game.fikrul_z = 430.0;
+        } else if (game.state === "STORY_CIMAHI") {
+          game.state = "SHEEP_CHASE";
+          game.checkpoint = "CIMAHI";
+          game.mount_mode = "SINGLE_SHEEP";
+          game.lives = 3;
+          game.entities = [];
+          game.fikrul_z = 850.0;
+          audio.playSFX("sheep");
+        } else if (game.state === "STORY_BITE_FAJAR") {
+          game.state = "FUSION_CUTSCENE";
+          game.cutscene_timer = 0.0;
+          game.shake_timer = 150;
+          audio.playSFX("fusion");
+        } else if (game.state === "STORY_RECRUIT") {
+          game.state = "CONVOY_RUN";
+          game.checkpoint = "CONVOY";
+          game.mount_mode = "DOUBLE_SHEEP";
+          game.env_mode = "CIMAHI";
+          game.entities = [];
+          game.convoy_dist = 0.0;
+          game.prasasti_spawned = false;
+        } else if (game.state === "STORY_ALIF") {
+          game.state = "ALIF_BOSS";
+          game.checkpoint = "CHINA";
+          game.entities = [];
+          game.alif_hp = ALIF_MAX_HP;
+          game.alif_throw_timer = 32;
+        } else if (game.state === "STORY_ALIF_RECRUIT") {
+          game.state = "RETURN_GARUT_CUTSCENE";
+          game.env_mode = "DAY";
+          game.mount_mode = "TRIPLE_SHEEP";
+          game.cutscene_timer = 0.0;
+          game.entities = [];
+          audio.playSFX("ascend");
+        }
+      }
+    }
+  }
+
+  function togglePause() {
+    audio.unlock();
+    if (ACTIVE_PLAY_STATES.has(game.state)) {
+      audio.playSFX("ui");
+      game.paused_from = game.state;
+      game.pause_idx = 0;
+      game.state = "PAUSED";
+    } else if (game.state === "PAUSED") {
+      executePauseMenu(0);
+    }
+  }
+
+  // Event Keyboard (PC)
+  window.addEventListener("keydown", (e) => {
+    audio.unlock();
+    const key = e.key.toLowerCase();
+
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " ", "spacebar"].includes(key)) {
+      e.preventDefault();
+    }
+
+    if ((key === "p" || key === "escape") && (ACTIVE_PLAY_STATES.has(game.state) || game.state === "PAUSED")) {
+      togglePause();
+      return;
+    }
+
+    if (game.state === "PAUSED") {
+      if (key === "arrowup" || key === "w") {
+        game.pause_idx = (game.pause_idx - 1 + PAUSE_OPTIONS.length) % PAUSE_OPTIONS.length;
+        audio.playSFX("lane");
+      } else if (key === "arrowdown" || key === "s") {
+        game.pause_idx = (game.pause_idx + 1) % PAUSE_OPTIONS.length;
+        audio.playSFX("lane");
+      } else if (key === "enter" || key === " ") {
+        executePauseMenu(game.pause_idx);
+      }
+      return;
+    }
+
+    if (game.state === "MAIN_MENU") {
+      if (key === "arrowup" || key === "w") {
+        game.menu_idx = (game.menu_idx - 1 + MENU_OPTIONS.length) % MENU_OPTIONS.length;
+        audio.playSFX("lane");
+      } else if (key === "arrowdown" || key === "s") {
+        game.menu_idx = (game.menu_idx + 1) % MENU_OPTIONS.length;
+        audio.playSFX("lane");
+      } else if (key === "enter" || key === " ") {
+        executeMainMenu(game.menu_idx);
+      }
+      return;
+    }
+
+    if (game.state === "CHAPTER_SELECT") {
+      if (key === "escape") {
+        audio.playSFX("ui");
+        game.state = "MAIN_MENU";
+      } else if (key === "arrowup" || key === "w") {
+        game.chapter_idx = (game.chapter_idx - 2 + CHAPTER_LIST.length) % CHAPTER_LIST.length;
+        audio.playSFX("lane");
+      } else if (key === "arrowdown" || key === "s") {
+        game.chapter_idx = (game.chapter_idx + 2) % CHAPTER_LIST.length;
+        audio.playSFX("lane");
+      } else if (key === "arrowleft" || key === "a") {
+        moveLeft();
+      } else if (key === "arrowright" || key === "d") {
+        moveRight();
+      } else if (key === "enter" || key === " ") {
+        audio.playSFX("ui");
+        game = buildInitialState(CHAPTER_LIST[game.chapter_idx][1]);
+      }
+      return;
+    }
+
+    if (game.state === "GALLERY") {
+      if (key === "escape" || key === "enter" || key === " ") {
+        audio.playSFX("ui");
+        game.state = "MAIN_MENU";
+      } else if (key === "arrowleft" || key === "a") {
+        moveLeft();
+      } else if (key === "arrowright" || key === "d") {
+        moveRight();
+      }
+      return;
+    }
+
+    if (game.state === "FOTBAR_CUTSCENE" || STORY_STATES.has(game.state)) {
+      if (key === " " || key === "enter") {
+        advanceStoryOrFotbar();
+      }
+      return;
+    }
+
+    if (game.state === "KARATE_DUEL") {
+      if (key === "arrowleft" || key === "a") moveLeft();
+      else if (key === "arrowright" || key === "d") moveRight();
+      else if (key === "arrowup" || key === "w") triggerJump();
+      else if (key === " " || key === "j" || key === "z") triggerKarateAttack();
+      return;
+    }
+
+    if (ACTIVE_PLAY_STATES.has(game.state)) {
+      if (key === "arrowleft" || key === "a") moveLeft();
+      else if (key === "arrowright" || key === "d") moveRight();
+      else if (key === " " || key === "arrowup" || key === "w") triggerJump();
+      return;
+    }
+
+    if (game.state === "GAME_OVER") {
+      if (key === "r") {
+        audio.playSFX("ui");
+        game = buildInitialState("GARUT");
+      } else if (key === "c") {
+        audio.playSFX("ui");
+        game = buildInitialState(game.checkpoint);
+      } else if (key === "m") {
+        audio.playSFX("ui");
+        game = buildInitialState("GARUT");
+        game.state = "MAIN_MENU";
+      }
+    }
+  });
+
+  // Konversi Koordinat Klik/Tap ke Resolusi Internal 960x560
+  function getCanvasPos(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / rect.width) * WIDTH,
+      y: ((clientY - rect.top) / rect.height) * HEIGHT,
+    };
+  }
+
+  function handleCanvasTap(clientX, clientY) {
+    audio.unlock();
+    const { x, y } = getCanvasPos(clientX, clientY);
+
+    // Cek tombol interaktif pada layar (Menu, Chapter, Gallery, Pause, Game Over)
+    for (const zone of game.clickZones) {
+      if (x >= zone.x && x <= zone.x + zone.w && y >= zone.y && y <= zone.y + zone.h) {
+        zone.action();
+        return;
+      }
+    }
+
+    if (game.state === "FOTBAR_CUTSCENE" || STORY_STATES.has(game.state)) {
+      advanceStoryOrFotbar();
+    } else if (game.state === "KARATE_DUEL") {
+      triggerKarateAttack();
+    }
+  }
+
+  canvas.addEventListener("click", (e) => {
+    handleCanvasTap(e.clientX, e.clientY);
+  });
+
+  // Gesture Swipe untuk Layar Sentuh (HP / Tablet)
+  let touchStartX = null;
+  let touchStartY = null;
+  let touchStartTime = 0;
+
+  canvas.addEventListener("touchstart", (e) => {
+    audio.unlock();
+    if (e.touches.length > 0) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchStartTime = performance.now();
+    }
+  }, { passive: true });
+
+  canvas.addEventListener("touchend", (e) => {
+    if (touchStartX === null || touchStartY === null) return;
+    const tEnd = e.changedTouches[0];
+    const dx = tEnd.clientX - touchStartX;
+    const dy = tEnd.clientY - touchStartY;
+    const elapsed = performance.now() - touchStartTime;
+
+    if (Math.abs(dx) > 28 || Math.abs(dy) > 28) {
+      if (Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) moveLeft();
+        else moveRight();
+      } else if (dy < -24) {
+        triggerJump();
+      }
+    } else if (elapsed < 350) {
+      handleCanvasTap(tEnd.clientX, tEnd.clientY);
+    }
+    touchStartX = null;
+    touchStartY = null;
+  }, { passive: true });
+
+  // Tombol Virtual HP & Top Controls
+  const bindTouchBtn = (id, fn) => {
+    const el = document.getElementById(id);
+    const trigger = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      el.classList.add("pressed");
+      setTimeout(() => el.classList.remove("pressed"), 110);
+      fn();
+    };
+    el.addEventListener("touchstart", trigger, { passive: false });
+    el.addEventListener("mousedown", trigger);
+  };
+
+  bindTouchBtn("btnLeft", moveLeft);
+  bindTouchBtn("btnRight", moveRight);
+  bindTouchBtn("btnJump", triggerJump);
+  bindTouchBtn("btnKarate", triggerKarateAttack);
+  bindTouchBtn("btnPause", togglePause);
+  bindTouchBtn("btnAudio", () => {
+    const muted = audio.toggleMute();
+    document.getElementById("audioIcon").textContent = muted ? "🔇" : "🔊";
+    document.getElementById("audioLabel").textContent = muted ? "MUTED" : "BGM ON";
+  });
+
+  const mobileControlsEl = document.getElementById("mobile-controls");
+  const btnKarateEl = document.getElementById("btnKarate");
+  const btnPauseEl = document.getElementById("btnPause");
+
+  function syncOverlayUI() {
+    const isPlaying = ACTIVE_PLAY_STATES.has(game.state);
+    if (isPlaying) {
+      mobileControlsEl.classList.remove("hidden");
+      btnPauseEl.classList.remove("hidden");
+      if (game.state === "KARATE_DUEL") btnKarateEl.classList.remove("hidden");
+      else btnKarateEl.classList.add("hidden");
+    } else {
+      mobileControlsEl.classList.add("hidden");
+      if (game.state === "PAUSED") btnPauseEl.classList.remove("hidden");
+      else btnPauseEl.classList.add("hidden");
+    }
+  }
+
+  // =====================================================================
+  // 9. LOOP UPDATE & RENDER UTAMA (60 FPS FIXED STEP)
+  // =====================================================================
+  let lastTime = performance.now();
+  let accumulator = 0;
+  const FIXED_DT = 1 / 60;
+
+  function updateStep(dt, ticks) {
+    const st = game.state;
+
+    // Sinkronisasi BGM modern sesuai babak
+    if (["MAIN_MENU", "CHAPTER_SELECT", "GALLERY", "PLAYING", "STORY_ALLY", "STORY_ALIF_RECRUIT", "RETURN_GARUT_CUTSCENE", "ENDLESS_GARUT"].includes(st)) {
+      audio.playBGM("bgm_garut");
+    } else if (["STORY_AAN", "BOSS_AAN"].includes(st)) {
+      audio.playBGM("bgm_boss_aan");
+    } else if (["ERUPTION_CUTSCENE", "ASCEND_CUTSCENE", "STORY_FIKRUL", "KARATE_DUEL", "SKY_COLLAPSE"].includes(st)) {
+      audio.playBGM("bgm_sky_fikrul");
+    } else if (["STORY_CIMAHI", "SHEEP_CHASE", "BITE_CUTSCENE", "STORY_RECRUIT", "CONVOY_RUN"].includes(st)) {
+      audio.playBGM("bgm_cimahi");
+    } else if (["STORY_BITE_FAJAR", "FUSION_CUTSCENE", "MAGLEV_BOSS"].includes(st)) {
+      audio.playBGM("bgm_boss_maglev");
+    } else if (["GIANT_HAND_CUTSCENE", "STORY_ALIF", "ALIF_BOSS"].includes(st)) {
+      audio.playBGM("bgm_china_alif");
+    } else if (["FOTBAR_CUTSCENE", "VICTORY"].includes(st)) {
+      audio.playBGM("bgm_fotbar");
+    }
+
+    if (st === "MAIN_MENU") {
+      game.scroll_z += 6.5;
+    } else if (st === "FOTBAR_CUTSCENE") {
+      game.cutscene_timer += dt;
+    }
+
+    // BABAK 1: GARUT
+    else if (st === "PLAYING") {
+      const speed_z = 16.5 + (game.distance / 140.0);
+      game.scroll_z += speed_z;
+      game.distance += speed_z * 0.03;
+      game.run_phase += 0.28;
+      updatePlayerMovement();
+
+      if (game.distance >= game.next_sheep_mark && game.next_sheep_mark < TARGET_GARUT) {
+        game.entities.push({ kind: "domba_biasa", x: LANES[Math.floor(Math.random() * 3)], y: 0.0, z: SPAWN_Z });
+        game.next_sheep_mark += 300;
+      }
+
+      if (game.distance >= TARGET_GARUT && !game.boss_spawned) {
+        game.entities.push({ kind: "domba_raja", x: 0.0, y: 0.0, z: SPAWN_Z });
+        game.boss_spawned = true;
+      }
+
+      game.spawn_timer++;
+      if (game.spawn_timer >= 36 && !game.boss_spawned) {
+        game.spawn_timer = 0;
+        const lane_x = LANES[Math.floor(Math.random() * 3)];
+        if (Math.random() < 0.55) {
+          game.entities.push({ kind: "dodol", x: lane_x, y: Math.random() < 0.5 ? 12.0 : 58.0, z: SPAWN_Z });
+        } else {
+          game.entities.push({ kind: "batu", x: lane_x, y: 0.0, z: SPAWN_Z });
+        }
+      }
+
+      const remaining = [];
+      for (const ent of game.entities) {
+        ent.z -= speed_z;
+        if (ent.z < 25) continue;
+        const dz = Math.abs(ent.z - PLAYER_Z);
+        const dx = Math.abs(ent.x - game.player_x);
+        if (dz < 36 && dx < 52) {
+          if (ent.kind === "dodol" && Math.abs((game.player_y + 32) - (ent.y + 12)) < 46) {
+            game.score += 50;
+            audio.playSFX("collect");
+            game.popups.push(["+50 Dodol!", ent.x, ent.y + 45, ent.z, 35]);
+            continue;
+          } else if (ent.kind === "domba_biasa" && game.player_y < 55) {
+            game.score += 250;
+            audio.playSFX("sheep");
+            game.popups.push(["+250 Domba Garut!", ent.x, 65, ent.z, 45]);
+            continue;
+          } else if (ent.kind === "domba_raja") {
+            game.score += 500;
+            audio.playSFX("sheep");
+            game.state = "STORY_AAN";
+            game.story_list = DIALOG_AAN;
+            game.story_idx = 0;
+            game.entities = [
+              { kind: "domba_raja", x: 68.0, y: 0.0, z: 620.0 },
+              { kind: "aan_jawa", x: 0.0, y: 0.0, z: 780.0, ally: false },
+            ];
+            break;
+          } else if (ent.kind === "batu" && game.player_y < 34 && game.invuln === 0) {
+            applyDamage(ent.x, ent.z, "Aduh! -1 Nyawa");
+            continue;
+          }
+        }
+        remaining.push(ent);
+      }
+      if (game.state === "PLAYING") game.entities = remaining;
+    }
+
+    // BABAK 2: UJIAN KERIS AAN JAWA (BOSS 1)
+    else if (st === "BOSS_AAN") {
+      const speed_z = 19.0;
+      game.scroll_z += speed_z;
+      game.run_phase += 0.30;
+      game.boss_timer -= dt;
+      updatePlayerMovement();
+
+      game.aan_x += (LANES[game.aan_lane] - game.aan_x) * 0.16;
+      game.keris_cooldown--;
+      if (game.keris_cooldown <= 0) {
+        game.keris_cooldown = 38 + Math.floor(Math.random() * 13);
+        const chosen_lane = Math.floor(Math.random() * 3);
+        game.aan_lane = chosen_lane;
+        audio.playSFX("keris");
+        game.entities.push({
+          kind: "keris",
+          x: LANES[chosen_lane],
+          y: Math.random() < 0.5 ? 18.0 : 54.0,
+          z: game.aan_z - 30.0,
+        });
+      }
+
+      const remaining = [];
+      for (const ent of game.entities) {
+        ent.z -= speed_z * 1.15;
+        if (ent.z < 25) {
+          game.score += 35;
+          continue;
+        }
+        if (Math.abs(ent.z - PLAYER_Z) < 38 && Math.abs(ent.x - game.player_x) < 46 && Math.abs(ent.y - (game.player_y + 34.0)) < 32 && game.invuln === 0) {
+          applyDamage(ent.x, ent.z, "Terkena Keris! -1 Nyawa");
+          continue;
+        }
+        remaining.push(ent);
+      }
+      game.entities = remaining;
+
+      if (game.boss_timer <= 0 && game.state === "BOSS_AAN") {
+        game.score += 800;
+        game.entities = [
+          { kind: "aan_jawa", x: -52.0, y: 0.0, z: 360.0, ally: true },
+          { kind: "domba_raja", x: 58.0, y: 0.0, z: 375.0 },
+        ];
+        triggerFotbar(
+          "FOTBAR #1: GARUT & TANAH JAWI BERSATU!",
+          "Arsyad, Aan Jawa & Si Raja Tanduk berpose setelah Ujian Keris!",
+          "POST_AAN",
+          "BOSS_1"
+        );
+      }
+    }
+
+    // BABAK 3A: GUNUNG MELETUS
+    else if (st === "ERUPTION_CUTSCENE") {
+      game.cutscene_timer += dt;
+      if (Math.random() < 0.75) {
+        spawnParticles(-120 + Math.random() * 300, 160, 1950, 4, [ORANGE, GOLD, RED], [4, 14], 7.0, 16);
+      }
+      if (game.cutscene_timer >= 2.6) {
+        game.state = "ASCEND_CUTSCENE";
+        game.cutscene_timer = 0.0;
+        game.lane_idx = 1;
+        audio.playSFX("ascend");
+      }
+    }
+
+    // BABAK 3B: ASCEND KE LANGIT
+    else if (st === "ASCEND_CUTSCENE") {
+      game.cutscene_timer += dt;
+      const prog = Math.min(1.0, game.cutscene_timer / 3.2);
+      game.player_x += (0.0 - game.player_x) * 0.1;
+      game.player_y = prog * 240.0;
+      game.scroll_z += 15.0;
+      if (Math.random() < 0.8) {
+        spawnParticles(-65 + Math.random() * 130, game.player_y, PLAYER_Z, 3, [GOLD, CYAN_GLOW, WHITE], [2, 7], 5.0, 10);
+      }
+      if (prog >= 0.52 && game.env_mode !== "SKY") {
+        game.env_mode = "SKY";
+      }
+      if (prog >= 1.0) {
+        game.player_y = 0.0;
+        game.state = "STORY_FIKRUL";
+        game.story_list = DIALOG_FIKRUL;
+        game.story_idx = 0;
+        game.entities = [{ kind: "fikrul", x: 0.0, y: 0.0, z: 520.0 }];
+      }
+    }
+
+    // BABAK 4: DUEL KARATE DI ATAS LANGIT VS FIKRUL (BOSS 2)
+    else if (st === "KARATE_DUEL") {
+      game.scroll_z += 8.0;
+      game.run_phase += 0.22;
+      updatePlayerMovement(1);
+
+      game.fikrul_x += (LANES[game.fikrul_lane] - game.fikrul_x) * 0.14;
+      game.fikrul_ai_timer--;
+      if (game.fikrul_ai_timer <= 0) {
+        game.fikrul_ai_timer = 52 + Math.floor(Math.random() * 21);
+        game.fikrul_lane = Math.floor(Math.random() * 3);
+        audio.playSFX("judan");
+        game.entities.push({
+          kind: "judan_wave",
+          x: game.fikrul_x,
+          y: 14.0,
+          z: game.fikrul_z - 20.0,
+        });
+      }
+
+      game.aan_ai_timer--;
+      if (game.aan_ai_attack_anim > 0) game.aan_ai_attack_anim--;
+      if (game.aan_ai_timer <= 0) {
+        game.aan_ai_timer = 105;
+        game.aan_ai_attack_anim = 24;
+        audio.playSFX("karate");
+        game.fikrul_hp = Math.max(0, game.fikrul_hp - 7);
+        game.popups.push(["Aan Jawa Bantu! -7 HP", game.fikrul_x - 30, 88, game.fikrul_z, 38]);
+        spawnParticles(game.fikrul_x, 42, game.fikrul_z, 10, [CYAN_GLOW, GOLD], [3, 8], 2.5, 8);
+      }
+
+      const remaining = [];
+      for (const ent of game.entities) {
+        ent.z -= 14.5;
+        if (ent.z < 25) continue;
+        if (Math.abs(ent.z - PLAYER_Z) < 36 && Math.abs(ent.x - game.player_x) < 48 && game.player_y < 34 && game.invuln === 0) {
+          applyDamage(ent.x, ent.z, "Terkena Jurus Judan!");
+          continue;
+        }
+        remaining.push(ent);
+      }
+      game.entities = remaining;
+
+      if (game.fikrul_hp <= 0 && game.state === "KARATE_DUEL") {
+        game.score += 1500;
+        game.entities = [
+          { kind: "aan_jawa", x: -52.0, y: 0.0, z: 360.0, ally: true },
+          { kind: "fikrul", x: 52.0, y: 0.0, z: 360.0, judan: true },
+        ];
+        triggerFotbar(
+          "FOTBAR #2: DUEL KARATE CAKRAWALA!",
+          "Arsyad, Aan Jawa & Fikrul berfoto di atas awan sebelum langit runtuh!",
+          "POST_FIKRUL",
+          "BOSS_2"
+        );
+      }
+    }
+
+    // BABAK 5: LANGIT RUNTUH & JATUH KE CIMAHI
+    else if (st === "SKY_COLLAPSE") {
+      game.cutscene_timer += dt;
+      const prog = Math.min(1.0, game.cutscene_timer / 3.2);
+      game.player_y = Math.max(0.0, (1.0 - prog) * 180.0);
+      if (Math.random() < 0.85) {
+        spawnParticles(-220 + Math.random() * 440, 220, 250 + Math.random() * 650, 4, [WHITE, GOLD, [180, 190, 210]], [2, 6], -8.0, 14);
+      }
+      if (prog >= 0.65 && game.env_mode !== "CIMAHI") {
+        game.env_mode = "CIMAHI";
+      }
+      if (prog >= 1.0) {
+        game.player_y = 0.0;
+        game.state = "STORY_CIMAHI";
+        game.story_list = DIALOG_CIMAHI;
+        game.story_idx = 0;
+        game.entities = [{ kind: "fikrul", x: 0.0, y: 0.0, z: 580.0 }];
+      }
+    }
+
+    // BABAK 6A: KEJAR FIKRUL NAIK DOMBA DI PADANG TANDUS CIMAHI
+    else if (st === "SHEEP_CHASE") {
+      const speed_z = 24.5;
+      game.scroll_z += speed_z;
+      game.chase_dist += speed_z * 0.032;
+      updatePlayerMovement();
+
+      const chase_ratio = Math.min(1.0, game.chase_dist / CIMAHI_CHASE_TARGET);
+      game.fikrul_z = 850.0 - chase_ratio * (850.0 - (PLAYER_Z + 55.0));
+      const fikrul_target_x = Math.sin(ticks * 0.0035) * 145.0;
+      game.fikrul_x += (fikrul_target_x - game.fikrul_x) * 0.09;
+      if (Math.random() < 0.5) {
+        spawnParticles(game.fikrul_x, 25, game.fikrul_z - 20, 2, [EMERALD_GLOW, WHITE], [1, 4], 1.5, 9);
+      }
+
+      game.spawn_timer++;
+      if (game.spawn_timer >= 34 && chase_ratio < 0.90) {
+        game.spawn_timer = 0;
+        const lane_x = LANES[Math.floor(Math.random() * 3)];
+        if (Math.random() < 0.45) {
+          game.entities.push({ kind: "dodol", x: lane_x, y: 14.0, z: SPAWN_Z });
+        } else {
+          game.entities.push({ kind: "batu_cimahi", x: lane_x, y: 0.0, z: SPAWN_Z });
+        }
+      }
+
+      const remaining = [];
+      for (const ent of game.entities) {
+        ent.z -= speed_z;
+        if (ent.z < 25) continue;
+        if (Math.abs(ent.z - PLAYER_Z) < 42 && Math.abs(ent.x - game.player_x) < 50) {
+          if (ent.kind === "dodol") {
+            game.score += 100;
+            audio.playSFX("collect");
+            game.popups.push(["+100 Bekal Gurun!", ent.x, 55, ent.z, 35]);
+            continue;
+          } else if (ent.kind === "batu_cimahi" && game.player_y < 34 && game.invuln === 0) {
+            applyDamage(ent.x, ent.z, "Menabrak Karang Tandus!");
+            continue;
+          }
+        }
+        remaining.push(ent);
+      }
+      game.entities = remaining;
+
+      if (chase_ratio >= 1.0 && game.state === "SHEEP_CHASE") {
+        game.player_y = 0.0;
+        game.vel_y = 0.0;
+        game.player_x = 0.0;
+        game.lane_idx = 1;
+        game.fikrul_x = 0.0;
+        game.fikrul_z = PLAYER_Z + 62.0;
+        game.entities = [];
+        game.state = "BITE_CUTSCENE";
+        game.cutscene_timer = 0.0;
+        game.shake_timer = 45;
+        audio.playSFX("bite");
+        game.popups.push(["KRAUK!! FIKRUL DIGIGIT DOMBA!", 0.0, 95, PLAYER_Z + 62.0, 80]);
+        spawnParticles(0.0, 45, PLAYER_Z + 62.0, 18, [GOLD, RED, WHITE], [3, 10], 4.0, 11);
+      }
+    }
+
+    // BABAK 6B: CUTSCENE FIKRUL DIGIGIT DOMBA
+    else if (st === "BITE_CUTSCENE") {
+      game.cutscene_timer += dt;
+      if (game.cutscene_timer < 0.8) {
+        game.player_y = Math.sin(game.cutscene_timer * Math.PI / 0.8) * 18.0;
+      } else {
+        game.player_y = 0.0;
+      }
+      if (game.cutscene_timer >= 2.2) {
+        game.state = "STORY_BITE_FAJAR";
+        game.story_list = DIALOG_BITE_FAJAR;
+        game.story_idx = 0;
+        game.entities = [
+          { kind: "fikrul", x: -38.0, y: 0.0, z: 580.0 },
+          { kind: "fajar", x: 45.0, y: 0.0, z: 580.0 },
+        ];
+      }
+    }
+
+    // BABAK 7A: KONTRAK PENYATUAN MENJADI "BADAI: MAGLEV NAN-STABIL"
+    else if (st === "FUSION_CUTSCENE") {
+      game.cutscene_timer += dt;
+      const prog = Math.min(1.0, game.cutscene_timer / 3.0);
+      for (const ent of game.entities) {
+        ent.x *= 0.90;
+        ent.y = prog * 65.0;
+      }
+      if (Math.random() < 0.85) {
+        spawnParticles(0.0, 55.0, 580.0, 5, [MAGENTA_MAGNET, CYAN_GLOW, ORANGE], [4, 14], 3.0, 12);
+      }
+      if (prog >= 1.0) {
+        game.state = "MAGLEV_BOSS";
+        game.checkpoint = "MAGLEV";
+        game.env_mode = "CIMAHI_STORM";
+        game.entities = [];
+        game.maglev_hp = MAGLEV_MAX_HP;
+        game.magnet_mode = "NONE";
+        game.magnet_timer = 80;
+      }
+    }
+
+    // BABAK 7B: BOSS "BADAI: MAGLEV NAN-STABIL" (BOSS 3)
+    else if (st === "MAGLEV_BOSS") {
+      const speed_z = 23.0;
+      game.scroll_z += speed_z;
+      updatePlayerMovement();
+
+      if (Math.random() < 0.65) {
+        spawnParticles(-240 + Math.random() * 480, 10 + Math.random() * 80, 1100, 2, [[218, 168, 98], MAGENTA_MAGNET], [3, 9], 1.0, 10);
+      }
+
+      game.magnet_timer--;
+      if (game.magnet_timer <= 0) {
+        if (game.magnet_mode === "NONE") {
+          game.magnet_mode = Math.random() < 0.5 ? "PULL_LEFT" : "PULL_RIGHT";
+          game.magnet_timer = 110;
+          audio.playSFX("magnet");
+        } else {
+          game.magnet_mode = "NONE";
+          game.magnet_timer = 85;
+        }
+      }
+
+      if (game.magnet_mode === "PULL_LEFT") {
+        game.player_x = Math.max(-165.0, game.player_x - 3.6);
+        game.lane_idx = game.player_x < -95.0 ? 0 : (game.player_x < 55.0 ? 1 : 2);
+      } else if (game.magnet_mode === "PULL_RIGHT") {
+        game.player_x = Math.min(165.0, game.player_x + 3.6);
+        game.lane_idx = game.player_x > 95.0 ? 2 : (game.player_x > -55.0 ? 1 : 0);
+      }
+
+      game.maglev_spawn_timer--;
+      if (game.maglev_spawn_timer <= 0) {
+        game.maglev_spawn_timer = 34;
+        const lane_x = LANES[Math.floor(Math.random() * 3)];
+        if (Math.random() < 0.42) {
+          game.entities.push({ kind: "stabilizer", x: lane_x, y: 14.0, z: 1100.0 });
+        } else {
+          game.entities.push({ kind: "magnet_hazard", x: lane_x, y: 12.0, z: 1100.0 });
+        }
+      }
+
+      const remaining = [];
+      for (const ent of game.entities) {
+        ent.z -= speed_z * 1.15;
+        if (ent.z < 25) continue;
+        if (Math.abs(ent.z - PLAYER_Z) < 42 && Math.abs(ent.x - game.player_x) < 50) {
+          if (ent.kind === "stabilizer") {
+            const dmg = 24;
+            game.maglev_hp = Math.max(0, game.maglev_hp - dmg);
+            game.score += 300;
+            game.shake_timer = 12;
+            audio.playSFX("shield");
+            game.popups.push([`Serangan Gabungan! -${dmg} HP Maglev!`, game.maglev_x, 95, game.maglev_z, 45]);
+            spawnParticles(game.maglev_x, 55, game.maglev_z, 18, [GOLD, CYAN_GLOW, ORANGE], [4, 12], 4.0, 12);
+            continue;
+          } else if (ent.kind === "magnet_hazard" && game.player_y < 36 && game.invuln === 0) {
+            applyDamage(ent.x, ent.z, "Tersengat Medan Magnet!");
+            continue;
+          }
+        }
+        remaining.push(ent);
+      }
+      game.entities = remaining;
+
+      if (game.maglev_hp <= 0 && game.state === "MAGLEV_BOSS") {
+        game.score += 2000;
+        game.entities = [
+          { kind: "fajar", x: -56.0, y: 0.0, z: 360.0 },
+          { kind: "fikrul", x: 56.0, y: 0.0, z: 360.0, judan: true },
+        ];
+        triggerFotbar(
+          "FOTBAR #3: BADAI MAGLEV REDA!",
+          "Arsyad, Aan, Fajar & Fikrul foto bersama setelah kontrak Maglev terlepas!",
+          "POST_MAGLEV",
+          "BOSS_3"
+        );
+      }
+    }
+
+    // BABAK 8A: KONVOI 2 DOMBA BERBONCENGAN MENUJU PRASASTI ALIF
+    else if (st === "CONVOY_RUN") {
+      const speed_z = 22.0;
+      game.scroll_z += speed_z;
+      game.convoy_dist += speed_z * 0.032;
+      updatePlayerMovement();
+
+      if (game.convoy_dist >= CONVOY_TARGET && !game.prasasti_spawned) {
+        game.entities.push({ kind: "prasasti", x: 0.0, y: 0.0, z: SPAWN_Z });
+        game.prasasti_spawned = true;
+      }
+
+      game.spawn_timer++;
+      if (game.spawn_timer >= 35 && !game.prasasti_spawned) {
+        game.spawn_timer = 0;
+        const lane_x = LANES[Math.floor(Math.random() * 3)];
+        if (Math.random() < 0.52) {
+          game.entities.push({ kind: "dodol", x: lane_x, y: 14.0, z: SPAWN_Z });
+        } else {
+          game.entities.push({ kind: "batu_cimahi", x: lane_x, y: 0.0, z: SPAWN_Z });
+        }
+      }
+
+      const remaining = [];
+      for (const ent of game.entities) {
+        ent.z -= speed_z;
+        if (ent.z < 25) continue;
+        const front_z = 265.0;
+        if (Math.abs(ent.z - front_z) < 46 && Math.abs(ent.x - game.player_x) < 54) {
+          if (ent.kind === "dodol") {
+            game.score += 150;
+            audio.playSFX("collect");
+            game.popups.push(["+150 Bekal Nusantara!", ent.x, 60, ent.z, 35]);
+            continue;
+          } else if (ent.kind === "batu_cimahi" && game.player_y < 34 && game.invuln === 0) {
+            applyDamage(ent.x, ent.z, "Menabrak Batu!");
+            continue;
+          } else if (ent.kind === "prasasti") {
+            game.score += 1000;
+            game.player_x = 0.0;
+            game.rear_sheep_x = 0.0;
+            game.lane_idx = 1;
+            game.entities = [];
+            game.state = "GIANT_HAND_CUTSCENE";
+            game.cutscene_timer = 0.0;
+            game.shake_timer = 90;
+            audio.playSFX("hand");
+            break;
+          }
+        }
+        remaining.push(ent);
+      }
+      if (game.state === "CONVOY_RUN") game.entities = remaining;
+    }
+
+    // BABAK 8B: CUTSCENE TANGAN BESAR ALIF MENGANGKAT KE NEGERI CHINA
+    else if (st === "GIANT_HAND_CUTSCENE") {
+      game.cutscene_timer += dt;
+      const prog = Math.min(1.0, game.cutscene_timer / 3.8);
+      game.scroll_z += 18.0;
+      if (prog < 0.35) {
+        game.player_y = 0.0;
+      } else {
+        const lift = (prog - 0.35) / 0.65;
+        game.player_y = Math.sin(lift * Math.PI) * 195.0;
+        if (lift >= 0.50 && game.env_mode !== "CHINA") {
+          game.env_mode = "CHINA";
+        }
+      }
+      if (Math.random() < 0.7) {
+        spawnParticles(-80 + Math.random() * 160, game.player_y + 40, 265.0, 3, [CYAN_GLOW, GOLD, CHINA_RED], [3, 9], 2.0, 10);
+      }
+      if (prog >= 1.0) {
+        game.player_y = 0.0;
+        game.state = "STORY_ALIF";
+        game.story_list = DIALOG_ALIF;
+        game.story_idx = 0;
+        game.entities = [{ kind: "alif", x: 0.0, y: 0.0, z: 620.0 }];
+      }
+    }
+
+    // BABAK 9: BOSS ALIF (TERIAKAN "MALU!" DI NEGERI CHINA - BOSS 4)
+    else if (st === "ALIF_BOSS") {
+      const speed_z = 23.5;
+      game.scroll_z += speed_z;
+      updatePlayerMovement();
+
+      if (game.alif_shout_anim > 0) game.alif_shout_anim--;
+
+      game.alif_x += (LANES[game.alif_lane] - game.alif_x) * 0.16;
+      game.alif_throw_timer--;
+      if (game.alif_throw_timer <= 0) {
+        game.alif_throw_timer = 30 + Math.floor(Math.random() * 13);
+        const throw_lane = Math.floor(Math.random() * 3);
+        game.alif_lane = throw_lane;
+        if (Math.random() < 0.34) {
+          audio.playSFX("collect");
+          game.entities.push({ kind: "stabilizer", x: LANES[throw_lane], y: 16.0, z: game.alif_z - 20.0 });
+        } else {
+          audio.playSFX("malu");
+          game.alif_shout_anim = 22;
+          const shout_y = Math.random() < 0.5 ? 16.0 : 54.0;
+          game.entities.push({ kind: "malu_shout", x: LANES[throw_lane], y: shout_y, z: game.alif_z - 20.0 });
+        }
+      }
+
+      const remaining = [];
+      const front_z = 265.0;
+      for (const ent of game.entities) {
+        ent.z -= speed_z * 1.20;
+        if (ent.z < 25) {
+          game.score += 40;
+          continue;
+        }
+        if (Math.abs(ent.z - front_z) < 44 && Math.abs(ent.x - game.player_x) < 52) {
+          if (ent.kind === "stabilizer") {
+            const dmg = 28;
+            game.alif_hp = Math.max(0, game.alif_hp - dmg);
+            game.score += 400;
+            game.shake_timer = 12;
+            audio.playSFX("shield");
+            game.popups.push([`Serangan 4 Pendekar! -${dmg} HP Alif!`, game.alif_x, 95, game.alif_z, 45]);
+            spawnParticles(game.alif_x, 55, game.alif_z, 18, [GOLD, CYAN_GLOW, CHINA_RED], [4, 12], 4.0, 12);
+            continue;
+          } else if (ent.kind === "malu_shout" && Math.abs(ent.y - (game.player_y + 36.0)) < 34 && game.invuln === 0) {
+            applyDamage(ent.x, ent.z, "Terkena Teriakan MALU!");
+            continue;
+          }
+        }
+        remaining.push(ent);
+      }
+      game.entities = remaining;
+
+      if (game.alif_hp <= 0 && game.state === "ALIF_BOSS") {
+        game.score += 3000;
+        game.entities = [
+          { kind: "fajar", x: -78.0, y: 0.0, z: 365.0 },
+          { kind: "fikrul", x: 78.0, y: 0.0, z: 365.0, judan: true },
+          { kind: "alif", x: 0.0, y: 0.0, z: 410.0 },
+        ];
+        triggerFotbar(
+          "FOTBAR #4: NEGERI CHINA & RANCAEKEK JAUH!",
+          "Arsyad, Aan, Fajar, Fikrul & Alif berfoto bersama di Tembok Besar China!",
+          "POST_ALIF",
+          "BOSS_4"
+        );
+      }
+    }
+
+    // BABAK 10A: CUTSCENE KEMBALI KE GARUT
+    else if (st === "RETURN_GARUT_CUTSCENE") {
+      game.cutscene_timer += dt;
+      game.scroll_z += 20.0;
+      updatePlayerMovement();
+      if (Math.random() < 0.65) {
+        spawnParticles(-160 + Math.random() * 320, 90, 600, 3, [GOLD, EMERALD_GLOW, WHITE], [2, 7], 3.0, 10);
+      }
+      if (game.cutscene_timer >= 4.2) {
+        game.state = "ENDLESS_GARUT";
+        game.checkpoint = "ENDLESS";
+        game.env_mode = "DAY";
+        game.mount_mode = "TRIPLE_SHEEP";
+        game.distance = 0.0;
+        game.next_sheep_mark = 250;
+        game.spawn_timer = 0;
+        game.entities = [];
+        audio.playSFX("win");
+      }
+    }
+
+    // BABAK 10B: ENDLESS MODE DI GARUT BERSAMA KONVOI 3 DOMBA NUSANTARA
+    else if (st === "ENDLESS_GARUT") {
+      const speed_z = Math.min(31.0, 20.0 + (game.distance / 260.0));
+      game.scroll_z += speed_z;
+      game.distance += speed_z * 0.032;
+      updatePlayerMovement();
+
+      if (game.distance >= game.next_sheep_mark) {
+        game.entities.push({ kind: "domba_biasa", x: LANES[Math.floor(Math.random() * 3)], y: 0.0, z: SPAWN_Z });
+        game.next_sheep_mark += 280;
+      }
+
+      game.spawn_timer++;
+      const spawn_interval = Math.max(24, Math.floor(36 - game.distance / 180.0));
+      if (game.spawn_timer >= spawn_interval) {
+        game.spawn_timer = 0;
+        const lane_x = LANES[Math.floor(Math.random() * 3)];
+        if (Math.random() < 0.54) {
+          game.entities.push({ kind: "dodol", x: lane_x, y: Math.random() < 0.5 ? 14.0 : 58.0, z: SPAWN_Z });
+        } else {
+          game.entities.push({ kind: "batu", x: lane_x, y: 0.0, z: SPAWN_Z });
+        }
+      }
+
+      const remaining = [];
+      const front_z = 275.0;
+      for (const ent of game.entities) {
+        ent.z -= speed_z;
+        if (ent.z < 25) continue;
+        if (Math.abs(ent.z - front_z) < 46 && Math.abs(ent.x - game.player_x) < 54) {
+          if (ent.kind === "dodol" && Math.abs((game.player_y + 34) - (ent.y + 12)) < 46) {
+            game.score += 100;
+            audio.playSFX("collect");
+            game.popups.push(["+100 Dodol Nusantara!", ent.x, ent.y + 48, ent.z, 35]);
+            continue;
+          } else if (ent.kind === "domba_biasa" && game.player_y < 55) {
+            game.score += 350;
+            if (game.shield < 9) game.shield++;
+            audio.playSFX("sheep");
+            game.popups.push(["+350 Domba & +1 Perisai!", ent.x, 70, ent.z, 45]);
+            continue;
+          } else if (ent.kind === "batu" && game.player_y < 34 && game.invuln === 0) {
+            applyDamage(ent.x, ent.z, "Menabrak Batu Garut!");
+            continue;
+          }
+        }
+        remaining.push(ent);
+      }
+      if (game.state === "ENDLESS_GARUT") game.entities = remaining;
+    }
+
+    // Update partikel 3D & popup teks (kecuali saat PAUSED)
+    if (game.state !== "PAUSED") {
+      for (let i = game.particles.length - 1; i >= 0; i--) {
+        const p = game.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.z += p.vz;
+        p.vy -= 0.28;
+        p.life--;
+        if (p.life <= 0) game.particles.splice(i, 1);
+      }
+      for (let i = game.popups.length - 1; i >= 0; i--) {
+        const pop = game.popups[i];
+        pop[2] += 1.2;
+        pop[4]--;
+        if (pop[4] <= 0) game.popups.splice(i, 1);
+      }
+    }
+  }
+
+  function renderFrame(ticks) {
+    game.clickZones = [];
+
+    const shake_x = (game.shake_timer > 0 && game.state !== "PAUSED") ? (-7 + Math.random() * 14) : 0;
+    const shake_y = (game.shake_timer > 0 && game.state !== "PAUSED") ? (-5 + Math.random() * 10) : 0;
+    if (game.shake_timer > 0 && game.state !== "PAUSED") game.shake_timer--;
+
+    const cam_x = game.player_x * 0.38 + shake_x;
+    const cam_y = 148.0 + game.player_y * 0.35 + shake_y;
+
+    const collapse_prog = game.state === "SKY_COLLAPSE" ? Math.min(1.0, game.cutscene_timer / 3.2) : 0.0;
+    const env_to_draw = ["MAIN_MENU", "CHAPTER_SELECT", "GALLERY"].includes(game.state) ? "DAY" : game.env_mode;
+    draw3DEnvironment(game.scroll_z, cam_x, cam_y, env_to_draw, collapse_prog);
+
+    if (game.state === "ASCEND_CUTSCENE") {
+      const [sx] = project(game.player_x, game.player_y + 35, PLAYER_Z, cam_x, cam_y);
+      ctx.fillStyle = "rgba(255, 242, 165, 0.42)";
+      ctx.fillRect(sx - 105, 0, 210, HEIGHT);
+    }
+
+    if (game.state === "MAGLEV_BOSS" && game.magnet_mode !== "NONE") {
+      const pull_dir = game.magnet_mode === "PULL_LEFT" ? -1 : 1;
+      ctx.strokeStyle = rgbStr(MAGENTA_MAGNET);
+      ctx.lineWidth = 3;
+      for (let line_i = 0; line_i < 6; line_i++) {
+        const ly = 260 + line_i * 42;
+        const offset_x = (((ticks * 0.4 * pull_dir) + line_i * 80) % WIDTH + WIDTH) % WIDTH;
+        ctx.beginPath();
+        ctx.moveTo(offset_x, ly);
+        ctx.lineTo(offset_x + 90 * pull_dir, ly);
+        ctx.stroke();
+      }
+    }
+
+    // Antrean render 3D berdasarkan Z
+    const render_queue = [];
+    if (game.state === "GALLERY") {
+      const [, , gal_kind] = GALLERY_ITEMS[game.gallery_idx];
+      const bob = Math.sin(ticks * 0.005) * 6.0;
+      render_queue.push([340.0, { kind: gal_kind, x: 0.0, y: bob, z: 340.0, gal: true }]);
+    } else if (["MAIN_MENU", "CHAPTER_SELECT"].includes(game.state)) {
+      render_queue.push([360.0, { kind: "domba_raja", x: 65.0, y: 0.0, z: 360.0 }]);
+      render_queue.push([330.0, { kind: "arsyad_idle", x: -45.0, y: 0.0, z: 330.0 }]);
+    } else {
+      for (const ent of game.entities) {
+        render_queue.push([ent.z, ent]);
+      }
+
+      if (game.state === "BOSS_AAN") {
+        render_queue.push([game.aan_z, { kind: "aan_jawa", x: game.aan_x, y: 0.0, z: game.aan_z, ally: false }]);
+      } else if (game.state === "KARATE_DUEL") {
+        render_queue.push([game.fikrul_z, { kind: "fikrul", x: game.fikrul_x, y: 0.0, z: game.fikrul_z, judan: true, running: false }]);
+      } else if (["SHEEP_CHASE", "BITE_CUTSCENE"].includes(game.state)) {
+        render_queue.push([game.fikrul_z, { kind: "fikrul", x: game.fikrul_x, y: 0.0, z: game.fikrul_z, judan: true, running: game.state === "SHEEP_CHASE" }]);
+      } else if (game.state === "MAGLEV_BOSS") {
+        render_queue.push([game.maglev_z, { kind: "maglev_boss", x: game.maglev_x, y: 0.0, z: game.maglev_z }]);
+      } else if (game.state === "ALIF_BOSS") {
+        render_queue.push([game.alif_z, { kind: "alif", x: game.alif_x, y: 0.0, z: game.alif_z, shouting: game.alif_shout_anim > 0 }]);
+      }
+
+      if (game.aan_ally && game.mount_mode === "NONE" && game.state !== "FOTBAR_CUTSCENE") {
+        let ally_x, ally_y, ally_z;
+        if (game.aan_ai_attack_anim > 0) {
+          ally_x = game.fikrul_x - 36.0; ally_y = 18.0; ally_z = game.fikrul_z - 25.0;
+        } else {
+          ally_x = game.player_x - 54.0; ally_y = game.player_y + 10.0; ally_z = PLAYER_Z + 12.0;
+        }
+        render_queue.push([ally_z, { kind: "aan_jawa", x: ally_x, y: ally_y, z: ally_z, ally: true, atk: game.aan_ai_attack_anim > 0 }]);
+      }
+
+      if (game.state === "FOTBAR_CUTSCENE") {
+        render_queue.push([335.0, { kind: "arsyad_fotbar", x: 0.0, y: 0.0, z: 335.0 }]);
+      } else {
+        const active_player_z = ["DOUBLE_SHEEP", "TRIPLE_SHEEP"].includes(game.mount_mode) ? 275.0 : PLAYER_Z;
+        render_queue.push([active_player_z, { kind: "player_unit", z: active_player_z }]);
+        if (["DOUBLE_SHEEP", "TRIPLE_SHEEP"].includes(game.mount_mode)) {
+          render_queue.push([200.0, { kind: "rear_sheep_unit", z: 200.0 }]);
+        }
+        if (game.mount_mode === "TRIPLE_SHEEP") {
+          render_queue.push([198.0, { kind: "rear_alif_unit", z: 198.0 }]);
+        }
+      }
+
+      if (game.state === "GIANT_HAND_CUTSCENE") {
+        const hand_prog = Math.min(1.0, game.cutscene_timer / 1.3);
+        const hand_y = (1.0 - hand_prog) * 260.0 + game.player_y + 32.0;
+        render_queue.push([270.0, { kind: "giant_hand", x: game.player_x, y: hand_y, z: 275.0 }]);
+      }
+    }
+
+    render_queue.sort((a, b) => b[0] - a[0]);
+
+    const malu_labels = [];
+    for (const [, obj] of render_queue) {
+      const kind = obj.kind;
+      if (kind === "player_unit") {
+        const pz = obj.z;
+        if (!["ASCEND_CUTSCENE", "SKY_COLLAPSE", "GIANT_HAND_CUTSCENE"].includes(game.state)) {
+          drawGroundShadow(game.player_x, pz, 28, 32, cam_x, cam_y);
+        }
+        if (game.invuln === 0 || Math.floor(game.invuln / 4) % 2 === 1) {
+          const lean = (LANES[game.lane_idx] - game.player_x) * 0.15;
+          const mesh = ["SINGLE_SHEEP", "DOUBLE_SHEEP", "TRIPLE_SHEEP"].includes(game.mount_mode)
+            ? buildSheepTandem3D(game.player_x, game.player_y, pz, ticks, "FRONT_ARSYAD_AAN", game.shield, lean)
+            : buildArsyad3D(game.player_x, game.player_y, pz, game.run_phase, game.shield, ticks, game.punch_timer);
+          draw3DMesh(mesh, cam_x, cam_y);
+        }
+      } else if (kind === "rear_sheep_unit") {
+        const rz = obj.z;
+        if (game.state !== "GIANT_HAND_CUTSCENE") {
+          drawGroundShadow(game.rear_sheep_x, rz, 26, 30, cam_x, cam_y);
+        }
+        const lean_r = (game.player_x - game.rear_sheep_x) * 0.18;
+        draw3DMesh(buildSheepTandem3D(game.rear_sheep_x, game.player_y, rz, ticks + 180, "REAR_FAJAR_FIKRUL", 0, lean_r), cam_x, cam_y);
+      } else if (kind === "rear_alif_unit") {
+        const az = obj.z;
+        drawGroundShadow(game.rear_alif_x, az, 24, 28, cam_x, cam_y);
+        const lean_a = (game.player_x - game.rear_alif_x) * 0.18;
+        draw3DMesh(buildSheepTandem3D(game.rear_alif_x, game.player_y, az, ticks + 320, "REAR_ALIF", 0, lean_a), cam_x, cam_y);
+      } else if (["arsyad", "arsyad_idle", "arsyad_fotbar"].includes(kind)) {
+        drawGroundShadow(obj.x, obj.z, 24, 24, cam_x, cam_y);
+        draw3DMesh(buildArsyad3D(obj.x, obj.y, obj.z, 0.0, 0, ticks, 0, kind === "arsyad_fotbar"), cam_x, cam_y);
+      } else if (kind === "giant_hand") {
+        draw3DMesh(buildGiantHand3D(obj.x, obj.y, obj.z), cam_x, cam_y);
+      } else if (kind === "aan_jawa") {
+        draw3DMesh(buildAanJawa3D(obj.x, obj.y, obj.z, ticks, !!obj.ally, !!obj.atk), cam_x, cam_y);
+      } else if (kind === "fikrul") {
+        draw3DMesh(buildFikrul3D(obj.x, obj.y, obj.z, ticks, !!obj.judan, !!obj.running, !!obj.collapsed), cam_x, cam_y);
+      } else if (kind === "fajar") {
+        draw3DMesh(buildFajar3D(obj.x, obj.y, obj.z, ticks, !!obj.collapsed), cam_x, cam_y);
+      } else if (kind === "alif") {
+        draw3DMesh(buildAlif3D(obj.x, obj.y, obj.z, ticks, !!obj.shouting), cam_x, cam_y);
+      } else if (kind === "malu_shout") {
+        draw3DMesh(buildMaluShout3D(obj.x, obj.y, obj.z, ticks), cam_x, cam_y);
+        const [sx, sy] = project(obj.x, obj.y + 22, obj.z, cam_x, cam_y);
+        malu_labels.push([sx, sy]);
+      } else if (kind === "prasasti") {
+        draw3DMesh(buildPrasasti3D(obj.x, obj.y, obj.z, ticks), cam_x, cam_y);
+      } else if (kind === "maglev_boss") {
+        draw3DMesh(buildMaglevBoss3D(obj.x, obj.y, obj.z, ticks, game.magnet_mode), cam_x, cam_y);
+      } else if (kind === "keris") {
+        draw3DMesh(buildKeris3D(obj.x, obj.y, obj.z, ticks), cam_x, cam_y);
+      } else if (kind === "judan_wave") {
+        draw3DMesh(buildJudanWave3D(obj.x, obj.y, obj.z, ticks), cam_x, cam_y);
+      } else if (kind === "magnet_hazard") {
+        draw3DMesh(buildMagnetHazard3D(obj.x, obj.y, obj.z, ticks), cam_x, cam_y);
+      } else if (kind === "stabilizer") {
+        draw3DMesh(buildStabilizerOrb3D(obj.x, obj.y, obj.z, ticks), cam_x, cam_y);
+      } else if (kind === "dodol") {
+        draw3DMesh(buildDodol3D(obj.x, obj.y, obj.z, ticks), cam_x, cam_y);
+      } else if (kind === "batu" || kind === "batu_cimahi") {
+        draw3DMesh(buildBatu3D(obj.x, obj.y, obj.z, kind === "batu_cimahi"), cam_x, cam_y);
+      } else if (kind === "domba_biasa") {
+        draw3DMesh(buildDomba3D(obj.x, obj.y, obj.z, false), cam_x, cam_y);
+      } else if (kind === "domba_raja") {
+        draw3DMesh(buildDomba3D(obj.x, obj.y, obj.z, true), cam_x, cam_y);
+      }
+    }
+
+    // Tulisan "MALU!!" di atas gelombang suara Alif
+    ctx.font = "800 18px 'Plus Jakarta Sans', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const [mx, my] of malu_labels) {
+      ctx.fillStyle = rgbStr(BLACK);
+      ctx.fillText("MALU!!", mx + 2, my + 2);
+      ctx.fillStyle = rgbStr(GOLD);
+      ctx.fillText("MALU!!", mx, my);
+    }
+
+    for (const p of game.particles) {
+      if (p.z > 25) {
+        draw3DBox([p.x, p.y, p.z, p.size, p.size, p.size, p.color], cam_x, cam_y);
+      }
+    }
+
+    // Helper Gambar Kotak Membulat & Teks
+    const roundRect = (x, y, w, h, r, fill, stroke = null, lw = 2) => {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      }
+    };
+
+    const drawText = (txt, x, y, font, col, align = "center") => {
+      ctx.font = font;
+      ctx.fillStyle = col;
+      ctx.textAlign = align;
+      ctx.textBaseline = "middle";
+      ctx.fillText(txt, x, y);
+    };
+
+    // ---------------- OVERLAY MENU, GALERI, FOTBAR, DIALOG & HUD ----------------
+    if (game.state === "MAIN_MENU") {
+      ctx.fillStyle = "rgba(12, 20, 32, 0.52)";
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      drawText("ARSYAD 3D: PETUALANGAN NUSANTARA", WIDTH / 2, 112, "800 30px 'Fredoka', sans-serif", rgbStr(GOLD));
+      drawText("Garut • Tanah Jawi • Langit Tasik • Cimahi • Rancaekek • Negeri China", WIDTH / 2, 152, "700 17px 'Plus Jakarta Sans', sans-serif", rgbStr(WHITE));
+
+      MENU_OPTIONS.forEach((opt, i) => {
+        const selected = i === game.menu_idx;
+        const bx = WIDTH / 2 - 145, by = 225 + i * 56, bw = 290, bh = 44;
+        roundRect(bx, by, bw, bh, 10, selected ? rgbStr(GOLD) : "rgb(24,32,48)", selected ? rgbStr(WHITE) : rgbStr(GOLD), 2);
+        drawText(selected ? `> ${opt} <` : opt, WIDTH / 2, by + bh / 2, "800 18px 'Plus Jakarta Sans', sans-serif", selected ? rgbStr(BLACK) : rgbStr(WHITE));
+        game.clickZones.push({ x: bx, y: by, w: bw, h: bh, action: () => executeMainMenu(i) });
+      });
+
+      drawText("Sentuh Tombol di Layar atau Gunakan [Atas/Bawah] + [ENTER]", WIDTH / 2, HEIGHT - 32, "600 15px 'Plus Jakarta Sans', sans-serif", "rgb(220,235,250)");
+    }
+
+    else if (game.state === "CHAPTER_SELECT") {
+      ctx.fillStyle = "rgba(12, 18, 28, 0.82)";
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      drawText("PILIH CHAPTER PETUALANGAN", WIDTH / 2, 62, "800 28px 'Fredoka', sans-serif", rgbStr(GOLD));
+
+      CHAPTER_LIST.forEach(([ch_title, cp_key], i) => {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        const selected = i === game.chapter_idx;
+        const bx = 65 + col * 425, by = 120 + row * 80, bw = 405, bh = 62;
+        roundRect(bx, by, bw, bh, 10, selected ? rgbStr(GOLD) : "rgb(28,36,54)", selected ? rgbStr(WHITE) : rgbStr(CYAN_GLOW), 2);
+        drawText(ch_title, bx + bw / 2, by + bh / 2, "700 15px 'Plus Jakarta Sans', sans-serif", selected ? rgbStr(BLACK) : rgbStr(WHITE));
+        game.clickZones.push({
+          x: bx, y: by, w: bw, h: bh,
+          action: () => {
+            audio.playSFX("ui");
+            game = buildInitialState(cp_key);
+          }
+        });
+      });
+
+      // Tombol Kembali ramah HP & PC
+      roundRect(WIDTH / 2 - 130, HEIGHT - 64, 260, 42, 10, "rgb(30,41,59)", rgbStr(GOLD), 2);
+      drawText("◀ KEMBALI KE MENU", WIDTH / 2, HEIGHT - 43, "700 15px 'Plus Jakarta Sans', sans-serif", rgbStr(GOLD));
+      game.clickZones.push({
+        x: WIDTH / 2 - 130, y: HEIGHT - 64, w: 260, h: 42,
+        action: () => { audio.playSFX("ui"); game.state = "MAIN_MENU"; }
+      });
+    }
+
+    else if (game.state === "GALLERY") {
+      const [g_name, g_desc] = GALLERY_ITEMS[game.gallery_idx];
+      ctx.fillStyle = "rgba(14, 20, 32, 0.84)";
+      ctx.fillRect(0, 0, WIDTH, 90);
+      drawText(`GALERI 3D (${game.gallery_idx + 1}/${GALLERY_ITEMS.length}): ${g_name}`, WIDTH / 2, 46, "800 24px 'Fredoka', sans-serif", rgbStr(GOLD));
+
+      // Tombol Navigasi Galeri Kiri/Kanan (Touch & Click)
+      roundRect(35, HEIGHT / 2 - 35, 64, 70, 14, "rgba(15,23,42,0.8)", rgbStr(GOLD), 2);
+      drawText("◀", 67, HEIGHT / 2, "800 26px sans-serif", rgbStr(GOLD));
+      game.clickZones.push({ x: 35, y: HEIGHT / 2 - 35, w: 64, h: 70, action: moveLeft });
+
+      roundRect(WIDTH - 99, HEIGHT / 2 - 35, 64, 70, 14, "rgba(15,23,42,0.8)", rgbStr(GOLD), 2);
+      drawText("▶", WIDTH - 67, HEIGHT / 2, "800 26px sans-serif", rgbStr(GOLD));
+      game.clickZones.push({ x: WIDTH - 99, y: HEIGHT / 2 - 35, w: 64, h: 70, action: moveRight });
+
+      roundRect(60, HEIGHT - 140, WIDTH - 120, 118, 12, "rgba(14, 20, 32, 0.90)", rgbStr(GOLD), 2);
+      drawText(g_desc, WIDTH / 2, HEIGHT - 102, "600 16px 'Plus Jakarta Sans', sans-serif", rgbStr(WHITE));
+
+      roundRect(WIDTH / 2 - 140, HEIGHT - 72, 280, 36, 8, "rgb(30,41,59)", rgbStr(CYAN_GLOW), 1.5);
+      drawText("KEMBALI KE MAIN MENU", WIDTH / 2, HEIGHT - 54, "700 14px 'Plus Jakarta Sans', sans-serif", rgbStr(CYAN_GLOW));
+      game.clickZones.push({
+        x: WIDTH / 2 - 140, y: HEIGHT - 72, w: 280, h: 36,
+        action: () => { audio.playSFX("ui"); game.state = "MAIN_MENU"; }
+      });
+    }
+
+    else if (game.state === "FOTBAR_CUTSCENE") {
+      const info = game.fotbar_info;
+      const frame_w = 740, frame_h = 460;
+      const fx = (WIDTH - frame_w) / 2, fy = 35;
+
+      roundRect(fx, fy, frame_w, frame_h, 8, null, rgbStr(WHITE), 14);
+      roundRect(fx - 3, fy - 3, frame_w + 6, frame_h + 6, 10, null, rgbStr(GOLD), 3);
+
+      const capY = fy + frame_h - 102;
+      ctx.fillStyle = rgbStr(WHITE);
+      ctx.fillRect(fx + 14, capY, frame_w - 28, 88);
+
+      drawText(info.title, WIDTH / 2, capY + 22, "800 18px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK));
+      drawText(info.sub, WIDTH / 2, capY + 48, "600 15px 'Plus Jakarta Sans', sans-serif", "rgb(50,55,70)");
+      drawText("[Tap Layar / Tekan SPASI untuk Melanjutkan Petualangan]", WIDTH / 2, capY + 72, "700 14px 'Plus Jakarta Sans', sans-serif", rgbStr(RED));
+
+      if (game.cutscene_timer < 0.45) {
+        const flash_alpha = 1.0 - (game.cutscene_timer / 0.45);
+        ctx.fillStyle = `rgba(255, 255, 255, ${flash_alpha * 0.92})`;
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      }
+    }
+
+    else if (STORY_STATES.has(game.state)) {
+      const [speaker, text_line] = game.story_list[game.story_idx];
+      const bx = 44, by = HEIGHT - 175, bw = WIDTH - 88, bh = 142;
+      roundRect(bx, by, bw, bh, 14, "rgba(16, 18, 28, 0.92)", rgbStr(GOLD), 3);
+
+      let name_col = rgbStr(GOLD);
+      if (speaker.includes("Alif")) name_col = rgbStr(CYAN_GLOW);
+      else if (speaker.includes("Fikrul")) name_col = rgbStr(EMERALD_GLOW);
+      else if (speaker.includes("Fajar")) name_col = rgbStr(ORANGE);
+      else if (speaker.includes("Aan")) name_col = game.aan_ally ? rgbStr(CYAN_GLOW) : rgbStr(RED);
+      else if (speaker === "Narasi" || speaker === "Sistem") name_col = rgbStr(CYAN_GLOW);
+
+      drawText(speaker, bx + 24, by + 28, "800 18px 'Plus Jakarta Sans', sans-serif", name_col, "left");
+      drawText(text_line, bx + 24, by + 68, "600 17px 'Plus Jakarta Sans', sans-serif", rgbStr(WHITE), "left");
+      drawText("[Tap Layar / SPASI untuk lanjut ▶]", bx + bw - 22, by + bh - 24, "600 14px 'Plus Jakarta Sans', sans-serif", "rgb(190,200,220)", "right");
+    }
+
+    else if (["ERUPTION_CUTSCENE", "ASCEND_CUTSCENE", "SKY_COLLAPSE", "BITE_CUTSCENE", "FUSION_CUTSCENE", "GIANT_HAND_CUTSCENE", "RETURN_GARUT_CUTSCENE"].includes(game.state)) {
+      const banners = {
+        ERUPTION_CUTSCENE: ["GUNUNG GARUT MELETUS MEMBELAH LANGIT!", ORANGE, ""],
+        ASCEND_CUTSCENE: ["ARSYAD & AAN JAWA NAIK MENUJU CAKRAWALA LANGIT!", GOLD, ""],
+        SKY_COLLAPSE: ["LANGIT RUNTUH! JATUH MENUJU PADANG TANDUS CIMAHI!", RED, ""],
+        BITE_CUTSCENE: ["FIKRUL TERTANGKAP & DIGIGIT SI RAJA TANDUK!", GOLD, ""],
+        FUSION_CUTSCENE: ["KONTRAK TERJALIN: BADAI MAGLEV NAN-STABIL!", MAGENTA_MAGNET, ""],
+        GIANT_HAND_CUTSCENE: ["MENGENDARAILAH DOMBA SAMPAI NEGERI CHINA!", CYAN_GLOW, ""],
+        RETURN_GARUT_CUTSCENE: [
+          "KEMANAPUN KAMU PERGI, NUSANTARA TEMPATMU KEMBALI",
+          GOLD,
+          "Arsyad, Aan Jawa, Fajar, Fikrul & Alif Pulang ke Garut — Memasuki Endless Mode!",
+        ],
+      };
+      const [msg, col, sub_msg] = banners[game.state];
+      if (sub_msg) {
+        roundRect(40, 48, WIDTH - 80, 96, 12, "rgba(15, 22, 32, 0.82)", rgbStr(GOLD), 2);
+        drawText(msg, WIDTH / 2, 78, "800 24px 'Fredoka', sans-serif", rgbStr(col));
+        drawText(sub_msg, WIDTH / 2, 118, "700 16px 'Plus Jakarta Sans', sans-serif", rgbStr(WHITE));
+      } else {
+        drawText(msg, WIDTH / 2, 85, "800 26px 'Fredoka', sans-serif", rgbStr(col));
+      }
+    }
+
+    else if (ACTIVE_PLAY_STATES.has(game.state) || game.state === "PAUSED") {
+      // Popup 3D
+      for (const [text_str, px, py, pz] of game.popups) {
+        const [sx, sy] = project(px, py, pz, cam_x, cam_y);
+        drawText(text_str, sx, sy, "800 16px 'Plus Jakarta Sans', sans-serif", rgbStr(GOLD));
+      }
+
+      // Nyawa (Hati)
+      for (let i = 0; i < 3; i++) {
+        drawHeart(32 + i * 34, 28, i < game.lives);
+      }
+
+      const hud_col = ["DARK", "ERUPTION", "SKY_COLLAPSE"].includes(game.env_mode) ? rgbStr(WHITE) : rgbStr(BLACK);
+      if (game.aan_ally || game.shield > 0) {
+        drawText(`Perisai (${game.shield}):`, 22, 62, "700 15px 'Plus Jakarta Sans', sans-serif", hud_col, "left");
+        const max_badges = Math.max(3, game.shield);
+        for (let s_idx = 0; s_idx < Math.min(9, max_badges); s_idx++) {
+          drawShieldBadge(126 + s_idx * 20, 62, s_idx < game.shield);
+        }
+      }
+
+      drawText(`Skor: ${game.score}`, WIDTH - 220, 26, "800 17px 'Plus Jakarta Sans', sans-serif", hud_col, "right");
+
+      const bar_w = 290, bar_h = 13;
+      const bar_x = WIDTH / 2 - bar_w / 2;
+      const cur = game.state === "PAUSED" ? game.paused_from : game.state;
+
+      if (cur === "PLAYING") {
+        const d_val = Math.min(Math.floor(game.distance), TARGET_GARUT);
+        drawText(`Negeri Garut: ${d_val}m / ${TARGET_GARUT}m`, WIDTH / 2, 20, "800 16px 'Plus Jakarta Sans', sans-serif", hud_col);
+        roundRect(bar_x, 36, bar_w, bar_h, 6, rgbStr(WHITE), rgbStr(BLACK), 2);
+        roundRect(bar_x, 36, bar_w * (d_val / TARGET_GARUT), bar_h, 6, rgbStr(GOLD));
+      } else if (cur === "BOSS_AAN") {
+        const sec_left = Math.max(0.0, game.boss_timer);
+        drawText(`HINDARI KERIS AAN JAWA: ${sec_left.toFixed(1)} dtk`, WIDTH / 2, 20, "800 16px 'Plus Jakarta Sans', sans-serif", rgbStr(CYAN_GLOW));
+        roundRect(bar_x, 36, bar_w, bar_h, 6, "rgb(45,45,65)", rgbStr(WHITE), 2);
+        roundRect(bar_x, 36, bar_w * (sec_left / AAN_BOSS_DURATION), bar_h, 6, rgbStr(RED));
+      } else if (cur === "KARATE_DUEL") {
+        drawText(`FIKRUL (Judan Langit) HP: ${game.fikrul_hp}/${FIKRUL_MAX_HP}  |  Karate!`, WIDTH / 2, 20, "800 16px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK));
+        roundRect(bar_x, 36, bar_w, bar_h, 6, rgbStr(WHITE), rgbStr(BLACK), 2);
+        roundRect(bar_x, 36, bar_w * (game.fikrul_hp / FIKRUL_MAX_HP), bar_h, 6, rgbStr(EMERALD_GLOW));
+      } else if (cur === "SHEEP_CHASE") {
+        const c_val = Math.min(Math.floor(game.chase_dist), CIMAHI_CHASE_TARGET);
+        drawText(`Pacu Domba Kejar Fikrul: ${c_val}m / ${CIMAHI_CHASE_TARGET}m`, WIDTH / 2, 20, "800 16px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK));
+        roundRect(bar_x, 36, bar_w, bar_h, 6, rgbStr(WHITE), rgbStr(BLACK), 2);
+        roundRect(bar_x, 36, bar_w * (c_val / CIMAHI_CHASE_TARGET), bar_h, 6, rgbStr(ORANGE));
+      } else if (cur === "MAGLEV_BOSS") {
+        drawText(`BADAI: MAGLEV NAN-STABIL HP: ${game.maglev_hp}/${MAGLEV_MAX_HP}`, WIDTH / 2, 20, "800 16px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK));
+        roundRect(bar_x, 36, bar_w, bar_h, 6, rgbStr(WHITE), rgbStr(BLACK), 2);
+        roundRect(bar_x, 36, bar_w * (game.maglev_hp / MAGLEV_MAX_HP), bar_h, 6, rgbStr(MAGENTA_MAGNET));
+        if (game.magnet_mode !== "NONE") {
+          const arah = game.magnet_mode === "PULL_LEFT"
+            ? "<<< TARIKAN MAGNET KE KIRI! LAWAN KE KANAN!"
+            : "TARIKAN MAGNET KE KANAN! LAWAN KE KIRI! >>>";
+          drawText(arah, WIDTH / 2, 74, "800 17px 'Plus Jakarta Sans', sans-serif", rgbStr(MAGENTA_MAGNET));
+        }
+      } else if (cur === "CONVOY_RUN") {
+        const v_val = Math.min(Math.floor(game.convoy_dist), CONVOY_TARGET);
+        drawText(`Konvoi Domba Menuju Prasasti Alif: ${v_val}m / ${CONVOY_TARGET}m`, WIDTH / 2, 20, "800 16px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK));
+        roundRect(bar_x, 36, bar_w, bar_h, 6, rgbStr(WHITE), rgbStr(BLACK), 2);
+        roundRect(bar_x, 36, bar_w * (v_val / CONVOY_TARGET), bar_h, 6, rgbStr(CYAN_GLOW));
+      } else if (cur === "ALIF_BOSS") {
+        drawText(`ALIF (Rancaekek Jauh) HP: ${game.alif_hp}/${ALIF_MAX_HP}  |  Hindari Teriakan MALU!`, WIDTH / 2, 20, "800 16px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK));
+        roundRect(bar_x, 36, bar_w, bar_h, 6, rgbStr(WHITE), rgbStr(BLACK), 2);
+        roundRect(bar_x, 36, bar_w * (game.alif_hp / ALIF_MAX_HP), bar_h, 6, rgbStr(CHINA_RED));
+      } else if (cur === "ENDLESS_GARUT") {
+        drawText(`ENDLESS NUSANTARA (GARUT) — Jarak: ${Math.floor(game.distance)}m`, WIDTH / 2, 24, "800 17px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK));
+      }
+
+      if (game.state === "PAUSED") {
+        ctx.fillStyle = "rgba(12, 16, 26, 0.74)";
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+        drawText("PERMAINAN DIJEDA (PAUSE)", WIDTH / 2, 162, "800 28px 'Fredoka', sans-serif", rgbStr(GOLD));
+
+        PAUSE_OPTIONS.forEach((p_opt, i) => {
+          const sel = i === game.pause_idx;
+          const bx = WIDTH / 2 - 160, by = 225 + i * 58, bw = 320, bh = 46;
+          roundRect(bx, by, bw, bh, 10, sel ? rgbStr(GOLD) : "rgb(26,34,52)", sel ? rgbStr(WHITE) : rgbStr(GOLD), 2);
+          drawText(sel ? `> ${p_opt} <` : p_opt, WIDTH / 2, by + bh / 2, "800 18px 'Plus Jakarta Sans', sans-serif", sel ? rgbStr(BLACK) : rgbStr(WHITE));
+          game.clickZones.push({ x: bx, y: by, w: bw, h: bh, action: () => executePauseMenu(i) });
+        });
+      }
+    }
+
+    else if (game.state === "GAME_OVER") {
+      ctx.fillStyle = "rgba(45, 10, 12, 0.76)";
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      drawText("PETUALANGAN ARSYAD TERHENTI!", WIDTH / 2, 185, "800 30px 'Fredoka', sans-serif", rgbStr(RED));
+      drawText(`Skor Akhir: ${game.score}`, WIDTH / 2, 235, "800 20px 'Plus Jakarta Sans', sans-serif", rgbStr(WHITE));
+
+      const goBtns = [
+        ["LANJUT BABAK TERAKHIR", () => { audio.playSFX("ui"); game = buildInitialState(game.checkpoint); }],
+        ["ULANG DARI AWAL", () => { audio.playSFX("ui"); game = buildInitialState("GARUT"); }],
+        ["MAIN MENU", () => { audio.playSFX("ui"); game = buildInitialState("GARUT"); game.state = "MAIN_MENU"; }],
+      ];
+      goBtns.forEach(([label, fn], i) => {
+        const bx = WIDTH / 2 - 165, by = 285 + i * 56, bw = 330, bh = 44;
+        roundRect(bx, by, bw, bh, 10, i === 0 ? rgbStr(GOLD) : "rgb(28,34,48)", rgbStr(GOLD), 2);
+        drawText(label, WIDTH / 2, by + bh / 2, "800 16px 'Plus Jakarta Sans', sans-serif", i === 0 ? rgbStr(BLACK) : rgbStr(WHITE));
+        game.clickZones.push({ x: bx, y: by, w: bw, h: bh, action: fn });
+      });
+    }
+
+    // Tampilkan popup juga di MAIN_MENU bila ada
+    if (game.state === "MAIN_MENU") {
+      for (const [text_str, px, py, pz] of game.popups) {
+        const [sx, sy] = project(px, py, pz, cam_x, cam_y);
+        drawText(text_str, sx, sy, "800 17px 'Plus Jakarta Sans', sans-serif", rgbStr(GOLD));
+      }
+    }
+  }
+
+  function mainLoop(now) {
+    const frameDt = Math.min(0.1, (now - lastTime) / 1000);
+    lastTime = now;
+    accumulator += frameDt;
+
+    while (accumulator >= FIXED_DT) {
+      updateStep(FIXED_DT, now);
+      accumulator -= FIXED_DT;
+    }
+
+    syncOverlayUI();
+    renderFrame(now);
+    requestAnimationFrame(mainLoop);
+  }
+
+  requestAnimationFrame(mainLoop);
+})();
+</script>
+</body>
+</html>
