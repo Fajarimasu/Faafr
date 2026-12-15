@@ -418,7 +418,7 @@ function createField(f){
  if(f.type==='textarea'){input=document.createElement('textarea')}
  else if(f.type==='select'){input=document.createElement('select');(f.options||[]).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;input.append(o)})}
  else{input=document.createElement('input');input.type='text'}
- input.id='field_'+f.id;input.value=state.values[f.id]||'';input.placeholder=f.placeholder||'';input.dataset.field=f.id;
+ input.id='field_'+f.id;input.value=state.values[f.id]||(f.type==='select'?(f.options&&f.options[0]||''):'');input.placeholder=f.placeholder||'';input.dataset.field=f.id;
  input.oninput=()=>{state.values[f.id]=input.value;input.classList.remove('invalid');refreshPreview()};
  label.append(input);
  if(f.hint){const hint=document.createElement('small');hint.className='hint';hint.textContent=f.hint;label.append(hint)}
