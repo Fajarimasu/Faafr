@@ -1,7 +1,6 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Animation Base Code Design V8.1</title>
 <link rel="icon" type="image/svg+xml" href="./assets/animasi-generator-icon.svg">
-<link rel="apple-touch-icon" href="./assets/animasi-generator-icon.svg">
 <meta name="theme-color" content="#10172e">
 <script>try{const savedTheme=localStorage.getItem("abcd81_theme");if(savedTheme==="dark"||savedTheme==="light")document.documentElement.dataset.theme=savedTheme}catch(_){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
@@ -296,7 +295,7 @@ const V8_CLOUD_RULES="TUJUAN: Siapkan paket end-to-end untuk Google Colab/Jupyte
 function build(){
  const rust=e==0,T=D.T,whole=c=>sec(c+'. '+T[c][0],T[c][1]),x=Q[q];
  let o=sec('PROYEK VIDEO ANIMASI PROCEDURAL: '+K[k][0].toUpperCase()+' (GENERATOR V8.1)','Proses file ini langsung sebagai instruksi proyek.');
- o+=sec('A. ISIAN PROYEK',D.F.map(f=>f[1]+' = '+(val(f[1])||'(kosong: tentukan yang paling sesuai, lalu sebutkan)')).join('\n')+'\nMODE_KERJA          = '+(promptOnly()?'Hanya Prompt':'Full Work di Cloud')+'\\nTARGET_PLATFORM     = '+tgLabel());
+ o+=sec('A. ISIAN PROYEK',D.F.map(f=>f[1]+' = '+(val(f[1])||'(kosong: tentukan yang paling sesuai, lalu sebutkan)')).join('\n')+'\nMODE_KERJA          = '+(promptOnly()?'Hanya Prompt':'Full Work di Cloud')+'\nTARGET_PLATFORM     = '+tgLabel());
  if($('userNotes').value.trim())o+=sec('CATATAN / HIGHLIGHT DARI PENGGUNA',$('userNotes').value.trim());
  o+=sec(promptOnly()?'MODE V8.1 — HANYA PROMPT':'MODE V8.1 — FULL WORK DI CLOUD',promptOnly()?V8_PROMPT_RULES:V8_CLOUD_RULES);
  o+=sec('URUTAN PRIORITAS','1. Instruksi pengguna dan bagian A.\n2. Tingkat kualitas, aturan v6, dan paket gacor di bawah. Keduanya menggantikan nilai default bagian E1 dan target performa bagian H6 bila bertentangan.\n3. Instruksi dan standar proyek (bagian B dan seterusnya).\n4. Referensi skill pack di akhir file: opsional, pakai hanya yang relevan.\nJika contoh di skill pack bertentangan dengan butir 1 sampai 3, abaikan contohnya.');
@@ -366,7 +365,7 @@ $('exp').onclick=()=>downloadText('animasi_generator_v8_1_config.json',JSON.stri
 $('imp').onclick=()=>$('cfgfile').click();
 $('cfgfile').onchange=async ev=>{const file=ev.target.files&&ev.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());applyConfig(data);$('st').textContent='Konfigurasi berhasil diimpor.'}catch(err){$('st').className='no';$('st').textContent='Gagal impor: '+err.message}finally{ev.target.value=''}};
 $('splitMode').onchange=draw;$('userNotes').oninput=draw;
-function applyTheme(theme,persist=true){document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;$('themeIcon').textContent=theme==='dark'?'☀️':'🌙';$('themeLabel').textContent=theme==='dark'?'Mode terang':'Mode gelap';$('themeToggle').setAttribute('aria-label',theme==='dark'?'Ganti ke mode terang':'Ganti ke mode gelap');if(persist){try{localStorage.setItem('abcd81_theme',theme)}catch(_){}}}
+function applyTheme(theme,persist=true){document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='dark'?'#10172e':'#f1f2f8';$('themeIcon').textContent=theme==='dark'?'☀️':'🌙';$('themeLabel').textContent=theme==='dark'?'Mode terang':'Mode gelap';$('themeToggle').setAttribute('aria-label',theme==='dark'?'Ganti ke mode terang':'Ganti ke mode gelap');if(persist){try{localStorage.setItem('abcd81_theme',theme)}catch(_){}}}
 let initialTheme='light';try{initialTheme=localStorage.getItem('abcd81_theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light')}catch(_){}applyTheme(initialTheme,false);$('themeToggle').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',true);
 $('rs').onclick=()=>{try{localStorage.removeItem('abcd81');localStorage.removeItem('abcd8');localStorage.removeItem('abcd7');localStorage.removeItem('abcd63')}catch(_){}location.reload()};
 $('fsub').onchange=$('fsto').onchange=draw;$('cores').onchange=()=>{ct=1;draw()};$('mm').onchange=()=>{mm=+$('mm').value;draw()};$('bud').onchange=()=>{bud=+$('bud').value;draw()};$('mr').onclick=()=>{off={};ui()};
