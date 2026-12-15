@@ -566,6 +566,14 @@ function getPrompt(){
   '- Sediakan test seed/repro steps, build version, expected result, actual result, and known issues.',
   '- Laporkan secara jujur mana yang benar-benar dijalankan, mana yang hanya dianalisis statis, dan mana yang belum diuji.'
  ].join('\n');
+ const userEngineeringRules=[
+  'PREFERENSI IMPLEMENTASI TAMBAHAN',
+  '- Data-driven architecture: '+($('dataDriven').checked?'prioritaskan untuk item, ability, enemy, quest, level, dan tuning.':'gunakan bila memberi manfaat nyata; hindari abstraksi berlebihan.'),
+  '- Vertical slice: '+($('verticalSlice').checked?'bangun dan validasi satu bagian kecil yang benar-benar playable sebelum memperluas konten.':'tentukan milestone paling kecil yang tetap membuktikan core loop.'),
+  '- Placeholder: '+($('noPlaceholder').checked?'placeholder hanya boleh sementara, diberi label, dan tidak boleh dihitung sebagai sistem selesai.':'placeholder boleh dipakai untuk mempercepat validasi, tetapi statusnya harus dinyatakan.'),
+  '- Security review: '+($('securityReview').checked?'audit input, save data, jaringan, dependency, secrets, dan trust boundary sebagai bagian QA.':'catat risiko keamanan yang relevan dan jangan menyimpan secrets di client.'),
+  '- Scope dan deliverable harus disesuaikan dengan ukuran tim serta waktu produksi; jangan mengklaim kualitas AAA tanpa sumber daya.'
+ ].join('\n');
  const docs=[
   'OUTPUT DESAIN WAJIB',
   'A. GAME DESIGN DOCUMENT (GDD): fantasy pemain, pilar desain, genre, core loop, mechanics, progression, content scope, UX, narrative, monetization/distribution if relevant.',
@@ -620,6 +628,9 @@ function getPrompt(){
   '10. PENGAMAN PRODUKSI DAN VALIDASI',
   qualityGates,
   '',
+  'PREFERENSI IMPLEMENTASI TAMBAHAN',
+  userEngineeringRules,
+  '',
   '11. DOKUMEN / HASIL SERAHAN',
   docs,
   '',
@@ -647,7 +658,7 @@ function updateSummary(){
  const data=[
   ['Genre',genreObj().name],['Engine',engineObj().name],['Mode kerja',modeObj().name],
   ['Target',selectedTargetNames().join(', ')||'Belum dipilih'],['Kualitas',qualityObj().name],
-  ['FPS target',$('targetFps').value+' FPS'.replace('auto FPS','adaptif')],['Scope',$('scope').selectedOptions[0].textContent],
+  ['FPS target',$('targetFps').value==='auto'?'Adaptif':$('targetFps').value+' FPS'],['Scope',$('scope').selectedOptions[0].textContent],
   ['Skill pack',selected.result.length+' modul ('+selected.omitted+' dilewati)'],['Perkiraan prompt',Math.round(getPrompt().length/1000)+' ribu karakter']
  ];
  $('summary').replaceChildren();
@@ -678,13 +689,8 @@ function configData(){
 function saveLocal(){try{localStorage.setItem('game_generator_v1',JSON.stringify(configData()))}catch(_){ }}
 function applyConfig(data){
  if(!data||typeof data!=='object')throw new Error('Format JSON tidak valid.');
- if(data.app==='Animasi Generator'){
-  state.values.concept=String(data.v?.TEMA||'');
-  state.values.coreLoop=String(data.v?.PREMIS||'');
-  state.genre='custom';state.mode='spec';state.engine='custom';state.quality='prototype';
-  state.targets=new Set(['windows']);state.enabled=new Set(recommendedModules());state.preset='Smart';
- }else{
-  if(data.app!=='Game Generator')throw new Error('Konfigurasi bukan milik Game Generator.');
+ if(data.app!=='Game Generator')throw new Error('Konfigurasi bukan milik Game Generator.');
+ {
   state.genre=GENRES.some(x=>x.id===data.genre)?data.genre:'custom';
   state.engine=ENGINES.some(x=>x.id===data.engine)?data.engine:'custom';
   state.mode=MODES.some(x=>x.id===data.mode)?data.mode:'spec';
