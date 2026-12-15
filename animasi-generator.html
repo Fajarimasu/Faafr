@@ -344,7 +344,7 @@ function applyConfig(sv){if(!sv||typeof sv!=='object'||!sv.v||typeof sv.v!=='obj
  const oldTargets=Array.isArray(sv.targets)?sv.targets:(Array.isArray(sv.tg)?sv.tg:[]);
  const valid=new Set(['win','colab','nb','lin']);
  let mode=sv.mode==='cloud'||sv.mode==='prompt'?sv.mode:'prompt';
- if(!sv.mode&&(oldTargets.includes('cloud')||oldTargets.includes('prompt')))mode=oldTargets.includes('cloud')?'cloud':'prompt';
+ if(!sv.mode){if(oldTargets.includes('prompt'))mode='prompt';else if(oldTargets.includes('cloud')||oldTargets.some(x=>valid.has(x)))mode='cloud';}
  const targets=oldTargets.filter(x=>valid.has(x));
  workMode=mode;tg=new Set(targets.length?targets:(mode==='cloud'?['colab']:['win']));
  preset=typeof sv.preset==='string'?sv.preset:'Rekomendasi';
