@@ -87,6 +87,7 @@
   class GameFeel {
     constructor() { this.hitstop=0; this.timeScale=1; this.shake={time:0,duration:0,intensity:0}; this.flash=0; this.iFrames=0; this.particles=[]; this.popups=[]; }
     triggerHitstop(seconds=.065) { this.hitstop=Math.max(this.hitstop,seconds); }
+    clear() { this.hitstop=0;this.iFrames=0;this.flash=0;this.shake={time:0,duration:0,intensity:0};this.particles.length=0;this.popups.length=0; }
     cameraShake(intensity=5,duration=.18) { this.shake={time:duration,duration,intensity}; }
     hitFlash(duration=.1) { this.flash=Math.max(this.flash,duration); }
     grantIFrames(seconds=.85) { this.iFrames=Math.max(this.iFrames,seconds); }
