@@ -39,7 +39,7 @@
 .bab4-action-controls{display:none;position:absolute;gap:8px;pointer-events:auto}
 .bab4-action{width:76px;height:54px;border:1px solid rgba(240,255,250,.76);border-radius:14px;background:rgba(8,34,45,.76);color:#f7fff9;font-size:11px;font-weight:900;box-shadow:0 5px 14px rgba(0,0,0,.24);touch-action:none;user-select:none;-webkit-user-select:none}
 .bab4-action:active{transform:scale(.94);background:rgba(55,125,118,.94)}
-.bab4-punch{border-color:#ffc2e4;color:#ffe5f4}.bab4-guard{border-color:#bde9f4;color:#dffaff}
+.bab4-punch{border-color:#ffc2e4;color:#ffe5f4}.bab4-guard{border-color:#bde9f4;color:#dffaff}.bab4-dodge{border-color:#d9c4ff;color:#f0e6ff;background:rgba(62,39,91,.8)}
 @media(max-width:760px){
   .bab4-hint{top:6px;max-width:96vw;white-space:normal;font-size:8px;line-height:1.25;padding:5px 8px}
   .bab4-joystick,.bab4-action-controls{display:flex}
