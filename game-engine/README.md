@@ -1,6 +1,6 @@
 # Stage 0 — Fondasi Game Arsyad 3D
 
-Tahap 0 menyiapkan infrastruktur global. Implementasi gameplay baru untuk BAB_2 sampai BAB_10 belum dibuat; state tersebut masih berupa placeholder untuk pengujian perpindahan scene.
+Tahap 0 menyiapkan infrastruktur global. Gameplay bertahap telah ditambahkan untuk BAB_2 dan BAB_3; BAB_4–BAB_10 masih berupa placeholder sampai tahap implementasinya.
 
 ## Modul
 
@@ -9,7 +9,7 @@ Tahap 0 menyiapkan infrastruktur global. Implementasi gameplay baru untuk BAB_2 
 - `input.js`: keyboard, pointer/mouse, touch-drag axis, dan input buffer.
 - `cutscene.js`: timeline cutscene real-time, keyframe kamera (pan/zoom/shake), slow motion, subtitle tersinkronisasi, dan tombol Lewati.
 - `controls.js`: pemetaan tombol virtual dan petunjuk mini sesuai genre.
-- `audio.js`: synthesizer Web Audio API tanpa file audio eksternal, satu AudioContext, master gain, compressor/limiter, SFX, dan crossfade BGM.
+- `audio.js`: synthesizer Web Audio API tanpa file audio eksternal, satu AudioContext, master gain, low-pass underwater, compressor/limiter, SFX, dan crossfade BGM.
 - `stage0.css`: styling overlay transisi, stage loader, hint kontrol, dan subtitle cutscene.
 
 ## Lifecycle scene
@@ -92,5 +92,23 @@ Audit party Bab 2 dapat dibaca melalui `window.ArsyadBab2Audit()` atau `window.A
 
 - Dialog dan alur cerita lama dipertahankan; alur pascakemenangan bos kini langsung melanjutkan dialog tanpa fotbar.
 - Fitur fotbar lama telah dihapus dari `game.html`.
-- BAB_2 telah diimplementasikan sebagai duel karate side-view; BAB_3–BAB_10 tetap placeholder sampai tahap berikutnya.
+- BAB_2 telah diimplementasikan sebagai duel karate side-view. BAB_3 menggunakan runner tiga lajur di atas banjir Cimindi; BAB_4–BAB_10 tetap placeholder sampai tahap berikutnya.
 - Implementasi cutscene kemenangan bos per bab dikerjakan saat bab terkait direvisi.
+
+## Tahap 3 — BAB_3: Lautan Banjir Cimindi & Boss Nazwa
+
+`game-engine/bab3.js` mendaftarkan `Stage0.Bab3Scene` ke state `BAB_3`. Scene dibangun sebagai endless runner perspektif 3D-semu di Canvas (bukan eksplorasi bebas atau Three.js), dengan scene lifecycle terpisah dari runner lama Bab 1 dan duel Bab 2.
+
+### Arena dan kontrol
+- Lintasan terdiri dari tiga jalur papan apung di atas air, dengan perspektif mendekat, gelombang bergerak, percikan ombak di sisi, siluet kota Cimindi, puing hanyut, dan Fikrul terlihat terbang menjauh di latar.
+- Arsyad dan satu instance Aan Jawa dipertahankan dari handoff Bab 2. Audit `window.ArsyadBab3Audit()` memastikan hanya satu representasi Arsyad dan satu Aan pada render queue.
+- Pindah lajur: Arrow kiri/kanan atau A/D. Perpindahan lane menggunakan interpolasi eksponensial agar tidak berpindah mendadak.
+- Lompat: Space, Arrow Up, atau W. Serang: J/Z/K/X/Enter. Mobile memiliki tombol kiri, kanan, lompat, dan SERANG.
+- Tiang miring, puing kayu, dan ombak tinggi memiliki penanda bahaya lajur sebelum tiba. Proyektil air Nazwa juga memberi telegraph lajur dengan waktu reaksi sebelum tabrakan.
+- Orb memberi 25 energi. Serangan dasar memberi 18 damage; saat energi mencapai 60, tombol SERANG mengeluarkan serangan spesial 48 damage. Serangan hanya mengenai Nazwa ketika pemain berada dalam lajur dan jarak serang yang sesuai.
+- HP pemain dan boss, meter energi, hitstop, camera shake, hit flash, percikan, feedback hit, dan retry ditampilkan selama permainan.
+
+### Cutscene kekalahan Nazwa
+Cutscene memakai `CutsceneEngine` dengan urutan slow-motion serangan terakhir, semburan air vertikal, pusaran banjir, badai petir, gelombang tsunami raksasa, dan kamera bawah air. Underwater menggunakan gelembung, cahaya biru gelap, distorsi garis air, serta low-pass filter audio. Pada akhir timeline scene memanggil `transitionTo('BAB_4')` dalam fade hitam.
+
+`dispose()` membersihkan cutscene, listener tombol sentuh, overlay retry, BGM runner, dan mengembalikan filter audio dari mode underwater. Handoff Bab 4 mempertahankan referensi pemain dan Aan yang sama serta metadata kemenangan Nazwa dan tsunami.
