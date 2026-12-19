@@ -85,6 +85,7 @@
   <div id="stage0-fade" hidden></div>
   <div id="cutscene-subtitle" hidden></div>
   <button id="cutscene-skip" type="button" hidden>Lewati</button>
+  <button id="stage0-toggle" type="button" aria-label="Buka pemilih bab">🛠 Stage</button>
   <div id="stage0-debug" aria-label="Debug Stage Loader"><span>STAGE</span><select id="stage0-select" aria-label="Pilih Bab"></select><button id="stage0-load" type="button">Muat</button><small>F2</small></div>
 
   <!-- Tombol Audio & Pause Cepat di Pojok Kanan Atas -->
@@ -1904,10 +1905,13 @@
   const stage0Cutscene = new Stage0.CutsceneEngine({ subtitle: document.getElementById("cutscene-subtitle"), skipButton: document.getElementById("cutscene-skip") });
   window.ArsyadCutscene = stage0Cutscene;
   const stagePanel = document.getElementById("stage0-debug");
+  const stageToggle = document.getElementById("stage0-toggle");
   const stageSelect = document.getElementById("stage0-select");
   const stageLoad = document.getElementById("stage0-load");
   Stage0.SCENE_STATES.forEach(key => { const option=document.createElement("option"); option.value=key; option.textContent=key==="CREDITS"?"CREDITS":key.replace("_"," "); stageSelect.appendChild(option); });
-  window.addEventListener("keydown", e => { if(e.code==="F2"){e.preventDefault();stagePanel.classList.toggle("open");} });
+  const toggleStagePanel = () => stagePanel.classList.toggle("open");
+  stageToggle.addEventListener("click", toggleStagePanel);
+  window.addEventListener("keydown", e => { if(e.code==="F2"){e.preventDefault();toggleStagePanel();} });
   stageLoad.addEventListener("click", async () => { const target=stageSelect.value;stage0DebugMode=true;if(target==="BAB_1")game=buildInitialState("GARUT");await stage0Manager.transitionTo(target,{duration:240}); });
 
   game.state = "MAIN_MENU";
@@ -2575,7 +2579,7 @@
 
   function update(dt, ticks) {
     const st = game.state;
-    const genre = st === "KARATE_DUEL" || st.startsWith("BOSS_") || st === "MAGLEV_BOSS" || st === "ALIF_BOSS" ? "duel" : (st === "SHEEP_CHASE" || st === "CONVOY_RUN" || st === "PLAYING" ? "runner" : "adventure");
+    const genre = st === "KARATE_DUEL" ? "duel" : (st === "SHEEP_CHASE" || st === "CONVOY_RUN" || st === "PLAYING" ? "runner" : "adventure");
     stage0Controls.configure(genre, genre === "duel" ? "◀ ▶ Bergerak · 🥋 SERANG · ▲ Hindar/Lompat" : "◀ ▶ Bergerak · ▲ Lompat · Tap/Spasi untuk lanjut");
 
     // Sinkronisasi visibilitas tombol virtual HP & Pause
