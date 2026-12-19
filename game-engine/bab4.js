@@ -177,7 +177,7 @@
       root.setAttribute("aria-label", "Kontrol first-person Ciburial");
       const hint = document.createElement("div");
       hint.className = "bab4-hint";
-      hint.textContent = "WASD bergerak · Mouse / ← → melihat · J / klik pukul · G tahan tangkis · Q/E dodge";
+      hint.textContent = "WASD bergerak · Mouse / ← → melihat · J / klik pukul · G tangkis · Q/E samping · R mundur";
       root.appendChild(hint);
 
       const joystick = document.createElement("div");
@@ -217,7 +217,9 @@
       punch.type = "button"; punch.className = "bab4-action bab4-punch"; punch.textContent = "👊 PUKUL";
       const guard = document.createElement("button");
       guard.type = "button"; guard.className = "bab4-action bab4-guard"; guard.textContent = "🛡 TANGKIS";
-      actions.appendChild(punch); actions.appendChild(guard); root.appendChild(actions);
+      const dodge = document.createElement("button");
+      dodge.type = "button"; dodge.className = "bab4-action bab4-dodge"; dodge.textContent = "↙ DODGE";
+      actions.appendChild(punch); actions.appendChild(guard); actions.appendChild(dodge); root.appendChild(actions);
       this.scope.listen(punch, "pointerdown", event => { event.preventDefault(); this.audio?.unlock?.(); this.performPunch(); });
       const guardDown = event => { event.preventDefault(); this.audio?.unlock?.(); this.setGuard(true); };
       const guardUp = () => this.setGuard(false);
@@ -227,6 +229,11 @@
       this.scope.listen(guard, "lostpointercapture", guardUp);
       this.scope.listen(window, "pointerup", guardUp);
       this.scope.listen(window, "pointercancel", guardUp);
+      this.scope.listen(dodge, "pointerdown", event => {
+        event.preventDefault();
+        this.audio?.unlock?.();
+        this.performDodge(0, 1);
+      });
       const retry = document.createElement("div");
       retry.className = "bab4-retry-panel";
       retry.innerHTML = "<strong>REVI MENGUASAI ARENA</strong><span>Arsyad dan Aan perlu menyusun serangan lagi.</span>";
@@ -378,6 +385,7 @@
       this.moveAxes = { strafe, walk, turn: (yawRight ? 1 : 0) - (yawLeft ? 1 : 0) };
       if (input.consume("KeyQ")) this.performDodge(-1, 0);
       if (input.consume("KeyE")) this.performDodge(1, 0);
+      if (input.consume("KeyR")) this.performDodge(0, 1);
       if (input.consume("KeyJ", "KeyK", "KeyX", "Enter")) this.performPunch();
       if (input.consume("Space")) this.performPunch();
       const guardNow = this.isWalkKey(input, "KeyG", "ShiftLeft", "ShiftRight") || this.touchGuard;
@@ -1056,7 +1064,7 @@
         ctx.fillText("JARAK " + this.lastBossDistance.toFixed(1) + " m", 27, 100);
         ctx.fillStyle = "rgba(9,24,44,.72)"; roundRect(ctx, w * 0.5 - 96, h - 46, 192, 28, 9); ctx.fill();
         ctx.textAlign = "center"; ctx.fillStyle = "#fff5fb"; ctx.font = "800 10px sans-serif";
-        ctx.fillText("J / K PUKUL · G TANGKIS · Q / E DODGE", w * 0.5, h - 28);
+        ctx.fillText("J / K PUKUL · G TANGKIS · Q / E / R DODGE", w * 0.5, h - 28);
       }
       if (this.playerHp < 100) {
         ctx.fillStyle = "rgba(9,24,44,.7)"; roundRect(ctx, 14, 75, 172, 29, 9); ctx.fill();
