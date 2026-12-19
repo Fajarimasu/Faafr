@@ -1891,7 +1891,7 @@
   const stage0Feel = new Stage0.GameFeel();
   const stage0Controls = new Stage0.DynamicControlManager(document);
   const stage0Fade = document.getElementById("stage0-fade");
-  const stage0Manager = new Stage0.GameStateManager({ overlay: stage0Fade });
+  const stage0Manager = new Stage0.GameStateManager({ overlay: stage0Fade, input: stage0Input, onTransition: () => stage0Feel.clear() });
   class LegacyBab1Scene extends Stage0.BaseScene {
     update(dt) { update(dt, performance.now()); }
     render() { render(performance.now()); stage0Feel.render2D(ctx); }
@@ -1904,6 +1904,7 @@
   window.ArsyadCutsceneEngine = Stage0.CutsceneEngine;
   const stage0Cutscene = new Stage0.CutsceneEngine({ subtitle: document.getElementById("cutscene-subtitle"), skipButton: document.getElementById("cutscene-skip") });
   window.ArsyadCutscene = stage0Cutscene;
+  stage0Manager.onTransition = () => { stage0Feel.clear(); stage0Cutscene.cancel(); };
   const stagePanel = document.getElementById("stage0-debug");
   const stageToggle = document.getElementById("stage0-toggle");
   const stageSelect = document.getElementById("stage0-select");
@@ -2580,7 +2581,8 @@
   function update(dt, ticks) {
     const st = game.state;
     const genre = st === "KARATE_DUEL" ? "duel" : (st === "SHEEP_CHASE" || st === "CONVOY_RUN" || st === "PLAYING" ? "runner" : "adventure");
-    stage0Controls.configure(genre, genre === "duel" ? "◀ ▶ Bergerak · 🥋 SERANG · ▲ Hindar/Lompat" : "◀ ▶ Bergerak · ▲ Lompat · Tap/Spasi untuk lanjut");
+    if (ACTIVE_PLAY_STATES.includes(st) || st === "PAUSED" || st === "GALLERY") stage0Controls.configure(genre, genre === "duel" ? "◀ ▶ Bergerak · 🥋 SERANG · ▲ Hindar/Lompat" : "◀ ▶ Bergerak · ▲ Lompat · Tap/Spasi untuk lanjut");
+    else { stage0Controls.lastGenre = null; if (stage0Controls.hint) stage0Controls.hint.hidden = true; }
 
     // Sinkronisasi visibilitas tombol virtual HP & Pause
     if (ACTIVE_PLAY_STATES.includes(st) || st === "PAUSED") {
