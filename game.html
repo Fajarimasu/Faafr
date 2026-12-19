@@ -129,6 +129,7 @@
 <script src="game-engine/input.js"></script>
 <script src="game-engine/cutscene.js"></script>
 <script src="game-engine/controls.js"></script>
+<script src="game-engine/aan-jawa.js"></script>
 <script src="game-engine/audio.js"></script>
 <script>
 (() => {
@@ -1391,6 +1392,7 @@
   ];
   const MENU_OPTIONS = ["START", "CHAPTER", "GALERI", "EXIT"];
   const PAUSE_OPTIONS = ["LANJUTKAN", "ULANGI CHAPTER", "KEMBALI KE MENU"];
+  const aanJawaGuard = new Stage0.AanJawaSingleton();
 
   function buildInitialState(checkpoint = "GARUT") {
     const base = {
@@ -1418,6 +1420,11 @@
       score: 0,
       lives: 3,
       aan_ally: false,
+      hasJoinedAanJawa: false,
+      aanJawaInstance: null,
+      aanAscensionTriggered: false,
+      aanAscensionTransitioning: false,
+      kerisWarning: null,
       shield: 0,
       mount_mode: "NONE",
       env_mode: "DAY",
@@ -1588,6 +1595,7 @@
         env_mode: "DAY",
       });
     }
+    if (base.aan_ally) aanJawaGuard.ensure(base, { x: -52.0, y: 0.0, z: PLAYER_Z + 12.0 });
     return base;
   }
 
@@ -1616,18 +1624,21 @@
   window.ArsyadInput = stage0Input;
   window.ArsyadControlManager = stage0Controls;
   window.ArsyadCutsceneEngine = Stage0.CutsceneEngine;
-  const stage0Cutscene = new Stage0.CutsceneEngine({ subtitle: document.getElementById("cutscene-subtitle"), skipButton: document.getElementById("cutscene-skip") });
+  const stage1CinematicCamera = { position: { x: 0, y: 0, z: 0 }, zoom: 1, updateProjectionMatrix() {} };
+  const stage0Cutscene = new Stage0.CutsceneEngine({ camera: stage1CinematicCamera, subtitle: document.getElementById("cutscene-subtitle"), skipButton: document.getElementById("cutscene-skip") });
   window.ArsyadCutscene = stage0Cutscene;
+  window.ArsyadCinematicCamera = stage1CinematicCamera;
   stage0Manager.onTransition = () => { stage0Feel.clear(); stage0Cutscene.cancel(); };
   const stagePanel = document.getElementById("stage0-debug");
   const stageToggle = document.getElementById("stage0-toggle");
   const stageSelect = document.getElementById("stage0-select");
   const stageLoad = document.getElementById("stage0-load");
+  let aanAscensionTrigger = null;
   Stage0.SCENE_STATES.forEach(key => { const option=document.createElement("option"); option.value=key; option.textContent=key==="CREDITS"?"CREDITS":key.replace("_"," "); stageSelect.appendChild(option); });
   const toggleStagePanel = () => stagePanel.classList.toggle("open");
   stageToggle.addEventListener("click", toggleStagePanel);
   window.addEventListener("keydown", e => { if(e.code==="F2"){e.preventDefault();toggleStagePanel();} });
-  stageLoad.addEventListener("click", async () => { const target=stageSelect.value;stage0DebugMode=true;if(target==="BAB_1")game=buildInitialState("GARUT");await stage0Manager.transitionTo(target,{duration:240}); });
+  stageLoad.addEventListener("click", async () => { const target=stageSelect.value;stage0DebugMode=true;if(target==="BAB_1"){game=buildInitialState("GARUT");aanAscensionTrigger?.reset();}await stage0Manager.transitionTo(target,{duration:240}); });
 
   game.state = "MAIN_MENU";
 
@@ -1922,11 +1933,11 @@
           game.env_mode = "DARK";
           audio.playSFX("dark");
           spawnEntranceEffect(0.0, 780.0, "AAN JAWA", "Pendekar Keris Pusaka dari Tanah Jawi", RED, GOLD);
-        } else if (flag === "ALLY" && !game.aan_ally) {
-          game.aan_ally = true;
+        } else if (flag === "ALLY" && !game.hasJoinedAanJawa) {
+          const companion = aanJawaGuard.ensure(game, { x: -48.0, y: 0.0, z: PLAYER_Z + 12.0 });
           game.shield = 3;
           audio.playSFX("shield");
-          spawnEntranceEffect(-48.0, 460.0, "SAHABAT BARU: AAN JAWA", "Pendekar Tanah Jawi Bergabung (+3 Perisai)", CYAN_GLOW, GOLD);
+          spawnEntranceEffect(companion.x, companion.z, "SAHABAT BARU: AAN JAWA", "Pendekar Tanah Jawi Bergabung (+3 Perisai)", CYAN_GLOW, GOLD);
         } else if (flag === "WATER_BLESS") {
           game.shield = Math.min(9, game.shield + 2);
           audio.playSFX("shield");
@@ -1985,11 +1996,7 @@
           game.entities = [];
           game.keris_cooldown = 32;
         } else if (game.state === "STORY_ALLY") {
-          game.state = "ERUPTION_CUTSCENE";
-          game.env_mode = "ERUPTION";
-          game.cutscene_timer = 0.0;
-          game.shake_timer = 180;
-          audio.playSFX("erupt");
+          if (!aanAscensionTrigger || !aanAscensionTrigger.check(game)) return;
         } else if (game.state === "STORY_FIKRUL") {
           game.state = "KARATE_DUEL";
           game.checkpoint = "KARATE";
