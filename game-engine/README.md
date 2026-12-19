@@ -51,6 +51,15 @@ Akses `window.ArsyadCutscene`. Gunakan `scaleDelta(dt)` untuk memperoleh delta y
 
 Gunakan tombol `🛠 Stage` atau tombol `F2`, pilih BAB_1–BAB_10/CREDITS, lalu tekan Muat. BAB_1 diarahkan ke adapter game lama; state lainnya tetap placeholder sampai tahap bab terkait dikerjakan.
 
+
+## Tahap 1 — Bab 1 dan Aan Jawa
+
+- `aan-jawa.js` menyediakan `AanJawaSingleton`. `ensure(gameState, position)` menyimpan satu model pendamping, menghapus semua entri `aan_jawa` lama dari `entities`/render layer, dan membuang clone scene Three.js yang tertinggal.
+- Setelah bergabung, renderer Canvas hanya mengambil `gameState.aanJawaInstance`. Saat mode domba aktif, satu objek tandem `FRONT_ARSYAD_AAN` menggambarkan Arsyad + Aan bersama; tidak ada sprite pendamping terpisah.
+- `window.ArsyadAanJawaAudit()` memberikan audit representasi Arsyad/Aan pada frame terakhir. `valid: true` berarti satu Arsyad dan satu Aan di render queue, tanpa salinan Aan di array entitas atau scene.
+- Jalur akhir dialog Aan memakai `Stage0.UniversalTrigger` one-shot. Cutscene memperlihatkan letusan/retakan energi, camera shake, portal emas, gerak pendakian, subtitle, dan tombol Lewati. Setelah timeline selesai, engine menjalankan `transitionTo("BAB_2")`.
+- Pola keris Aan kini memiliki jeda telegraph, cooldown lebih longgar, kecepatan proyektil lebih rendah, dan sekurangnya satu jalur kosong pada setiap pola.
+
 ## Batas Tahap 0
 
 - Dialog dan alur cerita lama dipertahankan; alur pascakemenangan bos kini langsung melanjutkan dialog tanpa fotbar.
