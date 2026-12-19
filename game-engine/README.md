@@ -60,9 +60,37 @@ Gunakan tombol `🛠 Stage` atau tombol `F2`, pilih BAB_1–BAB_10/CREDITS, lalu
 - Jalur akhir dialog Aan memakai `Stage0.UniversalTrigger` one-shot. Cutscene memperlihatkan letusan/retakan energi, camera shake, portal emas, gerak pendakian, subtitle, dan tombol Lewati. Setelah timeline selesai, engine menjalankan `transitionTo("BAB_2")`. Transisi membawa `context.gameState`, `context.chapterHandoff`, dan referensi kanonis `context.aanJawaInstance`; party berisi tepat satu descriptor Arsyad dan satu referensi Aan yang sama dengan singleton.
 - Pola keris Aan kini memiliki jeda telegraph, cooldown lebih longgar, kecepatan proyektil lebih rendah, dan sekurangnya satu jalur kosong pada setiap pola.
 
+
+## Tahap 2 — BAB_2: Atas Awan & Duel Karate Fikrul
+
+`game-engine/bab2.js` mendaftarkan `Stage0.Bab2Scene` ke state `BAB_2`. Scene ini terpisah dari runner Bab 1: lifecycle manager memanggil `init/update/render/handleInput/dispose`, sementara `ResourceScope` menangani listener DOM dan overlay kontrol khusus duel.
+
+### Kontrol
+- Gerak: Arrow kiri/kanan atau A/D.
+- Lompat: Space, Arrow Up, atau W.
+- Block/tahan: tahan S, Arrow Down, atau Shift.
+- Jab: J atau Z.
+- Tendangan berat: K atau X.
+- Jurus spesial: L atau C saat meter penuh.
+- Mobile: tombol kiri/kanan, lompat, tahan, jab, tendang, dan spesial dengan pointer/touch.
+
+### Sistem duel
+- Arsyad memiliki health bar, combo counter, dan meter spesial.
+- Fikrul menjaga jarak, sesekali block, lalu selalu melalui fase telegraph sebelum flying kick atau sapuan.
+- Telegraph memiliki jendela reaksi; setiap pola menyelesaikan damage pada awal fase serang.
+- Jab, tendangan, spesial, block, knockback, hitstop, i-frames, percikan, hit-flash, dan camera shake memakai helper global yang sama.
+- Retry menginisialisasi ulang `BAB_2` dengan referensi singleton Aan yang sama dan party baru yang tetap berisi satu Arsyad + satu Aan.
+
+### Cutscene kekalahan Fikrul
+Cutscene memakai `CutsceneEngine` untuk timeline subtitle, slow motion, pan, dan zoom; render scene menambahkan shockwave, knockback, aura murka, retakan jalan langit, petir, aliran air menuju Cimindi, dan runtuhnya lantai awan. Subtitle pelarian Fikrul menggunakan kalimat: "Rasakanlah, kamu tidak akan bisa mengejarku!"
+
+Setelah cutscene selesai, scene melakukan `manager.transitionTo("BAB_3")` dengan layar hitam. Handoff mempertahankan satu referensi Arsyad dan satu referensi Aan pada `context.chapterHandoff.party`, serta metadata `fikrulDefeated` dan `skyRoadSplit`.
+
+Audit party Bab 2 dapat dibaca melalui `window.ArsyadBab2Audit()` atau `window.ArsyadAanJawaAudit()`. Keduanya harus mengembalikan `valid: true` ketika render menampilkan tepat satu Arsyad dan satu Aan tanpa salinan Aan di entitas/scene.
+
 ## Batas Tahap 0
 
 - Dialog dan alur cerita lama dipertahankan; alur pascakemenangan bos kini langsung melanjutkan dialog tanpa fotbar.
 - Fitur fotbar lama telah dihapus dari `game.html`.
-- Belum ada konten gameplay baru untuk BAB_2–BAB_10.
+- BAB_2 telah diimplementasikan sebagai duel karate side-view; BAB_3–BAB_10 tetap placeholder sampai tahap berikutnya.
 - Implementasi cutscene kemenangan bos per bab dikerjakan saat bab terkait direvisi.
