@@ -1628,6 +1628,7 @@
   const stage0Cutscene = new Stage0.CutsceneEngine({ camera: stage1CinematicCamera, subtitle: document.getElementById("cutscene-subtitle"), skipButton: document.getElementById("cutscene-skip") });
   window.ArsyadCutscene = stage0Cutscene;
   window.ArsyadCinematicCamera = stage1CinematicCamera;
+  window.ArsyadAanJawaAudit = () => game.aanJawaRenderAudit || aanJawaGuard.audit(game, []);
   stage0Manager.onTransition = () => { stage0Feel.clear(); stage0Cutscene.cancel(); };
   aanAscensionTrigger = new Stage0.UniversalTrigger({
     contains: state => state?.state === "STORY_ALLY" && state.story_idx >= state.story_list.length,
@@ -3483,6 +3484,118 @@
     ctx.fillText(str, x, y);
   }
 
+  function renderKerisTelegraph() {
+    const warning = game.kerisWarning;
+    if (game.state !== "BOSS_AAN" || !warning || warning.timer <= 0) return;
+    const alpha = Math.max(0, Math.min(1, warning.timer / 0.88));
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    for (const lane of warning.lanes) {
+      const x = WIDTH * 0.5 + LANES[lane] * 0.9;
+      ctx.fillStyle = "rgba(255, 68, 74, 0.10)";
+      ctx.fillRect(x - 38, 270, 76, 214);
+      ctx.strokeStyle = "rgba(255, 92, 82, 0.88)";
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([7, 6]);
+      ctx.strokeRect(x - 35, 274, 70, 206);
+      ctx.setLineDash([]);
+      drawText("KERIS!", x, 292, "800 12px 'Plus Jakarta Sans', sans-serif", "rgb(255, 190, 150)", "center", true);
+    }
+    if (Number.isInteger(warning.safeLane)) {
+      const safeX = WIDTH * 0.5 + LANES[warning.safeLane] * 0.9;
+      drawText("JALUR AMAN", safeX, HEIGHT - 72, "800 11px 'Plus Jakarta Sans', sans-serif", "rgb(135, 255, 196)", "center", true);
+    }
+    ctx.restore();
+  }
+
+  function renderAanAscensionEffects(ticks) {
+    if (game.state !== "AAN_ASCENSION_CUTSCENE") return;
+    const time = game.cutscene_timer;
+    const rise = Math.max(0, Math.min(1, (time - 2.55) / 4.65));
+    const pulse = 0.5 + 0.5 * Math.sin(ticks * 0.018);
+    const cx = WIDTH * 0.5;
+    const groundY = HEIGHT * 0.84;
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+
+    if (time < 2.8) {
+      const blast = Math.max(0, 1 - Math.abs(time - 0.85) / 1.25);
+      const radius = 95 + time * 105 + pulse * 20;
+      const glow = ctx.createRadialGradient(cx, groundY, 4, cx, groundY, radius * 1.65);
+      glow.addColorStop(0, `rgba(255, 239, 170, ${0.30 + blast * 0.36})`);
+      glow.addColorStop(0.34, `rgba(255, 135, 48, ${0.18 + blast * 0.28})`);
+      glow.addColorStop(1, "rgba(255, 58, 36, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(cx - radius * 1.8, groundY - radius * 1.8, radius * 3.6, radius * 3.6);
+
+      ctx.strokeStyle = `rgba(255, 215, 105, ${0.32 + blast * 0.42})`;
+      ctx.lineWidth = 2 + blast * 2;
+      for (let i = 0; i < 13; i++) {
+        const angle = (Math.PI * 2 * i / 13) + 0.2;
+        const length = 65 + ((i * 37 + Math.floor(ticks * 0.15)) % 95);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * 10, groundY + Math.sin(angle) * 5);
+        ctx.lineTo(cx + Math.cos(angle) * length, groundY + Math.sin(angle) * length * 0.38);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = `rgba(255, 246, 190, ${0.38 + blast * 0.42})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(cx, groundY, 84 + radius * 0.18, 16 + radius * 0.05, Math.sin(ticks * 0.004) * 0.08, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    if (time > 1.3) {
+      const open = Math.max(0, Math.min(1, (time - 1.3) / 1.55));
+      const portalY = 286 - open * 32;
+      const portalRadius = 38 + open * 88 + pulse * 7;
+      ctx.strokeStyle = `rgba(255, 233, 145, ${0.30 + open * 0.58})`;
+      ctx.lineWidth = 2 + open * 4;
+      for (let ring = 0; ring < 4; ring++) {
+        ctx.beginPath();
+        ctx.ellipse(cx, portalY, portalRadius + ring * 15, 15 + ring * 6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      for (let ray = 0; ray < 18; ray++) {
+        const angle = (Math.PI * 2 * ray / 18) + ticks * 0.0018;
+        const inner = portalRadius * 0.75;
+        const outer = portalRadius + 60 + pulse * 35;
+        ctx.strokeStyle = `rgba(255, 246, 190, ${0.16 + open * 0.42})`;
+        ctx.lineWidth = ray % 3 === 0 ? 3 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * inner, portalY + Math.sin(angle) * inner * 0.22);
+        ctx.lineTo(cx + Math.cos(angle) * outer, portalY + Math.sin(angle) * outer * 0.32);
+        ctx.stroke();
+      }
+      const skyGlow = ctx.createLinearGradient(0, 180, 0, HEIGHT);
+      skyGlow.addColorStop(0, `rgba(255, 249, 206, ${open * 0.24})`);
+      skyGlow.addColorStop(1, "rgba(255, 219, 120, 0)");
+      ctx.fillStyle = skyGlow;
+      ctx.fillRect(0, 170, WIDTH, HEIGHT - 170);
+    }
+
+    if (time > 2.55) {
+      for (let streak = 0; streak < 22; streak++) {
+        const phase = (ticks * (0.018 + (streak % 4) * 0.004) + streak * 47) % (HEIGHT + 90);
+        const x = (streak * 83 + Math.sin(ticks * 0.002 + streak) * 44) % WIDTH;
+        const y = HEIGHT - phase;
+        const length = 28 + (streak % 5) * 12 + rise * 42;
+        ctx.strokeStyle = `rgba(225, 247, 255, ${0.11 + rise * 0.28})`;
+        ctx.lineWidth = streak % 5 === 0 ? 2.4 : 1.1;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - 9 * rise, y - length);
+        ctx.stroke();
+      }
+      const upperGlow = ctx.createRadialGradient(cx, 170, 8, cx, 170, 320);
+      upperGlow.addColorStop(0, `rgba(255, 248, 211, ${0.18 + rise * 0.18})`);
+      upperGlow.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = upperGlow;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT * 0.72);
+    }
+    ctx.restore();
+  }
+
   function render(ticks) {
     game.clickZones = [];
 
@@ -3491,11 +3604,12 @@
     if (game.shake_timer > 0 && game.state !== "PAUSED") game.shake_timer--;
 
     const isMounted = ["SINGLE_SHEEP", "DOUBLE_SHEEP", "TRIPLE_SHEEP"].includes(game.mount_mode);
-    const targetFov = (isMounted && ACTIVE_PLAY_STATES.includes(game.state)) ? 464.0 : 440.0;
+    const targetFov = ((isMounted && ACTIVE_PLAY_STATES.includes(game.state)) ? 464.0 : 440.0) * (game.state === "AAN_ASCENSION_CUTSCENE" ? stage1CinematicCamera.zoom : 1.0);
     dynamicFov += (targetFov - dynamicFov) * 0.1;
 
-    const cam_x = game.player_x * 0.38 + shake_x;
-    const cam_y = 148.0 + game.player_y * 0.35 + shake_y;
+    const cinematic = game.state === "AAN_ASCENSION_CUTSCENE";
+    const cam_x = game.player_x * 0.38 + shake_x + (cinematic ? stage1CinematicCamera.position.x : 0);
+    const cam_y = 148.0 + game.player_y * 0.35 + shake_y + (cinematic ? stage1CinematicCamera.position.y : 0);
 
     const laneTargetX = LANES[game.lane_idx] || 0;
     const camTilt = Math.max(-0.032, Math.min(0.032, (game.player_x - laneTargetX) * 0.00028));
@@ -3508,6 +3622,8 @@
     const collapse_prog = game.state === "SKY_COLLAPSE" ? Math.min(1.0, game.cutscene_timer / 3.2) : 0.0;
     const env_to_draw = ["MAIN_MENU", "CHAPTER_SELECT", "GALLERY"].includes(game.state) ? "DAY" : game.env_mode;
     draw3DEnvironment(game.scroll_z, cam_x, cam_y, env_to_draw, collapse_prog, ticks);
+    renderKerisTelegraph();
+    renderAanAscensionEffects(ticks);
 
     // Efek Speed Lines saat memacu domba
     if (isMounted && ACTIVE_PLAY_STATES.includes(game.state) && game.state !== "PAUSED") {
@@ -3547,7 +3663,9 @@
       else if (g_kind === "sobana") draw3DMesh(buildSobana3D(rot_x, 0.0, 420.0, ticks), cam_x, cam_y);
     } else if (!["MAIN_MENU", "CHAPTER_SELECT"].includes(game.state)) {
       const render_queue = [];
+      if (game.hasJoinedAanJawa) aanJawaGuard.prune(game);
       for (const ent of game.entities) {
+        if (game.hasJoinedAanJawa && aanJawaGuard.isAanEntity(ent)) continue;
         render_queue.push([ent.z, ent]);
       }
 
@@ -3585,9 +3703,10 @@
       if (!blink) {
         if (game.mount_mode === "NONE") {
           render_queue.push([PLAYER_Z, { kind: "player", x: game.player_x, y: game.player_y, z: PLAYER_Z }]);
-          if (game.aan_ally) {
+          if (game.hasJoinedAanJawa && game.aanJawaInstance) {
             const ally_x = Math.max(-185.0, game.player_x - 52.0);
-            render_queue.push([PLAYER_Z + 12.0, { kind: "aan_jawa", x: ally_x, y: game.player_y, z: PLAYER_Z + 12.0, ally: true, glow: game.aan_ai_attack_anim > 0 }]);
+            Object.assign(game.aanJawaInstance, { x: ally_x, y: game.player_y, z: PLAYER_Z + 12.0, glow: game.aanJawaInstance.glow || game.aan_ai_attack_anim > 0 });
+            render_queue.push([PLAYER_Z + 12.0, game.aanJawaInstance]);
           }
         } else if (game.mount_mode === "SINGLE_SHEEP") {
           render_queue.push([235.0, { kind: "tandem", mode: "FRONT_ARSYAD_AAN", x: game.player_x, y: game.player_y, z: 235.0, lean: lean_val }]);
@@ -3601,6 +3720,7 @@
         }
       }
 
+      game.aanJawaRenderAudit = aanJawaGuard.audit(game, render_queue);
       render_queue.sort((a, b) => b[0] - a[0]);
 
       for (const [, obj] of render_queue) {
