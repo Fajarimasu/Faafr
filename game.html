@@ -523,7 +523,7 @@
       carrier.connect(f2);
       f1.connect(gain);
       f2.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(this.masterGain || this.ctx.destination);
       carrier.start(now);
       carrier.stop(now + 0.45);
     }
