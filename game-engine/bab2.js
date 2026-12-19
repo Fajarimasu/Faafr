@@ -317,6 +317,9 @@
         return;
       }
       if (this.phase !== "fight") return;
+      if (input.isDown("ArrowLeft","ArrowRight","KeyA","KeyD","Space","ArrowUp","KeyW","KeyJ","KeyZ","KeyK","KeyX","KeyL","KeyC","ArrowDown","KeyS","ShiftLeft","ShiftRight")) {
+        this.audio?.unlock();
+      }
       const axis = input.getAxis ? input.getAxis() : { x: 0, y: 0 };
       const left = input.isDown("ArrowLeft", "KeyA") || axis.x < -0.25 || this.touchButtons.has("left");
       const right = input.isDown("ArrowRight", "KeyD") || axis.x > 0.25 || this.touchButtons.has("right");
