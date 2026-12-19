@@ -296,8 +296,8 @@
     }
 
     handleInput(input) {
-      if (this.phase !== "fight") {
-        if (input.consume("Enter", "Space") && this.player.hp <= 0) this.retry();
+      if (this.phase !== "fight" || this.player.hp <= 0) {
+        if (input.consume("Enter", "Space")) this.retry();
         return;
       }
       const axis = input.getAxis ? input.getAxis() : { x: 0, y: 0 };
@@ -568,7 +568,6 @@
         this.gameFeel.cameraShake(13, 0.55);
         this.gameFeel.hitFlash(0.16);
         this.spawnShockwave((this.player.x + this.fikrul.x) * 0.5, this.groundY - 60, "#fff4b0", 520);
-        this.audio?.playSFX("shockwave");
       } else if (beat === "knockback") {
         this.fikrul.vx = 580;
         this.fikrul.y = this.groundY - 125;
