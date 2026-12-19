@@ -96,7 +96,7 @@ function nextDialog(){if(!overlay)return;if(overlay.choices)return;overlay.line+
 continueBtn.addEventListener("click",nextDialog);
 function lines(arr,cb){setPanel(arr.map(x=>Array.isArray(x)?x:[x.speaker,x.text]),null,null,cb);}
 function choices(question,opts,cb){setPanel([[question[0],question[1]]],null,opts,cb);}
-function updateHud(){const s=game.state;chapterEl.textContent=game.chapter?("BAB "+game.chapter+" · "+(chapterNames[game.chapter-1]||"")):"RAF-HANS";objectiveEl.textContent=overlay?"Baca dialog dan lanjutkan":(objectives[s]||"Petualangan lintas dimensi");const controls=document.getElementById("controls");if(controls)controls.style.display=(s==="TITLE"||s==="TRANSITION"||s==="CREDITS")?"none":"flex";}
+function updateHud(){const s=game.state;chapterEl.textContent=game.chapter?("BAB "+game.chapter+" · "+(chapterNames[game.chapter-1]||"")):"RAF-HANS";objectiveEl.textContent=overlay?"Baca dialog dan lanjutkan":(objectives[s]||"Petualangan lintas dimensi");const controls=document.getElementById("controls");if(controls)controls.style.display=(game.transition||s==="TITLE"||s==="CREDITS")?"none":"flex";}
 function enter(s,genre,chapter,mood){game.state=s;game.genre=genre||genreOf(s);game.chapter=chapter||game.chapter;game.time=0;game.distance=0;game.phase=0;game.actionAt=0;game.enemyAt=0;game.notes=[];game.bullets=[];game.wind=0;if(game.hp<=0)game.hp=100;
 switch(s){
 case"SKY_RUN":game.x=180;game.y=365;game.hp=100;game.dupe=true;break;
@@ -119,8 +119,8 @@ case"CREDITS":creditY=570;break;
 }
 audio.set(mood||({SKY_RUN:"sky",FIKRUL_FIGHT:"arcade",FLOOD_RUN:"flood",NAZWA_FIGHT:"flood",CIBURIAL_FP:"anime",REVI_FIGHT:"sword",RHYTHM:"rhythm",HANI_RHYTHM:"hymn",VN:"vn",DESERT_CHASE:"chase",MAGLEV_FPS:"fps",TERMINAL:"terminal",ONE_D:"arcade",SOBANA_FIGHT:"kof",FINAL_SOUL:"sad",ENDING:"warm",CREDITS:"credits"}[s]||"sky"));
 updateHud();}
-function transitionTo(s,genre,chapter,mood,callback){const nextGenre=genre||genreOf(s);const mustFade=game.genre!==nextGenre;if(!mustFade){enter(s,nextGenre,chapter,mood);if(callback)callback();return;}game.state="TRANSITION";game.transition={next:s,genre:nextGenre,chapter:chapter,mood:mood,callback:callback,age:0,swapped:false};audio.set("silent");updateHud();}
-function transitionUpdate(dt){const t=game.transition;if(!t)return;t.age+=dt;const mid=.58;if(t.age>=mid&&!t.swapped){t.swapped=true;enter(t.next,t.genre,t.chapter,t.mood);}if(t.age>=1.16){const cb=t.callback;game.transition=null;fadeEl.style.opacity="0";if(cb)cb();}}
+function transitionTo(s,genre,chapter,mood,callback){const nextGenre=genre||genreOf(s);const mustFade=game.genre!==nextGenre;if(!mustFade){enter(s,nextGenre,chapter,mood);if(callback)callback();return;}game.transition={next:s,genre:nextGenre,chapter:chapter,mood:mood,callback:callback,age:0,swapped:false,fromState:game.state};audio.set("silent");updateHud();}
+function transitionUpdate(dt){const t=game.transition;if(!t)return;t.age+=dt;const mid=.58;if(t.age>=mid&&!t.swapped){t.swapped=true;enter(t.next,t.genre,t.chapter,t.mood);}if(t.age>=1.16){const cb=t.callback;game.transition=null;fadeEl.style.opacity="0";updateHud();if(cb)cb();}}
 function action(){if(overlay){nextDialog();return;}const s=game.state,now=game.time;if(s==="FIKRUL_FIGHT"||s==="NAZWA_FIGHT"||s==="REVI_FIGHT"||s==="SOBANA_FIGHT"){if(now-game.actionAt<.22)return;game.actionAt=now;game.combo++;game.bossHp-=s==="SOBANA_FIGHT"?(game.combo%4===0?19:10):11;audio.sfx(game.combo%4===0?"heavy":"hit");if(game.bossHp<=0)bossDown(s);return;}
 if(s==="RHYTHM"||s==="HANI_RHYTHM"){rhythmHit(null);return;}
 if(s==="MAGLEV_FPS"){if(now-game.actionAt<.16)return;game.actionAt=now;game.bossHp-=7;audio.sfx("hit");if(game.bossHp<=0)maglevDown();return;}
