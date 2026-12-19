@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Arsyad 3D: Petualangan Nusantara hingga Negeri China</title>
+  <title>Arsyad 3D: Domba, Duel & Petualangan Nusantara</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -260,34 +260,34 @@
   const DIALOG_FIKRUL = [
     ["Arsyad", "Kita selamat sampai di atas awan! Negeri apakah yang megah ini?", null],
     ["Fikrul", "Selamat datang di cakrawala tinggi, wahai pengembara Garut dan pendekar Tanah Jawi.", null],
-    ["Fikrul", "Aku Fikrul, Judan dari Tanah Tasik yang hilang. Hanya pemenang duel sejati yang boleh melintas!", null],
-    ["Aan Jawa", "Hati-hati Arsyad! Aku akan maju membantumu menggempur jurus Judan-nya!", null],
+    ["Fikrul", "Aku Fikrul, Judan Tanah Tasik sekaligus penjaga jalur awan. Hanya pemenang duel yang boleh lewat!", null],
+    ["Aan Jawa", "Hati-hati, Arsyad! Aura Judan-nya menopang jalur awan. Jangan sampai duel ini meruntuhkan lantainya!", null],
     ["Sistem", "DUEL KARATE LANGIT! [A/D] Pindah Jalur | [W] Lompat | [SPASI / SERANG] Gelombang Karate!", null],
   ];
 
   const DIALOG_NAZWA = [
     ["Narasi", "Jembatan awan runtuh! Arsyad & Aan Jawa terjatuh di Underpass Cimindi yang dilanda banjir besar!", null],
     ["Nazwa", "Berhenti di situ! Jangan melangkah lebih jauh di wilayah arus Cimindi!", null],
-    ["Nazwa", "Aku Nazwa, Pengendali Banjir Cimindi! Air bah ini kugunakan untuk menyapu penyusup!", null],
+    ["Nazwa", "Aku Nazwa, penjaga pintu air Cimindi! Arus ini kutahan agar luapan dari hulu tidak menerjang warga.", null],
     ["Aan Jawa", "Waspada gelombang air gandanya, Arsyad! Ambil Inti Stabilizer emas untuk membalas!", null],
   ];
 
   const DIALOG_NAZWA_ALLY = [
     ["Nazwa", "Tunggu... Kalian bukan perusak tanggul Cimindi?!", null],
-    ["Nazwa", "PLOT TWIST! Maafkan aku! Banjir ini sebenarnya kutahan agar tidak menenggelamkan pemukiman warga!", null],
-    ["Nazwa", "Fikrul baru saja melesat ke arah tebing Ciburial! Akan kusurutkan banjir ini dan kuberi perisai air!", "WATER_BLESS"],
+    ["Nazwa", "Maaf, aku salah sangka. Banjir ini kutahan agar luapannya tidak mencapai rumah warga.", null],
+    ["Nazwa", "Jejak orang berjubah hijau mengarah ke Hutan Ciburial. Sandalnya bahkan tersangkut di dahan!", "WATER_BLESS"],
   ];
 
   const DIALOG_REVI = [
     ["Narasi", "Mengikuti jejak Fikrul, Arsyad memasuki Hutan Pinus Ciburial yang bersinar bagai dunia anime!", null],
     ["Revi", "Yare yare... Akhirnya protagonis dari Garut tiba di episode Ciburial!", null],
-    ["Revi", "Aku Revi, Legenda Anime Ciburial! Sebelum mengejar Fikrul, lewati dulu tebasan katana cahayaku!", null],
+    ["Revi", "Aku Revi, penjaga Ciburial! Fikrul tadi lewat mencari jalan pintas ke Cimahi. Tapi kalian harus melewatiku dulu!", null],
     ["Arsyad", "Jurusnya cepat sekali! Ayo kita hindari gelombang cahayanya, Aan!", null],
   ];
 
   const DIALOG_REVI_ALLY = [
     ["Revi", "Sugoi! Tekad kalian benar-benar setara karakter utama legenda!", null],
-    ["Revi", "PLOT TWIST! Fikrul sebenarnya terpancing ke Padang Tandus Cimahi karena jebakan di sana!", null],
+    ["Revi", "Fikrul menuju Cimahi untuk mengambil Inti Maglev. Katanya benda itu membuka jalan ke Prasasti Alif.", null],
     ["Revi", "Ambil berkah semangat anime Ciburial ini (+2 Perisai) dan cepat susul Fikrul!", "ANIME_BLESS"],
   ];
 
@@ -301,22 +301,22 @@
 
   const DIALOG_BITE_FAJAR = [
     ["Fikrul", "ADUUUH!! Ampun! Tanduk dan gigitan domba Garut ini sakit sekali!", null],
-    ["Fajar", "Cukup! Lepaskan dia, wahai penunggang domba dari Pasundan!", null],
+    ["Fajar", "Lepaskan dia! Aku Fajar, rekan Fikrul. Sudah kubilang jangan mengambil Inti Maglev tanpa membaca peringatannya!", null],
     ["Fajar", "Aku Fajar, Pengembara dari Padang Tandus Cimahi. Bangkitlah, Fikrul!", null],
-    ["Raya", "Tahan dulu, Fajar! Biar bait puisiku yang menguji jiwa penunggang domba ini!", "RAYA_ENTER"],
-    ["Revanda", "Well pisan! Aku Revanda, Barudak Well Cimahi! Gas kita tes seberapa 'well' mereka!", "RAYA_ENTER"],
+    ["Raya", "Tunggu! Kami penjaga Inti Maglev. Kalian tidak bisa mengambilnya begitu saja!", "RAYA_ENTER"],
+    ["Revanda", "Well pisan! Kalau mau memakai fasilitas, tes dulu. Surat izinnya menyusul—mungkin!", "RAYA_ENTER"],
   ];
 
   const DIALOG_RAYA_REVANDA_POST = [
     ["Revanda", "Waduh, ternyata gaya tarung kalian memang WELL PISAN euy! Aku mengaku kalah!", null],
-    ["Raya", "PLOT TWIST! Dalam bait puisiku tertulis: 'Prasasti Alif di timur hanya terbuka bagi hati yang tulus!'", null],
-    ["Fikrul", "Grrrh... Belum selesai! Fajar, mari kita jalin kontrak terlarang menjadi MAGLEV NAN-STABIL!", "CONTRACT"],
-    ["Narasi", "Kontrak terjalin! Fajar & Fikrul menyatu menjadi 'BADAI: MAGLEV NAN-STABIL'!", "CONTRACT"],
+    ["Raya", "Bait puisiku sebenarnya petunjuk: Inti Maglev hanya stabil bila dua energi bergerak seimbang.", null],
+    ["Fikrul", "Kalau Inti Maglev butuh dua energi, kita gabungkan saja! Fajar, hitung sampai tiga!", "CONTRACT"],
+    ["Narasi", "Fajar belum sempat menolak. Keduanya menyatu menjadi BADAI: MAGLEV NAN-STABIL!", "CONTRACT"],
   ];
 
   const DIALOG_RECRUIT = [
-    ["Narasi", "Badai mereda... Fajar dan Fikrul kini terkapar kelelahan di atas pasir Cimahi.", null],
-    ["Fajar", "Uhuk... Kekuatan kami telah habis. Lakukanlah apa yang kau mau, Arsyad...", null],
+    ["Narasi", "Medan magnet padam. Fajar dan Fikrul kembali ke wujud semula, dengan rambut yang masih berdiri.", null],
+    ["Fajar", "Aku sudah melarangnya menyentuh tuas merah. Sekarang bahkan rambutku ikut punya medan magnet.", null],
     ["Arsyad", "Aku tidak mencari musuh. Ayo ikut bersama kami mengarungi seluruh Nusantara!", null],
     ["Arsyad", "Ini ku berikan satu domba tangguh untuk kalian berdua saling berboncengan!", "DOUBLE_SHEEP"],
     ["Sistem", "Formasi Konvoi Nusantara! Arsyad-Aan di depan & Fajar-Fikrul di belakang (+6 Perlindungan!)", "DOUBLE_SHEEP"],
@@ -325,20 +325,20 @@
   const DIALOG_HANI = [
     ["Narasi", "Di tengah perjalanan konvoi menuju Prasasti Alif, langit berubah warna-warni di Flyover Antapani!", null],
     ["Hani", "Berhenti! Kalian memasuki wilayah kekuasaan Penakluk Kota Antapani!", null],
-    ["Hani", "Aku Hani! Tak ada satu pun konvoi yang boleh melintas menuju Rancaekek tanpa izin dariku!", null],
+    ["Hani", "Aku Hani, penjaga jalur timur! Lift lintas benua di depan tidak boleh dipakai tanpa pemeriksaan!", null],
     ["Aan Jawa", "Formasi pelanginya rapat, Arsyad! Hati-hati tombak penakluknya!", null],
   ];
 
   const DIALOG_HANI_ALLY = [
     ["Hani", "Hebat! Kalian berhasil menembus pertahanan terbaik Kota Antapani!", null],
-    ["Hani", "PLOT TWIST! Aku sengaja menghadang karena di Negeri China telah menanti Trio Penguasa Lintas Benua!", null],
-    ["Hani", "Ku bukakan segel jalan menuju Prasasti Kuno dan kutambah +2 Perisai Antapani!", "HANI_BLESS"],
+    ["Hani", "Aku menghadang untuk menguji kelayakan konvoi. Jalur ke China berbahaya bila segelnya dibuka sembarangan.", null],
+    ["Hani", "Kalian lolos. Prasasti Alif adalah lift raksasa menuju China. Kubuka segelnya dan kuberi +2 Perisai!", "HANI_BLESS"],
   ];
 
   const DIALOG_ALIF = [
     ["Narasi", "Tangan raksasa itu membawa Arsyad melintasi benua hingga tiba di Negeri Jauh China!", null],
     ["Alif", "Hahaha! Akhirnya kau sampai juga setelah mengendarai domba sejauh ini!", null],
-    ["Alif", "Aku Alif dari Rancaekek Jauh! Dan lihat siapa dua sekutu terkuat yang kutemukan di sini...", "TRIO_CHINA"],
+    ["Alif", "Aku Alif, pengelola loket lintas benua. Portal ini sering disalahgunakan pengunjung tanpa stempel!", "TRIO_CHINA"],
     ["Nicholas", "Salam dari BSD Continent! Aku Nicholas, pengembara portal dimensi yang siap mengacak langkahmu!", "TRIO_CHINA"],
     ["Sobana", "Dan aku Sobana, Grand Master Taekwondo dari Bogor! Rasakan tendangan petir Kota Hujan!", "TRIO_CHINA"],
     ["Alif", "Bersiaplah menghadapi serangan gabungan Trio China & teriakan MALU-ku!", "TRIO_CHINA"],
@@ -346,7 +346,7 @@
 
   const DIALOG_ALIF_RECRUIT = [
     ["Alif", "Luar biasa... Teriakan 'MALU!'-ku tak mampu menggoyahkan tekad kalian!", null],
-    ["Nicholas", "PLOT TWIST! Portal BSD-ku justru mendeteksi energi persaudaraan murni dari Garut!", null],
+    ["Nicholas", "Portal BSD-ku membaca tujuan kalian: pulang bersama. Hampir saja kukirim kalian ke cabang BSD.", null],
     ["Sobana", "Sebagai Grand Master Bogor, aku hormat pada pendekar sejati. Mari pulang bersama ke Nusantara!", null],
     ["Arsyad", "Ayo ikut bersama kami! Ku berikan domba tangguh untuk Alif, Nicholas & Sobana!", "TRIPLE_SHEEP"],
     ["Alif", "Terima kasih, Arsyad! Seluruh pendekar Nusantara & lintas benua bersatu pulang ke Garut!", "TRIPLE_SHEEP"],
@@ -3862,7 +3862,7 @@
       drawRoundBox(105, 36, WIDTH - 210, 488, 22, "rgba(18, 24, 38, 0.90)", rgbStr(GOLD), 2);
       drawText("ARSYAD 3D: PETUALANGAN NUSANTARA", WIDTH / 2, 82, "700 32px 'Fredoka', sans-serif", rgbStr(GOLD));
       drawText("GARUT • CIMINDI • CIBURIAL • CIMAHI • ANTAPANI • CHINA", WIDTH / 2, 118, "700 16px 'Plus Jakarta Sans', sans-serif", rgbStr(CYAN_GLOW));
-      drawText("12 Chapter Epik • 8 Momen Fotbar • 7 Karakter & Plot Twist Baru!", WIDTH / 2, 146, "500 13px 'Plus Jakarta Sans', sans-serif", "rgb(215, 225, 240)");
+      drawText("12 Chapter Epik • 8 Momen Fotbar • Kejutan Konyol Baru!", WIDTH / 2, 146, "500 13px 'Plus Jakarta Sans', sans-serif", "rgb(215, 225, 240)");
 
       MENU_OPTIONS.forEach((opt, i) => {
         const selected = (i === game.menu_idx);
