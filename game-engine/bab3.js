@@ -21,7 +21,6 @@
       this.spawnTimer = 0.9; this.orbTimer = 1.8; this.bossShotTimer = 2.35;
       this.bossMoveTimer = 3.1; this.bossDistance = 31; this.bossLane = 1; this.bossLaneVisual = 1;
       this.obstacles = []; this.orbs = []; this.projectiles = []; this.splashes = []; this.bubbles = [];
-      this.touchDirections = new Set();
       this.audio = window.ArsyadAudio || null;
       this.gameFeel = window.ArsyadGameFeel || new NS.GameFeel();
       this.guard = new NS.AanJawaSingleton();
@@ -85,15 +84,10 @@
         pad.appendChild(button);
         this.scope.listen(button, "pointerdown", event => {
           event.preventDefault(); this.audio?.unlock?.();
-          if (action === "left" || action === "right") this.touchDirections.add(action);
+          if (action === "left") this.moveLane(-1);
+          else if (action === "right") this.moveLane(1);
           else this.performAction(action);
         });
-        const release = () => this.touchDirections.delete(action);
-        this.scope.listen(button, "pointerup", release);
-        this.scope.listen(button, "pointercancel", release);
-        this.scope.listen(button, "lostpointercapture", release);
-        this.scope.listen(window, "pointerup", release);
-        this.scope.listen(window, "pointercancel", release);
       };
       addButton("◀", "left", "bab3-dir");
       addButton("▶", "right", "bab3-dir");
@@ -196,8 +190,6 @@
       if (this.axisCooldown <= 0 && Math.abs(axis.x) > 0.68) {
         this.moveLane(axis.x > 0 ? 1 : -1); this.axisCooldown = 0.24;
       }
-      if (this.touchDirections.has("left")) { this.moveLane(-1); this.touchDirections.delete("left"); }
-      if (this.touchDirections.has("right")) { this.moveLane(1); this.touchDirections.delete("right"); }
     }
 
     update(dt) {
@@ -326,7 +318,7 @@
 
     beginDefeatCutscene() {
       if (this.phase !== "run") return;
-      this.phase = "cutscene"; this.touchDirections.clear();
+      this.phase = "cutscene";
       this.obstacles.length = 0; this.orbs.length = 0; this.projectiles.length = 0;
       this.gameFeel.clear();
       this.fx = { geyser: 0, vortex: 0, storm: 0, tsunami: 0, impact: 0, underwater: 0, black: 0 };
@@ -811,7 +803,6 @@
       const snapshot = this.sceneAudit ? { ...this.sceneAudit } : this.guard.audit(this.model, []);
       if (window.ArsyadAanJawaAudit === this.auditFn) window.ArsyadAanJawaAudit = () => snapshot;
       if (window.ArsyadBab3Audit === this.auditFn) window.ArsyadBab3Audit = null;
-      this.touchDirections.clear();
       this.audio?.setUnderwater?.(false, 0.12);
       if (this.audioStarted) this.audio?.stopTrack(0.16);
       this.cutscene?.dispose();
