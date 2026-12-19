@@ -5,6 +5,8 @@
       this.ctx = null;
       this.masterGain = null;
       this.compressor = null;
+      this.masterFilter = null;
+      this.underwater = false;
       this.bgmGain = null;
       this.muted = false;
       this.currentTrack = null;
@@ -30,6 +32,11 @@
           tempo: 178, wave: "square", bassWave: "triangle",
           lead: [392.0, 523.25, 659.25, 784.0, 659.25, 523.25, 587.33, 698.46, 880.0, 1046.5, 880.0, 698.46, 659.25, 784.0, 987.77, 1174.66],
           bass: [98.0, 146.83, 110.0, 164.81, 130.81, 196.0, 146.83, 220.0],
+        },
+        bgm_cimindi_runner: {
+          tempo: 158, wave: "triangle", bassWave: "sine",
+          lead: [293.66, 349.23, 392.0, 440.0, 392.0, 349.23, 261.63, 293.66, 349.23, 523.25, 440.0, 392.0, 329.63, 261.63, 293.66, 349.23],
+          bass: [110.0, 130.81, 98.0, 146.83, 110.0, 164.81, 98.0, 130.81],
         },
         bgm_aan_ascent: {
           tempo: 154, wave: "triangle", bassWave: "sine",
@@ -67,7 +74,16 @@
           this.compressor.ratio.value = 10;
           this.compressor.attack.value = 0.003;
           this.compressor.release.value = 0.18;
-          this.masterGain.connect(this.compressor);
+          if (this.ctx.createBiquadFilter) {
+            this.masterFilter = this.ctx.createBiquadFilter();
+            this.masterFilter.type = "lowpass";
+            this.masterFilter.frequency.value = this.underwater ? 520 : 18000;
+            this.masterFilter.Q.value = 0.7;
+            this.masterGain.connect(this.masterFilter);
+            this.masterFilter.connect(this.compressor);
+          } else {
+            this.masterGain.connect(this.compressor);
+          }
           this.compressor.connect(this.ctx.destination);
           this.bgmGain = this.ctx.createGain();
           this.bgmGain.gain.value = 0.0001;
@@ -83,6 +99,16 @@
       this.muted = !this.muted;
       if (this.masterGain && this.ctx) this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.78, this.ctx.currentTime, 0.025);
       return this.muted;
+    }
+
+    setUnderwater(enabled, fadeSeconds = 0.32) {
+      this.underwater = !!enabled;
+      if (this.masterFilter && this.ctx) {
+        const frequency = this.underwater ? 520 : 18000;
+        this.masterFilter.frequency.cancelScheduledValues(this.ctx.currentTime);
+        this.masterFilter.frequency.setTargetAtTime(frequency, this.ctx.currentTime, Math.max(0.02, fadeSeconds / 4));
+      }
+      return this.underwater;
     }
 
     playTone(freq, dur, type = "sine", vol = 0.14, delay = 0, endFreq = null, bus = this.masterGain) {
@@ -187,6 +213,32 @@
         case "collect":
           this.playTone(587.33, 0.06, "sine", 0.14, 0);
           this.playTone(880, 0.13, "triangle", 0.15, 0.05);
+          break;
+        case "water_splash":
+          this.playNoise(0.22, 0.22, 0, 780);
+          this.playTone(210, 0.24, "sine", 0.11, 0, 75);
+          this.playNoise(0.12, 0.10, 0.07, 1500);
+          break;
+        case "wood_hit":
+          this.playNoise(0.11, 0.2, 0, 520);
+          this.playTone(115, 0.14, "triangle", 0.16, 0, 52);
+          break;
+        case "nazwa_shot":
+          this.playTone(680, 0.12, "sawtooth", 0.13, 0, 220);
+          this.playNoise(0.16, 0.13, 0.04, 1250);
+          break;
+        case "tsunami":
+          this.playNoise(1.05, 0.22, 0, 155);
+          this.playTone(62, 0.95, "sawtooth", 0.2, 0, 28);
+          this.playTone(130, 0.65, "sine", 0.12, 0.22, 48);
+          break;
+        case "underwater_pulse":
+          this.playTone(96, 0.75, "sine", 0.11, 0, 42);
+          this.playNoise(0.55, 0.08, 0.04, 260);
+          break;
+        case "whoosh":
+          this.playNoise(0.12, 0.1, 0, 1800);
+          this.playTone(390, 0.1, "triangle", 0.08, 0, 120);
           break;
         case "sheep":
           this.playTone(330, 0.07, "triangle", 0.15, 0);
