@@ -33,6 +33,16 @@
           lead: [392.0, 523.25, 659.25, 784.0, 659.25, 523.25, 587.33, 698.46, 880.0, 1046.5, 880.0, 698.46, 659.25, 784.0, 987.77, 1174.66],
           bass: [98.0, 146.83, 110.0, 164.81, 130.81, 196.0, 146.83, 220.0],
         },
+        bgm_ciburial_explore: {
+          tempo: 118, wave: "sine", bassWave: "triangle",
+          lead: [523.25, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 659.25, 523.25, 587.33, 659.25, 783.99, 880.0, 783.99, 659.25, 523.25],
+          bass: [130.81, 164.81, 196.0, 164.81, 146.83, 174.61, 196.0, 146.83],
+        },
+        bgm_revi_duel: {
+          tempo: 190, wave: "sawtooth", bassWave: "triangle",
+          lead: [659.25, 783.99, 987.77, 1174.66, 987.77, 783.99, 880.0, 1046.5, 1318.5, 1174.66, 987.77, 880.0, 783.99, 987.77, 1174.66, 1567.98],
+          bass: [110.0, 146.83, 164.81, 196.0, 130.81, 164.81, 196.0, 220.0],
+        },
         bgm_cimindi_runner: {
           tempo: 158, wave: "triangle", bassWave: "sine",
           lead: [293.66, 349.23, 392.0, 440.0, 392.0, 349.23, 261.63, 293.66, 349.23, 523.25, 440.0, 392.0, 329.63, 261.63, 293.66, 349.23],
@@ -213,6 +223,70 @@
         case "collect":
           this.playTone(587.33, 0.06, "sine", 0.14, 0);
           this.playTone(880, 0.13, "triangle", 0.15, 0.05);
+          break;
+        case "fist_hit":
+          this.playNoise(0.075, 0.22, 0, 980);
+          this.playTone(180, 0.12, "square", 0.13, 0, 72);
+          this.playTone(620, 0.07, "triangle", 0.08, 0.015, 240);
+          break;
+        case "punch_whoosh":
+          this.playNoise(0.09, 0.13, 0, 1900);
+          this.playTone(340, 0.08, "triangle", 0.09, 0, 120);
+          break;
+        case "guard":
+          this.playTone(520, 0.09, "triangle", 0.14, 0, 820);
+          this.playNoise(0.05, 0.12, 0.02, 2600);
+          break;
+        case "revi_parry":
+          this.playTone(880, 0.18, "sine", 0.16, 0, 1400);
+          this.playTone(587.33, 0.24, "triangle", 0.15, 0.05, 1046.5);
+          this.playNoise(0.12, 0.16, 0, 3400);
+          break;
+        case "revi_dodge":
+          this.playNoise(0.1, 0.11, 0, 2300);
+          this.playTone(440, 0.09, "sine", 0.08, 0, 180);
+          break;
+        case "sword_telegraph":
+          this.playTone(740, 0.22, "sawtooth", 0.09, 0, 1280);
+          this.playTone(1480, 0.09, "sine", 0.07, 0.11);
+          break;
+        case "revi_slash":
+          this.playNoise(0.22, 0.24, 0, 2200);
+          this.playTone(220, 0.18, "sawtooth", 0.15, 0, 62);
+          this.playTone(1174.66, 0.09, "triangle", 0.1, 0.02, 440);
+          break;
+        case "revi_entrance":
+          this.playTone(523.25, 0.18, "triangle", 0.13, 0, 783.99);
+          this.playTone(783.99, 0.25, "sine", 0.11, 0.12, 1174.66);
+          this.playNoise(0.2, 0.08, 0.08, 2400);
+          break;
+        case "sword_break":
+          this.playNoise(0.28, 0.2, 0, 3200);
+          this.playTone(880, 0.34, "sawtooth", 0.14, 0, 110);
+          this.playTone(1567.98, 0.16, "sine", 0.13, 0.04, 440);
+          break;
+        case "anime_flash":
+          this.playTone(1760, 0.26, "sine", 0.16, 0, 280);
+          this.playNoise(0.22, 0.12, 0.03, 4200);
+          break;
+        case "petal_burst":
+          this.playNoise(0.42, 0.08, 0, 1800);
+          this.playTone(1046.5, 0.24, "sine", 0.12, 0, 1567.98);
+          break;
+        case "glass_crack":
+          this.playNoise(0.42, 0.2, 0, 3600);
+          this.playTone(880, 0.2, "square", 0.1, 0, 190);
+          this.playTone(1760, 0.12, "sine", 0.08, 0.08, 660);
+          break;
+        case "gate_blast":
+          this.playNoise(0.72, 0.2, 0, 440);
+          this.playTone(130.81, 0.74, "sawtooth", 0.16, 0, 38);
+          this.playTone(659.25, 0.5, "triangle", 0.11, 0.12, 1318.5);
+          break;
+        case "portal_pull":
+          this.playTone(110, 0.9, "sine", 0.13, 0, 42);
+          this.playTone(659.25, 0.7, "triangle", 0.1, 0.08, 196.0);
+          this.playNoise(0.7, 0.08, 0.12, 880);
           break;
         case "water_splash":
           this.playNoise(0.22, 0.22, 0, 780);
