@@ -553,8 +553,9 @@
       this.spawnShockwave((this.player.x + this.fikrul.x) * 0.5, this.groundY - 60, "#fff1a6", 360);
       this.audio?.playSFX("shockwave");
       this.cutscene.play([
-        { at: 0, duration: 0.2, slowMo: 0.24, subtitle: "SERANGAN PAMUNGKAS MENGGUNCANG RING AWAN!", subtitleDuration: 0.9, run: () => this.onCinematicBeat("impact") },
-        { at: 0.62, duration: 0.2, slowMo: 1, camera: { x: -8, y: -2, z: 0, zoom: 1.06 }, subtitle: "FIKRUL TERHEMPAS KE UJUNG JALAN LANGIT...", subtitleDuration: 1.0, run: () => this.onCinematicBeat("knockback") },
+        { at: 0, duration: 0.2, slowMo: 0.28, subtitle: "SERANGAN PAMUNGKAS MENGGUNCANG RING AWAN!", subtitleDuration: 0.9, run: () => this.onCinematicBeat("impact") },
+        { at: 0.34, duration: 0.12, slowMo: 1, camera: { x: -4, y: -1, z: 0, zoom: 1.03 } },
+        { at: 0.62, duration: 0.2, camera: { x: -8, y: -2, z: 0, zoom: 1.06 }, subtitle: "FIKRUL TERHEMPAS KE UJUNG JALAN LANGIT...", subtitleDuration: 1.0, run: () => this.onCinematicBeat("knockback") },
         { at: 1.62, duration: 0.2, camera: { x: 9, y: -12, z: 0, zoom: 1.11 }, subtitle: "AURA JUDAN KEMBALI MENYALA!", subtitleDuration: 1.1, run: () => this.onCinematicBeat("rage") },
         { at: 2.55, duration: 0.2, camera: { x: 0, y: -16, z: 0, zoom: 1.15 }, subtitle: "SATU HANTAMAN MEMBELAH JALAN LANGIT!", subtitleDuration: 1.25, run: () => this.onCinematicBeat("slam") },
         { at: 3.55, duration: 0.2, camera: { x: 0, y: -8, z: 0, zoom: 1.08 }, subtitle: "AIR BAH MENGALIR DERAS MENUJU CIMINDI DI BAWAH...", subtitleDuration: 1.35, run: () => this.onCinematicBeat("flood") },
