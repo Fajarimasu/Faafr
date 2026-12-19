@@ -83,6 +83,8 @@
 
   <div id="control-hint" hidden>◀ ▶ Bergerak · ▲ Lompat · 🥋 Serang</div>
   <div id="stage0-fade" hidden></div>
+  <div id="cutscene-subtitle" hidden></div>
+  <button id="cutscene-skip" type="button" hidden>Lewati</button>
   <div id="stage0-debug" aria-label="Debug Stage Loader"><span>STAGE</span><select id="stage0-select" aria-label="Pilih Bab"></select><button id="stage0-load" type="button">Muat</button><small>F2</small></div>
 
   <!-- Tombol Audio & Pause Cepat di Pojok Kanan Atas -->
@@ -1899,6 +1901,8 @@
   window.ArsyadStageManager = stage0Manager;
   window.ArsyadGameFeel = stage0Feel;
   window.ArsyadCutsceneEngine = Stage0.CutsceneEngine;
+  const stage0Cutscene = new Stage0.CutsceneEngine({ subtitle: document.getElementById("cutscene-subtitle"), skipButton: document.getElementById("cutscene-skip") });
+  window.ArsyadCutscene = stage0Cutscene;
   const stagePanel = document.getElementById("stage0-debug");
   const stageSelect = document.getElementById("stage0-select");
   const stageLoad = document.getElementById("stage0-load");
@@ -1982,6 +1986,13 @@
   }
 
   function applyDamage(source_x, source_z, label_hit) {
+    if (stage0Feel.isInvulnerable()) return;
+    stage0Feel.grantIFrames(0.95);
+    stage0Feel.triggerHitstop(0.055);
+    stage0Feel.cameraShake(6, 0.18);
+    stage0Feel.hitFlash(0.085);
+    stage0Feel.burst(WIDTH / 2, HEIGHT / 2, 10, "#ffcc66", 120);
+    stage0Feel.popup("HIT!", WIDTH / 2, HEIGHT / 2 - 26, { color: "#fff0b0" });
     game.invuln = 65;
     game.shake_timer = 14;
     if (game.shield > 0) {
@@ -4135,7 +4146,7 @@
     const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000.0));
     lastTime = now;
     if (stage0DebugMode) { stage0Manager.update(dt); stage0Manager.render(ctx); stage0Input.endFrame(); }
-    else { const simDt=stage0Feel.step(dt); update(simDt,now); const shake=stage0Feel.shakeOffset(); ctx.save(); ctx.translate(shake.x,shake.y); render(now); ctx.restore(); stage0Feel.render2D(ctx); }
+    else { const simDt=stage0Feel.step(dt); if(simDt>0) update(simDt,now); const shake=stage0Feel.shakeOffset(); ctx.save(); ctx.translate(shake.x,shake.y); render(now); ctx.restore(); stage0Feel.render2D(ctx); stage0Cutscene.update(dt); }
     requestAnimationFrame(gameLoop);
   }
 
