@@ -254,7 +254,7 @@
     ["Aan Jawa", "Luar biasa! Gerakanmu lincah bagai angin Gunung Guntur, Arsyad!", null],
     ["Aan Jawa", "Aku akui kelayakanmu. Mulai sekarang aku akan mendampingimu sebagai sahabat!", null],
     ["Sistem", "Aan Jawa bergabung sebagai SIDE FRIEND! (+Perlindungan 3 Damage & Bantuan Tempur)", "ALLY"],
-    ["Narasi", "Tiba-tiba bumi bergetar hebat... Gunung di kejauhan meletus membelah langit!", "ERUPT_NEXT"],
+    ["Narasi", "Si Raja Tanduk menginjak batu bertuliskan DILARANG DIINJAK. Gunung Garut langsung bergetar!", "ERUPT_NEXT"],
   ];
 
   const DIALOG_FIKRUL = [
@@ -281,7 +281,7 @@
   const DIALOG_REVI = [
     ["Narasi", "Mengikuti jejak Fikrul, Arsyad memasuki Hutan Pinus Ciburial yang bersinar bagai dunia anime!", null],
     ["Revi", "Yare yare... Akhirnya protagonis dari Garut tiba di episode Ciburial!", null],
-    ["Revi", "Aku Revi, penjaga Ciburial! Fikrul tadi lewat mencari jalan pintas ke Cimahi. Tapi kalian harus melewatiku dulu!", null],
+    ["Revi", "Aku Revi, penjaga Ciburial. Kalian sedang mengejar pendekar berjubah hijau itu, kan?", null],
     ["Arsyad", "Jurusnya cepat sekali! Ayo kita hindari gelombang cahayanya, Aan!", null],
   ];
 
@@ -295,14 +295,14 @@
     ["Narasi", "Keluar dari hutan Ciburial, Arsyad tiba di 'Cimahi: Padang Tandus yang dilupakan'...", null],
     ["Arsyad", "Syukurlah Si Raja Tanduk selamat! Darahku juga pulih penuh kembali!", "SHEEP_MOUNT"],
     ["Aan Jawa", "Cepat naik ke punggung Si Raja Tanduk, Arsyad! Aku membonceng di belakangmu!", "SHEEP_MOUNT"],
-    ["Fikrul", "Jangan harap bisa menangkapku! Rasakan kecepatan JURUS JUDAN LANGIT!", "SHEEP_MOUNT"],
+    ["Fikrul", "Jangan harap bisa menangkapku! Inti Maglev ini akan membawaku ke Prasasti Alif!", "SHEEP_MOUNT"],
     ["Arsyad", "Ayo pacu Si Raja Tanduk sampai kita berhasil menangkap Fikrul!", "SHEEP_MOUNT"],
   ];
 
   const DIALOG_BITE_FAJAR = [
     ["Fikrul", "ADUUUH!! Ampun! Tanduk dan gigitan domba Garut ini sakit sekali!", null],
     ["Fajar", "Lepaskan dia! Aku Fajar, rekan Fikrul. Sudah kubilang jangan mengambil Inti Maglev tanpa membaca peringatannya!", null],
-    ["Fajar", "Aku Fajar, Pengembara dari Padang Tandus Cimahi. Bangkitlah, Fikrul!", null],
+    ["Fajar", "Aku sudah bilang Inti Maglev itu belum stabil. Kau malah membawanya lari!", null],
     ["Raya", "Tunggu! Kami penjaga Inti Maglev. Kalian tidak bisa mengambilnya begitu saja!", "RAYA_ENTER"],
     ["Revanda", "Well pisan! Kalau mau memakai fasilitas, tes dulu. Surat izinnya menyusul—mungkin!", "RAYA_ENTER"],
   ];
@@ -317,6 +317,7 @@
   const DIALOG_RECRUIT = [
     ["Narasi", "Medan magnet padam. Fajar dan Fikrul kembali ke wujud semula, dengan rambut yang masih berdiri.", null],
     ["Fajar", "Aku sudah melarangnya menyentuh tuas merah. Sekarang bahkan rambutku ikut punya medan magnet.", null],
+    ["Fikrul", "Aku mengaku salah. Lain kali aku membaca buku petunjuk sebelum menekan tombol.", null],
     ["Arsyad", "Aku tidak mencari musuh. Ayo ikut bersama kami mengarungi seluruh Nusantara!", null],
     ["Arsyad", "Ini ku berikan satu domba tangguh untuk kalian berdua saling berboncengan!", "DOUBLE_SHEEP"],
     ["Sistem", "Formasi Konvoi Nusantara! Arsyad-Aan di depan & Fajar-Fikrul di belakang (+6 Perlindungan!)", "DOUBLE_SHEEP"],
@@ -4011,12 +4012,12 @@
     // Banner Cutscene Otomatis
     if (["ERUPTION_CUTSCENE", "ASCEND_CUTSCENE", "SKY_COLLAPSE", "BITE_CUTSCENE", "FUSION_CUTSCENE", "GIANT_HAND_CUTSCENE", "RETURN_GARUT_CUTSCENE"].includes(game.state)) {
       const banners = {
-        ERUPTION_CUTSCENE: ["GUNUNG GARUT MELETUS!", rgbStr(ORANGE), "Guncangan dahsyat melempar Arsyad & Aan Jawa ke atas langit!", rgbStr(WHITE)],
+        ERUPTION_CUTSCENE: ["SEGEL GUNUNG GARUT AKTIF!", rgbStr(ORANGE), "Si Raja Tanduk menginjak batu larangan. Ternyata bukan batu hias...", rgbStr(WHITE)],
         ASCEND_CUTSCENE: ["TERLEMPAR MENUJU NEGERI DI ATAS LANGIT...", rgbStr(GOLD), "Awan keemasan menyambut di cakrawala tertinggi...", rgbStr(CYAN_GLOW)],
-        SKY_COLLAPSE: ["LANGIT RUNTUH KE CIMINDI!", rgbStr(RED), "Arsyad & Aan Jawa terjatuh di Underpass Cimindi yang banjir...", rgbStr(WHITE)],
-        BITE_CUTSCENE: ["KRAUK!! FIKRUL DIGIGIT SI RAJA TANDUK!", rgbStr(GOLD), "Pengembara misterius bernama Fajar muncul menolong Fikrul...", rgbStr(CYAN_GLOW)],
-        FUSION_CUTSCENE: ["KONTRAK TERLARANG TERJALIN!", rgbStr(MAGENTA_MAGNET), "Fajar & Fikrul menyatu menjadi 'BADAI: MAGLEV NAN-STABIL'!", rgbStr(CYAN_GLOW)],
-        GIANT_HAND_CUTSCENE: ["PRASASTI ALIF BERSINAR!", rgbStr(CYAN_GLOW), "Tangan raksasa mengangkat Arsyad & konvoi domba menuju Negeri China!", rgbStr(GOLD)],
+        SKY_COLLAPSE: ["JALUR AWAN KEHILANGAN PENOPANG!", rgbStr(RED), "Aura Judan Fikrul padam. Jembatan awan ikut menyerah...", rgbStr(WHITE)],
+        BITE_CUTSCENE: ["KRAUK!! FIKRUL DIGIGIT SI RAJA TANDUK!", rgbStr(GOLD), "Fajar datang menolong sebelum domba meminta gigitan kedua...", rgbStr(CYAN_GLOW)],
+        FUSION_CUTSCENE: ["INTI MAGLEV AKTIF DI LUAR PROSEDUR!", rgbStr(MAGENTA_MAGNET), "Dua pendekar mengabaikan tulisan PERINGATAN dan menyatu...", rgbStr(CYAN_GLOW)],
+        GIANT_HAND_CUTSCENE: ["PRASASTI ALIF: LIFT ANTAR-BENUA!", rgbStr(CYAN_GLOW), "Konvoi naik menuju China. Sayangnya tombol turun tidak ditemukan...", rgbStr(GOLD)],
         RETURN_GARUT_CUTSCENE: ["KEMBALI KE GARUT BERSAMA SAHABAT NUSANTARA!", rgbStr(GOLD), "Konvoi 3 Domba Tangguh melaju pulang menuju tanah Pasundan!", rgbStr(CYAN_GLOW)],
       };
       const [t1, c1, t2, c2] = banners[game.state];
