@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Arsyad 3D: Domba, Duel & Petualangan Nusantara</title>
+  <link rel="icon" type="image/png" href="assets/game.png">
+  <link rel="stylesheet" href="game-engine/stage0.css">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,6 +81,13 @@
 
   <canvas id="gameCanvas" width="960" height="560"></canvas>
 
+  <div id="control-hint" hidden>◀ ▶ Bergerak · ▲ Lompat · 🥋 Serang</div>
+  <div id="stage0-fade" hidden></div>
+  <div id="cutscene-subtitle" hidden></div>
+  <button id="cutscene-skip" type="button" hidden>Lewati</button>
+  <button id="stage0-toggle" type="button" aria-label="Buka pemilih bab">🛠 Stage</button>
+  <div id="stage0-debug" aria-label="Debug Stage Loader"><span>STAGE</span><select id="stage0-select" aria-label="Pilih Bab"></select><button id="stage0-load" type="button">Muat</button><small>F2</small></div>
+
   <!-- Tombol Audio & Pause Cepat di Pojok Kanan Atas -->
   <div class="fixed top-2 right-2 z-30 flex items-center gap-1.5">
     <button id="btn-mute" title="Suara / BGM" class="touch-btn px-2.5 py-1.5 rounded-xl bg-slate-900/80 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-bold shadow-lg hover:bg-slate-800">
@@ -115,6 +124,13 @@
   </div>
 </div>
 
+<script src="game-engine/core.js"></script>
+<script src="game-engine/game-feel.js"></script>
+<script src="game-engine/input.js"></script>
+<script src="game-engine/cutscene.js"></script>
+<script src="game-engine/controls.js"></script>
+<script src="game-engine/aan-jawa.js"></script>
+<script src="game-engine/audio.js"></script>
 <script>
 (() => {
   // =====================================================================
@@ -356,276 +372,7 @@
   // =====================================================================
   // 3. SYNTHESIZER AUDIO MODERN (WEB AUDIO API: SFX + VOKAL + BGM)
   // =====================================================================
-  class ModernAudioEngine {
-    constructor() {
-      this.ctx = null;
-      this.muted = false;
-      this.currentTrack = null;
-      this.timerId = null;
-      this.step = 0;
-      this.tracks = {
-        bgm_garut: {
-          tempo: 132, wave: "triangle", bassWave: "sine",
-          lead: [392, 440, 523.25, 587.33, 659.25, 587.33, 523.25, 440, 392, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 440],
-          bass: [130.81, 130.81, 196.0, 196.0, 164.81, 164.81, 196.0, 146.83],
-        },
-        bgm_boss_aan: {
-          tempo: 158, wave: "sawtooth", bassWave: "square",
-          lead: [220, 261.63, 293.66, 329.63, 293.66, 261.63, 220, 196, 220, 329.63, 392, 329.63, 293.66, 261.63, 220, 164.81],
-          bass: [110.0, 110.0, 82.41, 82.41, 98.0, 98.0, 82.41, 110.0],
-        },
-        bgm_sky_fikrul: {
-          tempo: 165, wave: "triangle", bassWave: "sawtooth",
-          lead: [329.63, 493.88, 659.25, 587.33, 493.88, 440.0, 493.88, 587.33, 659.25, 783.99, 659.25, 587.33, 493.88, 440.0, 392.0, 493.88],
-          bass: [164.81, 164.81, 130.81, 130.81, 146.83, 146.83, 196.0, 146.83],
-        },
-        bgm_cimahi: {
-          tempo: 146, wave: "triangle", bassWave: "sine",
-          lead: [293.66, 329.63, 349.23, 440.0, 415.3, 349.23, 329.63, 293.66, 293.66, 440.0, 523.25, 493.88, 440.0, 349.23, 329.63, 261.63],
-          bass: [146.83, 110.0, 146.83, 110.0, 130.81, 98.0, 146.83, 110.0],
-        },
-        bgm_boss_maglev: {
-          tempo: 178, wave: "square", bassWave: "sawtooth",
-          lead: [196.0, 392.0, 233.08, 466.16, 261.63, 523.25, 246.94, 493.88, 196.0, 392.0, 293.66, 587.33, 261.63, 233.08, 196.0, 174.61],
-          bass: [98.0, 98.0, 116.54, 116.54, 130.81, 130.81, 98.0, 87.31],
-        },
-        bgm_china_alif: {
-          tempo: 156, wave: "sine", bassWave: "triangle",
-          lead: [523.25, 587.33, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 523.25, 659.25, 587.33, 440.0, 392.0, 440.0, 523.25, 587.33],
-          bass: [130.81, 196.0, 130.81, 196.0, 110.0, 164.81, 130.81, 196.0],
-        },
-        bgm_fotbar: {
-          tempo: 142, wave: "triangle", bassWave: "sine",
-          lead: [523.25, 659.25, 783.99, 1046.5, 783.99, 880.0, 1046.5, 0, 587.33, 739.99, 880.0, 1174.66, 880.0, 987.77, 1046.5, 0],
-          bass: [130.81, 196.0, 164.81, 196.0, 146.83, 220.0, 196.0, 130.81],
-        },
-      };
-    }
-
-    unlock() {
-      if (!this.ctx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) this.ctx = new AudioCtx();
-      }
-      if (this.ctx && this.ctx.state === "suspended") {
-        this.ctx.resume().catch(() => {});
-      }
-    }
-
-    toggleMute() {
-      this.muted = !this.muted;
-      return this.muted;
-    }
-
-    playTone(freq, dur, type = "sine", vol = 0.14, delay = 0, endFreq = null) {
-      if (this.muted) return;
-      this.unlock();
-      if (!this.ctx) return;
-      const now = this.ctx.currentTime + delay;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      if (endFreq !== null) {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
-      }
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(vol, now + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(now);
-      osc.stop(now + dur + 0.02);
-    }
-
-    playNoise(dur, vol = 0.14, delay = 0, filterFreq = 900) {
-      if (this.muted) return;
-      this.unlock();
-      if (!this.ctx) return;
-      const now = this.ctx.currentTime + delay;
-      const sampleRate = this.ctx.sampleRate;
-      const len = Math.floor(sampleRate * dur);
-      const buffer = this.ctx.createBuffer(1, len, sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-      }
-      const src = this.ctx.createBufferSource();
-      src.buffer = buffer;
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.frequency.setValueAtTime(filterFreq, now);
-      const gain = this.ctx.createGain();
-      gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(this.ctx.destination);
-      src.start(now);
-    }
-
-    playMaluVoice() {
-      if (this.muted) return;
-      this.unlock();
-      if (!this.ctx) return;
-      const now = this.ctx.currentTime;
-      const carrier = this.ctx.createOscillator();
-      const f1 = this.ctx.createBiquadFilter();
-      const f2 = this.ctx.createBiquadFilter();
-      const gain = this.ctx.createGain();
-
-      carrier.type = "sawtooth";
-      carrier.frequency.setValueAtTime(155, now);
-      carrier.frequency.linearRampToValueAtTime(192, now + 0.14);
-      carrier.frequency.setValueAtTime(185, now + 0.20);
-      carrier.frequency.linearRampToValueAtTime(132, now + 0.42);
-
-      f1.type = "bandpass"; f1.Q.value = 4.5;
-      f1.frequency.setValueAtTime(360, now);
-      f1.frequency.linearRampToValueAtTime(760, now + 0.16);
-      f1.frequency.linearRampToValueAtTime(320, now + 0.38);
-
-      f2.type = "bandpass"; f2.Q.value = 5.0;
-      f2.frequency.setValueAtTime(950, now);
-      f2.frequency.linearRampToValueAtTime(1280, now + 0.16);
-      f2.frequency.linearRampToValueAtTime(820, now + 0.38);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.24, now + 0.04);
-      gain.gain.setValueAtTime(0.22, now + 0.30);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.43);
-
-      carrier.connect(f1);
-      carrier.connect(f2);
-      f1.connect(gain);
-      f2.connect(gain);
-      gain.connect(this.ctx.destination);
-      carrier.start(now);
-      carrier.stop(now + 0.45);
-    }
-
-    playSFX(name) {
-      switch (name) {
-        case "ui":
-          this.playTone(620, 0.05, "sine", 0.12, 0);
-          this.playTone(880, 0.08, "sine", 0.12, 0.04);
-          break;
-        case "jump":
-          this.playTone(290, 0.08, "triangle", 0.15, 0, 520);
-          break;
-        case "lane":
-          this.playTone(360, 0.045, "sine", 0.10, 0);
-          break;
-        case "collect":
-          this.playTone(587.33, 0.06, "sine", 0.14, 0);
-          this.playTone(880, 0.13, "triangle", 0.15, 0.05);
-          break;
-        case "sheep":
-          this.playTone(330, 0.07, "triangle", 0.15, 0);
-          this.playTone(415, 0.07, "triangle", 0.15, 0.07);
-          this.playTone(523.25, 0.16, "triangle", 0.16, 0.14);
-          break;
-        case "bite":
-          this.playNoise(0.09, 0.22, 0, 650);
-          this.playTone(190, 0.08, "square", 0.15, 0.04);
-          this.playTone(580, 0.15, "sawtooth", 0.15, 0.11);
-          break;
-        case "hit":
-          this.playNoise(0.14, 0.22, 0, 320);
-          this.playTone(130, 0.18, "sawtooth", 0.18, 0, 65);
-          break;
-        case "shield":
-          this.playTone(520, 0.07, "sine", 0.15, 0);
-          this.playTone(820, 0.14, "triangle", 0.15, 0.06);
-          break;
-        case "dark":
-          this.playTone(146.83, 0.18, "sawtooth", 0.16, 0);
-          this.playTone(110.0, 0.22, "sawtooth", 0.16, 0.16);
-          this.playTone(73.42, 0.34, "sawtooth", 0.18, 0.36);
-          break;
-        case "keris":
-          this.playTone(840, 0.15, "sine", 0.12, 0, 310);
-          break;
-        case "erupt":
-          this.playNoise(0.55, 0.24, 0, 180);
-          this.playTone(130, 0.60, "sawtooth", 0.18, 0, 42);
-          break;
-        case "ascend":
-          this.playTone(260, 0.65, "triangle", 0.15, 0, 880);
-          this.playTone(1046.5, 0.35, "sine", 0.14, 0.62);
-          break;
-        case "karate":
-          this.playNoise(0.07, 0.18, 0, 1100);
-          this.playTone(240, 0.08, "square", 0.13, 0, 120);
-          break;
-        case "judan":
-          this.playTone(660, 0.18, "triangle", 0.13, 0, 280);
-          break;
-        case "collapse":
-          this.playNoise(0.60, 0.24, 0, 240);
-          this.playTone(220, 0.50, "sawtooth", 0.16, 0, 55);
-          break;
-        case "fusion":
-          this.playTone(180, 0.50, "sawtooth", 0.15, 0, 740);
-          this.playTone(523.25, 0.28, "triangle", 0.15, 0.48);
-          break;
-        case "magnet":
-          this.playTone(160, 0.28, "square", 0.12, 0, 420);
-          break;
-        case "hand":
-          this.playTone(95, 0.55, "sawtooth", 0.16, 0, 340);
-          this.playTone(523.25, 0.35, "sine", 0.14, 0.52);
-          break;
-        case "camera":
-          this.playNoise(0.06, 0.18, 0, 2400);
-          this.playTone(1400, 0.05, "square", 0.12, 0.04);
-          this.playTone(1046.5, 0.16, "sine", 0.14, 0.09);
-          break;
-        case "entrance":
-          this.playTone(392.0, 0.11, "triangle", 0.16, 0);
-          this.playTone(523.25, 0.11, "triangle", 0.16, 0.08);
-          this.playTone(659.25, 0.13, "triangle", 0.17, 0.16);
-          this.playTone(1046.5, 0.34, "sine", 0.18, 0.25);
-          this.playNoise(0.18, 0.12, 0.05, 1800);
-          break;
-        case "win":
-          this.playTone(523.25, 0.10, "triangle", 0.16, 0);
-          this.playTone(659.25, 0.10, "triangle", 0.16, 0.10);
-          this.playTone(783.99, 0.10, "triangle", 0.16, 0.20);
-          this.playTone(1046.5, 0.32, "triangle", 0.18, 0.30);
-          break;
-        case "malu":
-          this.playMaluVoice();
-          break;
-      }
-    }
-
-    playTrack(trackName) {
-      if (this.currentTrack === trackName) return;
-      this.currentTrack = trackName;
-      if (this.timerId) {
-        clearInterval(this.timerId);
-        this.timerId = null;
-      }
-      const tr = this.tracks[trackName];
-      if (!tr) return;
-      this.step = 0;
-      const beatMs = (60 / tr.tempo) * 500;
-      this.timerId = setInterval(() => {
-        if (this.muted || !this.ctx || this.ctx.state !== "running") return;
-        const idx = this.step % tr.lead.length;
-        const fLead = tr.lead[idx];
-        const fBass = tr.bass[idx % tr.bass.length];
-        const dur = (beatMs / 1000) * 0.85;
-        if (fLead > 0) this.playTone(fLead, dur, tr.wave, 0.048, 0);
-        if (fBass > 0 && idx % 2 === 0) this.playTone(fBass, dur * 1.4, tr.bassWave, 0.055, 0);
-        if (idx % 4 === 2) this.playNoise(0.035, 0.025, 0, 3200);
-        this.step++;
-      }, beatMs);
-    }
-  }
-
-  const audio = new ModernAudioEngine();
+  const audio = window.ArsyadAudio;
 
   // =====================================================================
   // 4. ENGINE PROYEKSI & RENDERER LOW-POLY 3D ENHANCED
@@ -739,8 +486,8 @@
   // =====================================================================
   // 5. PEMBANGUN MODEL 3D (KARAKTER LAMA & 7 KARAKTER BARU)
   // =====================================================================
-  function buildArsyad3D(x, y, z, run_phase, shield_charges = 0, ticks = 0, punch_timer = 0, fotbar = false) {
-    const swing = (y <= 1.0 && !fotbar) ? Math.sin(run_phase) * 10.0 : (!fotbar ? 8.0 : 0.0);
+  function buildArsyad3D(x, y, z, run_phase, shield_charges = 0, ticks = 0, punch_timer = 0) {
+    const swing = (y <= 1.0) ? Math.sin(run_phase) * 10.0 : 8.0;
     const skin = [242, 192, 148];
     const pangsi = [38, 40, 48];
     const iket = [32, 88, 195];
@@ -750,8 +497,8 @@
     const punch_reach = punch_timer > 0 ? 22.0 : 0.0;
     const kick_reach = (punch_timer > 0 && y > 5.0) ? 20.0 : 0.0;
 
-    const arm_l_y = fotbar ? y + 48 : y + 31;
-    const arm_r_y = fotbar ? y + 52 : y + 34;
+    const arm_l_y = y + 31;
+    const arm_r_y = y + 34;
 
     const parts = [
       [x - 9, y, z + swing * 0.5, 11, 5, 16, sandal],
@@ -762,8 +509,8 @@
       [x, y + 28, z, 32, 6, 20, sabuk],
       [x - 20, arm_l_y, z - swing * 0.5, 9, 21, 10, pangsi],
       [x + 20, arm_r_y, z + swing * 0.5 + punch_reach, 9, 18, 12 + punch_reach * 0.5, pangsi],
-      [x - 20, arm_l_y + (fotbar ? 20 : -5), z - swing * 0.5, 8, 6, 9, fotbar ? GOLD : skin],
-      [x + 20, arm_r_y + (fotbar ? 18 : 0), z + swing * 0.5 + punch_reach + (fotbar ? 0 : 6), 10, 9, 10, (punch_timer > 0 || fotbar) ? GOLD : skin, punch_timer > 0 ? GOLD : null],
+      [x - 20, arm_l_y + (-5), z - swing * 0.5, 8, 6, 9, skin],
+      [x + 20, arm_r_y + (0), z + swing * 0.5 + punch_reach + (6), 10, 9, 10, (punch_timer > 0) ? GOLD : skin, punch_timer > 0 ? GOLD : null],
       [x, y + 53, z, 24, 21, 22, skin],
       [x, y + 66, z, 26, 9, 24, iket],
       [x, y + 74, z + 3, 12, 6, 12, iket],
@@ -1645,6 +1392,8 @@
   ];
   const MENU_OPTIONS = ["START", "CHAPTER", "GALERI", "EXIT"];
   const PAUSE_OPTIONS = ["LANJUTKAN", "ULANGI CHAPTER", "KEMBALI KE MENU"];
+  const aanJawaGuard = new Stage0.AanJawaSingleton();
+  let aanAscensionTrigger = null;
 
   function buildInitialState(checkpoint = "GARUT") {
     const base = {
@@ -1672,6 +1421,11 @@
       score: 0,
       lives: 3,
       aan_ally: false,
+      hasJoinedAanJawa: false,
+      aanJawaInstance: null,
+      aanAscensionTriggered: false,
+      aanAscensionTransitioning: false,
+      kerisWarning: null,
       shield: 0,
       mount_mode: "NONE",
       env_mode: "DAY",
@@ -1685,7 +1439,7 @@
       aan_z: 1160.0,
       aan_ai_timer: 90,
       aan_ai_attack_anim: 0,
-      keris_cooldown: 34,
+      keris_cooldown: 58,
       fikrul_hp: FIKRUL_MAX_HP,
       fikrul_lane: 1,
       fikrul_x: 0.0,
@@ -1726,7 +1480,7 @@
       alif_throw_timer: 30,
       alif_shout_anim: 0,
       china_turn: 0,
-      fotbar_info: null,
+      boss_transition_info: null,
       spawn_timer: 0,
       next_sheep_mark: 300,
       boss_spawned: false,
@@ -1842,10 +1596,57 @@
         env_mode: "DAY",
       });
     }
+    if (base.aan_ally) aanJawaGuard.ensure(base, { x: -52.0, y: 0.0, z: PLAYER_Z + 12.0 });
     return base;
   }
 
   let game = buildInitialState("GARUT");
+
+  // Stage 0 foundation: modular lifecycle, input scope, game-feel and stage loader.
+  let stage0DebugMode = false;
+  let legacyInputScope = null;
+  const legacyButtonBindings = [];
+  const stage0Input = new Stage0.InputManager(window);
+  const stage0Feel = new Stage0.GameFeel();
+  const stage0Controls = new Stage0.DynamicControlManager(document);
+  const stage0Fade = document.getElementById("stage0-fade");
+  const stage0Manager = new Stage0.GameStateManager({ overlay: stage0Fade, input: stage0Input, onTransition: () => stage0Feel.clear() });
+  const legacyInputEnabled = () => !stage0DebugMode || (stage0Manager.currentState === "BAB_1" && !stage0Manager.transitioning);
+  class LegacyBab1Scene extends Stage0.BaseScene {
+    init() { installLegacyInput(); }
+    dispose() { legacyInputScope?.dispose(); legacyInputScope = null; super.dispose(); }
+    update(dt) { update(dt, performance.now()); }
+    render() { render(performance.now()); stage0Feel.render2D(ctx); }
+    handleInput(input) { if (input.consume("Space","Enter")) doJumpOrAdvance(); }
+  }
+  stage0Manager.register("BAB_1", LegacyBab1Scene);
+  window.ArsyadStageManager = stage0Manager;
+  window.ArsyadGameFeel = stage0Feel;
+  window.ArsyadInput = stage0Input;
+  window.ArsyadControlManager = stage0Controls;
+  window.ArsyadCutsceneEngine = Stage0.CutsceneEngine;
+  const stage1CinematicCamera = { position: { x: 0, y: 0, z: 0 }, zoom: 1, updateProjectionMatrix() {} };
+  const stage0Cutscene = new Stage0.CutsceneEngine({ camera: stage1CinematicCamera, subtitle: document.getElementById("cutscene-subtitle"), skipButton: document.getElementById("cutscene-skip") });
+  window.ArsyadCutscene = stage0Cutscene;
+  window.ArsyadCinematicCamera = stage1CinematicCamera;
+  window.ArsyadAanJawaAudit = () => game.aanJawaRenderAudit || aanJawaGuard.audit(game, []);
+  stage0Manager.onTransition = () => { stage0Feel.clear(); stage0Cutscene.cancel(); };
+  aanAscensionTrigger = new Stage0.UniversalTrigger({
+    contains: state => state?.state === "STORY_ALLY" && state.story_idx >= state.story_list.length,
+    onEnter: () => startAanAscensionCutscene()
+  });
+  window.ArsyadAanAscensionTrigger = aanAscensionTrigger;
+  const stagePanel = document.getElementById("stage0-debug");
+  const stageToggle = document.getElementById("stage0-toggle");
+  const stageSelect = document.getElementById("stage0-select");
+  const stageLoad = document.getElementById("stage0-load");
+
+  Stage0.SCENE_STATES.forEach(key => { const option=document.createElement("option"); option.value=key; option.textContent=key==="CREDITS"?"CREDITS":key.replace("_"," "); stageSelect.appendChild(option); });
+  const toggleStagePanel = () => stagePanel.classList.toggle("open");
+  stageToggle.addEventListener("click", toggleStagePanel);
+  window.addEventListener("keydown", e => { if(e.code==="F2"){e.preventDefault();toggleStagePanel();} });
+  stageLoad.addEventListener("click", async () => { const target=stageSelect.value;stage0DebugMode=true;if(target==="BAB_1"){game=buildInitialState("GARUT");aanAscensionTrigger?.reset();}await stage0Manager.transitionTo(target,{duration:240}); });
+
   game.state = "MAIN_MENU";
 
   function spawnParticles(x, y, z, count, colors, speed_range = [2, 8], up_bias = 4.0, size = 10) {
@@ -1887,20 +1688,11 @@
     spawnParticles(x, 28, z, 36, [primaryCol, secondaryCol, WHITE, GOLD], [4, 15], 5.5, 11);
   }
 
-  function triggerFotbar(title_text, sub_text, next_action, participants) {
-    audio.playSFX("camera");
-    game.state = "FOTBAR_CUTSCENE";
-    game.cutscene_timer = 0.0;
-    game.player_x = 0.0;
-    game.player_y = 0.0;
-    game.vel_y = 0.0;
-    game.lane_idx = 1;
-    game.fotbar_info = {
-      title: title_text,
-      sub: sub_text,
-      next: next_action,
-      participants,
-    };
+  function triggerBossTransition(next_action) {
+    game.state = "BOSS_TRANSITION";
+    game.cutscene_timer = 0.56;
+    game.boss_transition_info = { next: next_action };
+    advanceStoryOrCutscene();
   }
 
   function updatePlayerMovement(max_jumps = 2) {
@@ -1931,6 +1723,13 @@
   }
 
   function applyDamage(source_x, source_z, label_hit) {
+    if (stage0Feel.isInvulnerable()) return;
+    stage0Feel.grantIFrames(0.95);
+    stage0Feel.triggerHitstop(0.055);
+    stage0Feel.cameraShake(6, 0.18);
+    stage0Feel.hitFlash(0.085);
+    stage0Feel.burst(WIDTH / 2, HEIGHT / 2, 10, "#ffcc66", 120);
+    stage0Feel.popup("HIT!", WIDTH / 2, HEIGHT / 2 - 26, { color: "#fff0b0" });
     game.invuln = 65;
     game.shake_timer = 14;
     if (game.shield > 0) {
@@ -1984,10 +1783,7 @@
 
   function doJumpOrAdvance() {
     audio.unlock();
-    if (game.state === "FOTBAR_CUTSCENE") {
-      advanceStoryOrCutscene();
-      return;
-    }
+
     const storyStates = [
       "STORY_AAN", "STORY_ALLY", "STORY_FIKRUL",
       "STORY_NAZWA", "STORY_NAZWA_ALLY", "STORY_REVI", "STORY_REVI_ALLY",
@@ -2064,10 +1860,147 @@
     }
   }
 
+
+  function startAanAscensionCutscene() {
+    if (game.aanAscensionTriggered || !game.hasJoinedAanJawa || !game.aanJawaInstance) return false;
+    game.aanAscensionTriggered = true;
+    game.aanAscensionTransitioning = false;
+    game.state = "AAN_ASCENSION_CUTSCENE";
+    game.env_mode = "ERUPTION";
+    game.cutscene_timer = 0.0;
+    game.shake_timer = 70;
+    game.player_y = 0.0;
+    game.vel_y = 0.0;
+    game.jump_count = 0;
+    game.lane_idx = 1;
+    game.mount_mode = "NONE";
+    game.entities = game.entities.filter(entity => entity.kind !== "aan_jawa" && entity.kind !== "domba_raja");
+    const companion = aanJawaGuard.ensure(game, { x: -52.0, y: 0.0, z: PLAYER_Z + 12.0 });
+    companion.glow = true;
+
+    stage0Feel.clear();
+    stage1CinematicCamera.position.x = 0;
+    stage1CinematicCamera.position.y = 0;
+    stage1CinematicCamera.position.z = 0;
+    stage1CinematicCamera.zoom = 1;
+    stage0Cutscene.slowMo = 1;
+    audio.unlock();
+    audio.playSFX("erupt");
+
+    stage0Cutscene.onComplete = () => {
+      if (game.state !== "AAN_ASCENSION_CUTSCENE" || game.aanAscensionTransitioning) return;
+      game.aanAscensionTransitioning = true;
+      game.env_mode = "SKY";
+      game.player_y = 260.0;
+      game.aanJawaInstance.y = game.player_y;
+      game.aanJawaInstance.glow = false;
+      aanJawaGuard.ensure(game, { x: game.player_x - 52.0, y: game.player_y, z: PLAYER_Z + 12.0 });
+      game.state = "BAB_2_READY";
+      game.chapterHandoff = {
+        from: "BAB_1",
+        to: "BAB_2",
+        player: { id: "arsyad-player", kind: "player", x: game.player_x, y: game.player_y, z: PLAYER_Z },
+        companion: game.aanJawaInstance,
+        party: [
+          { id: "arsyad-player", kind: "player", x: game.player_x, y: game.player_y, z: PLAYER_Z },
+          game.aanJawaInstance
+        ]
+      };
+      stage0DebugMode = true;
+      stage0Manager.transitionTo("BAB_2", {
+        duration: 420,
+        context: {
+          gameState: game,
+          chapterHandoff: game.chapterHandoff,
+          hasJoinedAanJawa: true,
+          aanJawaInstance: game.aanJawaInstance
+        }
+      });
+    };
+
+    stage0Cutscene.play([
+      {
+        at: 0.0, duration: 0.2,
+        camera: { x: 0, y: 0, z: 0, zoom: 1, shake: 1.5 },
+        subtitle: "BATU TERLARANG TERBELAH",
+        subtitleDuration: 1.15,
+        run: () => {
+          stage0Feel.cameraShake(9, 0.95);
+          stage0Feel.hitFlash(0.13);
+          stage0Feel.burst(WIDTH / 2, HEIGHT * 0.82, 42, "#ff8b3d", 190);
+          spawnParticles(0, 20, 250, 34, [ORANGE, RED, GOLD, WHITE], [5, 17], 10, 15);
+        }
+      },
+      {
+        at: 0.75, duration: 0.2,
+        camera: { x: 7, y: -3, z: 0, zoom: 1.08, shake: 2.2 },
+        subtitle: "LETUSAN ENERGI MENGGUNCANG TANAH GARUT",
+        subtitleDuration: 1.3,
+        run: () => {
+          game.shake_timer = 48;
+          stage0Feel.cameraShake(12, 0.75);
+          stage0Feel.burst(WIDTH / 2, HEIGHT * 0.72, 30, "#ffcc66", 230);
+          spawnParticles(-25, 34, 225, 28, [RED, ORANGE, GOLD], [7, 18], 13, 17);
+        }
+      },
+      {
+        at: 1.85, duration: 0.2,
+        camera: { x: -5, y: -10, z: 0, zoom: 1.16, shake: 1.2 },
+        subtitle: "SEGEL KUNO MENYALA — CAHAYA EMAS MEMBELAH LANGIT",
+        subtitleDuration: 1.55,
+        run: () => {
+          stage0Feel.cameraShake(7, 0.7);
+          stage0Feel.burst(WIDTH / 2, HEIGHT * 0.66, 48, "#ffe27a", 260);
+          spawnParticles(0, 90, 230, 42, [GOLD, CYAN_GLOW, WHITE], [5, 19], 17, 12);
+          audio.playTrack("bgm_aan_ascent");
+        }
+      },
+      {
+        at: 2.75, duration: 0.2,
+        camera: { x: 0, y: -18, z: 0, zoom: 1.22, shake: 0.45 },
+        subtitle: "JALUR LANGIT TERBUKA!",
+        subtitleDuration: 1.2,
+        run: () => {
+          game.env_mode = "SKY";
+          audio.playSFX("ascend");
+          stage0Feel.hitFlash(0.18);
+          stage0Feel.cameraShake(5, 0.6);
+          stage0Feel.burst(WIDTH / 2, HEIGHT * 0.4, 54, "#fff0a3", 300);
+        }
+      },
+      {
+        at: 3.45, duration: 0.2,
+        camera: { x: 0, y: -38, z: 0, zoom: 1.34, shake: 0.18 },
+        subtitle: "ARSYAD DAN AAN JAWA MELAJU MENEMBUS AWAN",
+        subtitleDuration: 2.0,
+        run: () => {
+          game.scroll_z += 120;
+          spawnParticles(0, 135, PLAYER_Z + 18, 36, [WHITE, CYAN_GLOW, GOLD], [4, 16], 22, 10);
+        }
+      },
+      {
+        at: 5.45, duration: 0.2,
+        camera: { x: 0, y: -22, z: 0, zoom: 1.16, shake: 0.05 },
+        subtitle: "DUA PENDEKAR, SATU PERJALANAN — MENUJU CAKRAWALA",
+        subtitleDuration: 1.7,
+        run: () => {
+          stage0Feel.burst(WIDTH / 2, HEIGHT * 0.28, 26, "#fff4bd", 150);
+        }
+      },
+      {
+        at: 7.15, duration: 0.55,
+        camera: { x: 0, y: 0, z: 0, zoom: 1.0, shake: 0 },
+        subtitle: "PETUALANGAN MENUJU NEGERI DI ATAS AWAN DIMULAI",
+        subtitleDuration: 1.0
+      }
+    ]);
+    return true;
+  }
+
   function advanceStoryOrCutscene() {
-    if (game.state === "FOTBAR_CUTSCENE") {
+    if (game.state === "BOSS_TRANSITION") {
       if (game.cutscene_timer <= 0.55) return;
-      const nxt = game.fotbar_info.next;
+      const nxt = game.boss_transition_info.next;
       if (nxt === "POST_AAN") {
         game.env_mode = "DAY";
         game.state = "STORY_ALLY";
@@ -2144,11 +2077,11 @@
           game.env_mode = "DARK";
           audio.playSFX("dark");
           spawnEntranceEffect(0.0, 780.0, "AAN JAWA", "Pendekar Keris Pusaka dari Tanah Jawi", RED, GOLD);
-        } else if (flag === "ALLY" && !game.aan_ally) {
-          game.aan_ally = true;
+        } else if (flag === "ALLY" && !game.hasJoinedAanJawa) {
+          const companion = aanJawaGuard.ensure(game, { x: -48.0, y: 0.0, z: PLAYER_Z + 12.0 });
           game.shield = 3;
           audio.playSFX("shield");
-          spawnEntranceEffect(-48.0, 460.0, "SAHABAT BARU: AAN JAWA", "Pendekar Tanah Jawi Bergabung (+3 Perisai)", CYAN_GLOW, GOLD);
+          spawnEntranceEffect(companion.x, companion.z, "SAHABAT BARU: AAN JAWA", "Pendekar Tanah Jawi Bergabung (+3 Perisai)", CYAN_GLOW, GOLD);
         } else if (flag === "WATER_BLESS") {
           game.shield = Math.min(9, game.shield + 2);
           audio.playSFX("shield");
@@ -2205,13 +2138,9 @@
           game.state = "BOSS_AAN";
           game.checkpoint = "BOSS_AAN";
           game.entities = [];
-          game.keris_cooldown = 32;
+          game.keris_cooldown = 58;
         } else if (game.state === "STORY_ALLY") {
-          game.state = "ERUPTION_CUTSCENE";
-          game.env_mode = "ERUPTION";
-          game.cutscene_timer = 0.0;
-          game.shake_timer = 180;
-          audio.playSFX("erupt");
+          if (!aanAscensionTrigger || !aanAscensionTrigger.check(game)) return;
         } else if (game.state === "STORY_FIKRUL") {
           game.state = "KARATE_DUEL";
           game.checkpoint = "KARATE";
@@ -2302,7 +2231,8 @@
     }
   }
 
-  window.addEventListener("keydown", (e) => {
+  const onLegacyKeyDown = (e) => {
+    if (!legacyInputEnabled()) return;
     audio.unlock();
     const k = e.key.toLowerCase();
 
@@ -2405,7 +2335,7 @@
       e.preventDefault();
       doJumpOrAdvance();
     }
-  });
+  };
 
   // Klik / Tap langsung di Canvas untuk Menu, Dialog & Aksi
   function handleCanvasTap(clientX, clientY) {
@@ -2422,7 +2352,7 @@
     }
 
     const storyStates = [
-      "FOTBAR_CUTSCENE", "STORY_AAN", "STORY_ALLY", "STORY_FIKRUL",
+      "STORY_AAN", "STORY_ALLY", "STORY_FIKRUL",
       "STORY_NAZWA", "STORY_NAZWA_ALLY", "STORY_REVI", "STORY_REVI_ALLY",
       "STORY_CIMAHI", "STORY_BITE_FAJAR", "STORY_RAYA_REVANDA", "STORY_RAYA_REVANDA_POST",
       "STORY_RECRUIT", "STORY_HANI", "STORY_HANI_ALLY",
@@ -2439,22 +2369,25 @@
     return false;
   }
 
-  canvas.addEventListener("mousedown", (e) => {
+  const onLegacyMouseDown = (e) => {
+    if (!legacyInputEnabled()) return;
     if (e.button === 0) handleCanvasTap(e.clientX, e.clientY);
-  });
+  };
 
   // Gestur Swipe Layar Sentuh untuk HP
   let touchStartX = null;
   let touchStartY = null;
-  canvas.addEventListener("touchstart", (e) => {
+  const onLegacyTouchStart = (e) => {
+    if (!legacyInputEnabled()) return;
     audio.unlock();
     if (e.touches.length > 0) {
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
     }
-  }, { passive: true });
+  };
 
-  canvas.addEventListener("touchend", (e) => {
+  const onLegacyTouchEnd = (e) => {
+    if (!legacyInputEnabled()) { touchStartX = null; touchStartY = null; return; }
     if (touchStartX === null || touchStartY === null) return;
     const t = e.changedTouches[0];
     const dx = t.clientX - touchStartX;
@@ -2472,19 +2405,19 @@
     } else {
       handleCanvasTap(t.clientX, t.clientY);
     }
-  }, { passive: true });
+  };
 
   // Tombol Virtual UI
   const bindBtn = (id, fn) => {
     const el = document.getElementById(id);
     if (!el) return;
     const trigger = (e) => {
+      if (!legacyInputEnabled()) return;
       e.preventDefault();
       e.stopPropagation();
       fn();
     };
-    el.addEventListener("touchstart", trigger, { passive: false });
-    el.addEventListener("mousedown", trigger);
+    legacyButtonBindings.push({ el, handler: trigger });
   };
 
   bindBtn("btn-left", doMoveLeft);
@@ -2492,7 +2425,8 @@
   bindBtn("btn-jump", doJumpOrAdvance);
   bindBtn("btn-attack", doKarateAttack);
 
-  bindBtn("btn-mute", () => {
+  document.getElementById("btn-mute").addEventListener("pointerdown", (e) => {
+    e.preventDefault(); audio.unlock();
     const muted = audio.toggleMute();
     document.getElementById("btn-mute").textContent = muted ? "🔇 Mute" : "🔊 BGM";
   });
@@ -2508,6 +2442,16 @@
     }
   });
 
+  function installLegacyInput() {
+    legacyInputScope?.dispose();
+    legacyInputScope = new Stage0.ResourceScope();
+    legacyInputScope.listen(window, "keydown", onLegacyKeyDown);
+    legacyInputScope.listen(canvas, "mousedown", onLegacyMouseDown);
+    legacyInputScope.listen(canvas, "touchstart", onLegacyTouchStart, { passive: true });
+    legacyInputScope.listen(canvas, "touchend", onLegacyTouchEnd, { passive: true });
+    for (const binding of legacyButtonBindings) legacyInputScope.listen(binding.el, "pointerdown", binding.handler);
+  }
+
   // =====================================================================
   // 9. LOOP UTAMA UPDATE & RENDER (60 FPS)
   // =====================================================================
@@ -2517,6 +2461,9 @@
 
   function update(dt, ticks) {
     const st = game.state;
+    const genre = st === "KARATE_DUEL" ? "duel" : (st === "SHEEP_CHASE" || st === "CONVOY_RUN" || st === "PLAYING" ? "runner" : "adventure");
+    if (ACTIVE_PLAY_STATES.includes(st) || st === "PAUSED" || st === "GALLERY") stage0Controls.configure(genre, genre === "duel" ? "◀ ▶ Bergerak · 🥋 SERANG · ▲ Hindar/Lompat" : "◀ ▶ Bergerak · ▲ Lompat · Tap/Spasi untuk lanjut");
+    else { stage0Controls.lastGenre = null; if (stage0Controls.hint) stage0Controls.hint.hidden = true; }
 
     // Sinkronisasi visibilitas tombol virtual HP & Pause
     if (ACTIVE_PLAY_STATES.includes(st) || st === "PAUSED") {
@@ -2527,8 +2474,6 @@
 
     if (ACTIVE_PLAY_STATES.includes(st) || st === "GALLERY") {
       mobileControlsEl.classList.remove("hidden");
-      if (st === "KARATE_DUEL") btnAttackEl.classList.remove("hidden");
-      else btnAttackEl.classList.add("hidden");
     } else {
       mobileControlsEl.classList.add("hidden");
     }
@@ -2546,14 +2491,10 @@
       audio.playTrack("bgm_boss_maglev");
     } else if (["GIANT_HAND_CUTSCENE", "STORY_ALIF", "ALIF_BOSS"].includes(st)) {
       audio.playTrack("bgm_china_alif");
-    } else if (["FOTBAR_CUTSCENE", "VICTORY"].includes(st)) {
-      audio.playTrack("bgm_fotbar");
     }
 
     if (st === "MAIN_MENU") {
       game.scroll_z += 6.5;
-    } else if (st === "FOTBAR_CUTSCENE") {
-      game.cutscene_timer += dt;
     }
     // BABAK 1: GARUT
     else if (st === "PLAYING") {
@@ -2635,10 +2576,16 @@
       updatePlayerMovement();
 
       game.aan_x += (LANES[game.aan_lane] - game.aan_x) * 0.16;
+      if (game.kerisWarning) {
+        game.kerisWarning.timer -= dt;
+        if (game.kerisWarning.timer <= 0) game.kerisWarning = null;
+      }
       game.keris_cooldown--;
       if (game.keris_cooldown <= 0) {
-        game.keris_cooldown = 30 + Math.floor(Math.random() * 11);
+        // Satu atau dua jalur diserang; minimal satu jalur selalu bebas untuk menghindar.
+        game.keris_cooldown = 54 + Math.floor(Math.random() * 13);
         const chosen_lane = Math.floor(Math.random() * 3);
+        const attack_lanes = [chosen_lane];
         game.aan_lane = chosen_lane;
         audio.playSFX("keris");
         game.entities.push({
@@ -2647,8 +2594,10 @@
           y: Math.random() < 0.5 ? 18.0 : 54.0,
           z: game.aan_z - 30.0,
         });
-        if (Math.random() < 0.45) {
-          const second_lane = (chosen_lane + 1 + Math.floor(Math.random() * 2)) % 3;
+        if (Math.random() < 0.38) {
+          const candidates = [0, 1, 2].filter(lane => lane !== chosen_lane);
+          const second_lane = candidates[Math.floor(Math.random() * candidates.length)];
+          attack_lanes.push(second_lane);
           game.entities.push({
             kind: "keris",
             x: LANES[second_lane],
@@ -2656,11 +2605,16 @@
             z: game.aan_z - 55.0,
           });
         }
+        game.kerisWarning = {
+          lanes: attack_lanes,
+          safeLane: [0, 1, 2].find(lane => !attack_lanes.includes(lane)),
+          timer: 0.88
+        };
       }
 
       const remaining = [];
       for (const ent of game.entities) {
-        ent.z -= speed_z * 1.15;
+        ent.z -= speed_z * 0.95;
         if (ent.z < 25) {
           game.score += 35;
           continue;
@@ -2679,50 +2633,43 @@
           { kind: "aan_jawa", x: -52.0, y: 0.0, z: 360.0, ally: true },
           { kind: "domba_raja", x: 58.0, y: 0.0, z: 375.0 },
         ];
-        triggerFotbar(
-          "FOTBAR #1: GARUT & TANAH JAWI BERSATU!",
-          "Arsyad, Aan Jawa & Si Raja Tanduk berpose setelah Ujian Keris!",
-          "POST_AAN",
-          "BOSS_1"
+        triggerBossTransition("POST_AAN");
+      }
+    }
+
+    // TAHAP 1: CUTSCENE KEKALAHAN AAN JAWA & PENDAKIAN KE AWAN
+    else if (st === "AAN_ASCENSION_CUTSCENE") {
+      game.cutscene_timer += dt;
+      const elapsed = game.cutscene_timer;
+      const ascent = Math.max(0, Math.min(1, (elapsed - 2.55) / 4.65));
+      const eased = ascent * ascent * (3 - 2 * ascent);
+      game.player_x += (0 - game.player_x) * Math.min(1, dt * 3.2);
+      game.player_y = eased * 272.0;
+      game.run_phase += dt * 13.5;
+      game.scroll_z += 5.5 + eased * 14.0;
+      if (elapsed >= 2.55) game.env_mode = "SKY";
+      if (game.aanJawaInstance) {
+        game.aanJawaInstance.x = Math.max(-185.0, game.player_x - 52.0);
+        game.aanJawaInstance.y = game.player_y + Math.sin(elapsed * 6.2) * 3.0;
+        game.aanJawaInstance.z = PLAYER_Z + 12.0;
+        game.aanJawaInstance.glow = elapsed < 4.3;
+      }
+      game.aanAscensionParticleTimer = (game.aanAscensionParticleTimer || 0) - dt;
+      if (game.aanAscensionParticleTimer <= 0) {
+        const colors = elapsed < 2.55 ? [ORANGE, RED, GOLD, WHITE] : [GOLD, CYAN_GLOW, WHITE];
+        spawnParticles(
+          -90 + Math.random() * 180,
+          55 + game.player_y * 0.65,
+          PLAYER_Z + 30 + Math.random() * 100,
+          elapsed < 2.55 ? 5 : 4,
+          colors,
+          elapsed < 2.55 ? [5, 16] : [3, 12],
+          elapsed < 2.55 ? 12 : 18,
+          elapsed < 2.55 ? 13 : 9
         );
+        game.aanAscensionParticleTimer = elapsed < 2.55 ? 0.075 : 0.045;
       }
-    }
-
-    // BABAK 3A: GUNUNG MELETUS
-    else if (st === "ERUPTION_CUTSCENE") {
-      game.cutscene_timer += dt;
-      if (Math.random() < 0.75) {
-        spawnParticles(-120 + Math.random() * 300, 160, 1950, 4, [ORANGE, GOLD, RED], [4, 14], 7.0, 16);
-      }
-      if (game.cutscene_timer >= 2.6) {
-        game.state = "ASCEND_CUTSCENE";
-        game.cutscene_timer = 0.0;
-        game.lane_idx = 1;
-        audio.playSFX("ascend");
-      }
-    }
-
-    // BABAK 3B: ASCEND KE LANGIT
-    else if (st === "ASCEND_CUTSCENE") {
-      game.cutscene_timer += dt;
-      const prog = Math.min(1.0, game.cutscene_timer / 3.2);
-      game.player_x += (0.0 - game.player_x) * 0.1;
-      game.player_y = prog * 240.0;
-      game.scroll_z += 15.0;
-      if (Math.random() < 0.8) {
-        spawnParticles(-65 + Math.random() * 130, game.player_y, PLAYER_Z, 3, [GOLD, CYAN_GLOW, WHITE], [2, 7], 5.0, 10);
-      }
-      if (prog >= 0.52 && game.env_mode !== "SKY") {
-        game.env_mode = "SKY";
-      }
-      if (prog >= 1.0) {
-        game.player_y = 0.0;
-        game.state = "STORY_FIKRUL";
-        game.story_list = DIALOG_FIKRUL;
-        game.story_idx = 0;
-        game.entities = [{ kind: "fikrul", x: 0.0, y: 0.0, z: 640.0 }];
-        spawnEntranceEffect(0.0, 640.0, "FIKRUL — JUDAN TANAH TASIK", "Pendekar Bela Diri Langit dari Cakrawala Tinggi", EMERALD_GLOW, GOLD);
-      }
+      if (elapsed < 2.55) game.shake_timer = Math.max(game.shake_timer, 3);
     }
 
     // BABAK 4: DUEL KARATE DI ATAS LANGIT VS FIKRUL (BOSS 2 - JARAK LEBIH NYAMAN + BUFF JUDAN GANDA)
@@ -2797,12 +2744,7 @@
           { kind: "aan_jawa", x: -52.0, y: 0.0, z: 360.0, ally: true },
           { kind: "fikrul", x: 52.0, y: 0.0, z: 360.0, judan: true },
         ];
-        triggerFotbar(
-          "FOTBAR #2: DUEL KARATE CAKRAWALA!",
-          "Arsyad, Aan Jawa & Fikrul berfoto di atas awan sebelum langit runtuh!",
-          "POST_FIKRUL",
-          "BOSS_2"
-        );
+        triggerBossTransition("POST_FIKRUL");
       }
     }
 
@@ -2883,12 +2825,7 @@
           { kind: "aan_jawa", x: -56.0, y: 0.0, z: 365.0, ally: true },
           { kind: "nazwa", x: 56.0, y: 0.0, z: 365.0 },
         ];
-        triggerFotbar(
-          "FOTBAR #3: UNDERPASS CIMINDI SURUT!",
-          "Arsyad, Aan Jawa & Nazwa berpose setelah menyelamatkan warga Cimindi!",
-          "POST_NAZWA",
-          "BOSS_NAZWA"
-        );
+        triggerBossTransition("POST_NAZWA");
       }
     }
 
@@ -2948,12 +2885,7 @@
           { kind: "aan_jawa", x: -56.0, y: 0.0, z: 365.0, ally: true },
           { kind: "revi", x: 56.0, y: 0.0, z: 365.0 },
         ];
-        triggerFotbar(
-          "FOTBAR #4: LEGENDA ANIME CIBURIAL!",
-          "Arsyad, Aan Jawa & Revi berpose epik di bawah cahaya senja Ciburial!",
-          "POST_REVI",
-          "BOSS_REVI"
-        );
+        triggerBossTransition("POST_REVI");
       }
     }
 
@@ -3092,12 +3024,7 @@
           { kind: "raya", x: -62.0, y: 0.0, z: 365.0 },
           { kind: "revanda", x: 62.0, y: 0.0, z: 365.0 },
         ];
-        triggerFotbar(
-          "FOTBAR #5: SAJAK JOMBANG & BARUDAK WELL!",
-          "Arsyad, Aan, Raya & Revanda foto bareng — 'Well Pisan Euy!'",
-          "POST_RAYA_REVANDA",
-          "BOSS_RR"
-        );
+        triggerBossTransition("POST_RAYA_REVANDA");
       }
     }
 
@@ -3198,12 +3125,7 @@
           { kind: "fajar", x: -56.0, y: 0.0, z: 360.0 },
           { kind: "fikrul", x: 56.0, y: 0.0, z: 360.0, judan: true },
         ];
-        triggerFotbar(
-          "FOTBAR #6: BADAI MAGLEV REDA!",
-          "Arsyad, Aan, Fajar & Fikrul foto bersama setelah kontrak Maglev terlepas!",
-          "POST_MAGLEV",
-          "BOSS_3"
-        );
+        triggerBossTransition("POST_MAGLEV");
       }
     }
 
@@ -3334,12 +3256,7 @@
           { kind: "fikrul", x: 72.0, y: 0.0, z: 365.0, judan: true },
           { kind: "hani", x: 0.0, y: 0.0, z: 405.0 },
         ];
-        triggerFotbar(
-          "FOTBAR #7: PENAKLUK FLYOVER ANTAPANI!",
-          "Arsyad, Aan, Fajar, Fikrul & Hani berpose di Flyover Pelangi Bandung!",
-          "POST_HANI",
-          "BOSS_HANI"
-        );
+        triggerBossTransition("POST_HANI");
       }
     }
 
@@ -3448,12 +3365,7 @@
           { kind: "sobana", x: 85.0, y: 0.0, z: 365.0 },
           { kind: "alif", x: 0.0, y: 0.0, z: 410.0 },
         ];
-        triggerFotbar(
-          "FOTBAR #8: TRIO CHINA, BSD & BOGOR BERSATU!",
-          "Arsyad, Aan, Fajar, Fikrul, Alif, Nicholas & Sobana di Tembok Besar China!",
-          "POST_ALIF",
-          "BOSS_4"
-        );
+        triggerBossTransition("POST_ALIF");
       }
     }
 
@@ -3592,6 +3504,118 @@
     ctx.fillText(str, x, y);
   }
 
+  function renderKerisTelegraph() {
+    const warning = game.kerisWarning;
+    if (game.state !== "BOSS_AAN" || !warning || warning.timer <= 0) return;
+    const alpha = Math.max(0, Math.min(1, warning.timer / 0.88));
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    for (const lane of warning.lanes) {
+      const x = WIDTH * 0.5 + LANES[lane] * 0.9;
+      ctx.fillStyle = "rgba(255, 68, 74, 0.10)";
+      ctx.fillRect(x - 38, 270, 76, 214);
+      ctx.strokeStyle = "rgba(255, 92, 82, 0.88)";
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([7, 6]);
+      ctx.strokeRect(x - 35, 274, 70, 206);
+      ctx.setLineDash([]);
+      drawText("KERIS!", x, 292, "800 12px 'Plus Jakarta Sans', sans-serif", "rgb(255, 190, 150)", "center", true);
+    }
+    if (Number.isInteger(warning.safeLane)) {
+      const safeX = WIDTH * 0.5 + LANES[warning.safeLane] * 0.9;
+      drawText("JALUR AMAN", safeX, HEIGHT - 72, "800 11px 'Plus Jakarta Sans', sans-serif", "rgb(135, 255, 196)", "center", true);
+    }
+    ctx.restore();
+  }
+
+  function renderAanAscensionEffects(ticks) {
+    if (game.state !== "AAN_ASCENSION_CUTSCENE") return;
+    const time = game.cutscene_timer;
+    const rise = Math.max(0, Math.min(1, (time - 2.55) / 4.65));
+    const pulse = 0.5 + 0.5 * Math.sin(ticks * 0.018);
+    const cx = WIDTH * 0.5;
+    const groundY = HEIGHT * 0.84;
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+
+    if (time < 2.8) {
+      const blast = Math.max(0, 1 - Math.abs(time - 0.85) / 1.25);
+      const radius = 95 + time * 105 + pulse * 20;
+      const glow = ctx.createRadialGradient(cx, groundY, 4, cx, groundY, radius * 1.65);
+      glow.addColorStop(0, `rgba(255, 239, 170, ${0.30 + blast * 0.36})`);
+      glow.addColorStop(0.34, `rgba(255, 135, 48, ${0.18 + blast * 0.28})`);
+      glow.addColorStop(1, "rgba(255, 58, 36, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(cx - radius * 1.8, groundY - radius * 1.8, radius * 3.6, radius * 3.6);
+
+      ctx.strokeStyle = `rgba(255, 215, 105, ${0.32 + blast * 0.42})`;
+      ctx.lineWidth = 2 + blast * 2;
+      for (let i = 0; i < 13; i++) {
+        const angle = (Math.PI * 2 * i / 13) + 0.2;
+        const length = 65 + ((i * 37 + Math.floor(ticks * 0.15)) % 95);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * 10, groundY + Math.sin(angle) * 5);
+        ctx.lineTo(cx + Math.cos(angle) * length, groundY + Math.sin(angle) * length * 0.38);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = `rgba(255, 246, 190, ${0.38 + blast * 0.42})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(cx, groundY, 84 + radius * 0.18, 16 + radius * 0.05, Math.sin(ticks * 0.004) * 0.08, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    if (time > 1.3) {
+      const open = Math.max(0, Math.min(1, (time - 1.3) / 1.55));
+      const portalY = 286 - open * 32;
+      const portalRadius = 38 + open * 88 + pulse * 7;
+      ctx.strokeStyle = `rgba(255, 233, 145, ${0.30 + open * 0.58})`;
+      ctx.lineWidth = 2 + open * 4;
+      for (let ring = 0; ring < 4; ring++) {
+        ctx.beginPath();
+        ctx.ellipse(cx, portalY, portalRadius + ring * 15, 15 + ring * 6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      for (let ray = 0; ray < 18; ray++) {
+        const angle = (Math.PI * 2 * ray / 18) + ticks * 0.0018;
+        const inner = portalRadius * 0.75;
+        const outer = portalRadius + 60 + pulse * 35;
+        ctx.strokeStyle = `rgba(255, 246, 190, ${0.16 + open * 0.42})`;
+        ctx.lineWidth = ray % 3 === 0 ? 3 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * inner, portalY + Math.sin(angle) * inner * 0.22);
+        ctx.lineTo(cx + Math.cos(angle) * outer, portalY + Math.sin(angle) * outer * 0.32);
+        ctx.stroke();
+      }
+      const skyGlow = ctx.createLinearGradient(0, 180, 0, HEIGHT);
+      skyGlow.addColorStop(0, `rgba(255, 249, 206, ${open * 0.24})`);
+      skyGlow.addColorStop(1, "rgba(255, 219, 120, 0)");
+      ctx.fillStyle = skyGlow;
+      ctx.fillRect(0, 170, WIDTH, HEIGHT - 170);
+    }
+
+    if (time > 2.55) {
+      for (let streak = 0; streak < 22; streak++) {
+        const phase = (ticks * (0.018 + (streak % 4) * 0.004) + streak * 47) % (HEIGHT + 90);
+        const x = (streak * 83 + Math.sin(ticks * 0.002 + streak) * 44) % WIDTH;
+        const y = HEIGHT - phase;
+        const length = 28 + (streak % 5) * 12 + rise * 42;
+        ctx.strokeStyle = `rgba(225, 247, 255, ${0.11 + rise * 0.28})`;
+        ctx.lineWidth = streak % 5 === 0 ? 2.4 : 1.1;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - 9 * rise, y - length);
+        ctx.stroke();
+      }
+      const upperGlow = ctx.createRadialGradient(cx, 170, 8, cx, 170, 320);
+      upperGlow.addColorStop(0, `rgba(255, 248, 211, ${0.18 + rise * 0.18})`);
+      upperGlow.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = upperGlow;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT * 0.72);
+    }
+    ctx.restore();
+  }
+
   function render(ticks) {
     game.clickZones = [];
 
@@ -3600,11 +3624,12 @@
     if (game.shake_timer > 0 && game.state !== "PAUSED") game.shake_timer--;
 
     const isMounted = ["SINGLE_SHEEP", "DOUBLE_SHEEP", "TRIPLE_SHEEP"].includes(game.mount_mode);
-    const targetFov = (isMounted && ACTIVE_PLAY_STATES.includes(game.state)) ? 464.0 : 440.0;
+    const targetFov = ((isMounted && ACTIVE_PLAY_STATES.includes(game.state)) ? 464.0 : 440.0) * (game.state === "AAN_ASCENSION_CUTSCENE" ? stage1CinematicCamera.zoom : 1.0);
     dynamicFov += (targetFov - dynamicFov) * 0.1;
 
-    const cam_x = game.player_x * 0.38 + shake_x;
-    const cam_y = 148.0 + game.player_y * 0.35 + shake_y;
+    const cinematic = game.state === "AAN_ASCENSION_CUTSCENE";
+    const cam_x = game.player_x * 0.38 + shake_x + (cinematic ? stage1CinematicCamera.position.x : 0);
+    const cam_y = 148.0 + game.player_y * 0.35 + shake_y + (cinematic ? stage1CinematicCamera.position.y : 0);
 
     const laneTargetX = LANES[game.lane_idx] || 0;
     const camTilt = Math.max(-0.032, Math.min(0.032, (game.player_x - laneTargetX) * 0.00028));
@@ -3617,6 +3642,8 @@
     const collapse_prog = game.state === "SKY_COLLAPSE" ? Math.min(1.0, game.cutscene_timer / 3.2) : 0.0;
     const env_to_draw = ["MAIN_MENU", "CHAPTER_SELECT", "GALLERY"].includes(game.state) ? "DAY" : game.env_mode;
     draw3DEnvironment(game.scroll_z, cam_x, cam_y, env_to_draw, collapse_prog, ticks);
+    renderKerisTelegraph();
+    renderAanAscensionEffects(ticks);
 
     // Efek Speed Lines saat memacu domba
     if (isMounted && ACTIVE_PLAY_STATES.includes(game.state) && game.state !== "PAUSED") {
@@ -3656,7 +3683,9 @@
       else if (g_kind === "sobana") draw3DMesh(buildSobana3D(rot_x, 0.0, 420.0, ticks), cam_x, cam_y);
     } else if (!["MAIN_MENU", "CHAPTER_SELECT"].includes(game.state)) {
       const render_queue = [];
+      if (game.hasJoinedAanJawa) aanJawaGuard.prune(game);
       for (const ent of game.entities) {
+        if (game.hasJoinedAanJawa && aanJawaGuard.isAanEntity(ent)) continue;
         render_queue.push([ent.z, ent]);
       }
 
@@ -3689,15 +3718,15 @@
       }
 
       const blink = game.invuln > 0 && (Math.floor(game.invuln / 4) % 2 === 0);
-      const is_fotbar = game.state === "FOTBAR_CUTSCENE";
-      const lean_val = (LANES[game.lane_idx] - game.player_x) * 0.16;
+            const lean_val = (LANES[game.lane_idx] - game.player_x) * 0.16;
 
       if (!blink) {
         if (game.mount_mode === "NONE") {
-          render_queue.push([PLAYER_Z, { kind: "player", x: game.player_x, y: game.player_y, z: PLAYER_Z, fotbar: is_fotbar }]);
-          if (game.aan_ally && !is_fotbar) {
+          render_queue.push([PLAYER_Z, { kind: "player", x: game.player_x, y: game.player_y, z: PLAYER_Z }]);
+          if (game.hasJoinedAanJawa && game.aanJawaInstance) {
             const ally_x = Math.max(-185.0, game.player_x - 52.0);
-            render_queue.push([PLAYER_Z + 12.0, { kind: "aan_jawa", x: ally_x, y: game.player_y, z: PLAYER_Z + 12.0, ally: true, glow: game.aan_ai_attack_anim > 0 }]);
+            Object.assign(game.aanJawaInstance, { x: ally_x, y: game.player_y, z: PLAYER_Z + 12.0, glow: game.aanJawaInstance.glow || game.aan_ai_attack_anim > 0 });
+            render_queue.push([PLAYER_Z + 12.0, game.aanJawaInstance]);
           }
         } else if (game.mount_mode === "SINGLE_SHEEP") {
           render_queue.push([235.0, { kind: "tandem", mode: "FRONT_ARSYAD_AAN", x: game.player_x, y: game.player_y, z: 235.0, lean: lean_val }]);
@@ -3711,6 +3740,7 @@
         }
       }
 
+      game.aanJawaRenderAudit = aanJawaGuard.audit(game, render_queue);
       render_queue.sort((a, b) => b[0] - a[0]);
 
       for (const [, obj] of render_queue) {
@@ -3727,7 +3757,7 @@
       for (const [, obj] of render_queue) {
         const kind = obj.kind;
         if (kind === "player") {
-          draw3DMesh(buildArsyad3D(obj.x, obj.y, obj.z, game.run_phase, game.shield, ticks, game.punch_timer, !!obj.fotbar), cam_x, cam_y);
+          draw3DMesh(buildArsyad3D(obj.x, obj.y, obj.z, game.run_phase, game.shield, ticks, game.punch_timer, false), cam_x, cam_y);
         } else if (kind === "tandem") {
           const sh = obj.mode === "FRONT_ARSYAD_AAN" ? game.shield : 0;
           draw3DMesh(buildSheepTandem3D(obj.x, obj.y, obj.z, ticks, obj.mode, sh, obj.lean || 0), cam_x, cam_y);
@@ -3863,7 +3893,7 @@
       drawRoundBox(105, 36, WIDTH - 210, 488, 22, "rgba(18, 24, 38, 0.90)", rgbStr(GOLD), 2);
       drawText("ARSYAD 3D: PETUALANGAN NUSANTARA", WIDTH / 2, 82, "700 32px 'Fredoka', sans-serif", rgbStr(GOLD));
       drawText("GARUT • CIMINDI • CIBURIAL • CIMAHI • ANTAPANI • CHINA", WIDTH / 2, 118, "700 16px 'Plus Jakarta Sans', sans-serif", rgbStr(CYAN_GLOW));
-      drawText("12 Chapter Epik • 8 Momen Fotbar • Kejutan Konyol Baru!", WIDTH / 2, 146, "500 13px 'Plus Jakarta Sans', sans-serif", "rgb(215, 225, 240)");
+      drawText("12 Chapter Epik • Petualangan Nusantara!", WIDTH / 2, 146, "500 13px 'Plus Jakarta Sans', sans-serif", "rgb(215, 225, 240)");
 
       MENU_OPTIONS.forEach((opt, i) => {
         const selected = (i === game.menu_idx);
@@ -3951,34 +3981,6 @@
       drawText(`✦ ${eb.title} ✦`, WIDTH * 0.5, by + 23, "700 20px 'Fredoka', sans-serif", rgbStr(eb.primaryCol));
       drawText(eb.subtitle, WIDTH * 0.5, by + 48, "700 13px 'Plus Jakarta Sans', sans-serif", rgbStr(eb.secondaryCol));
       ctx.restore();
-    }
-
-    // Cutscene Fotbar
-    if (game.state === "FOTBAR_CUTSCENE") {
-      if (game.cutscene_timer < 0.28) {
-        const flashAlpha = 1.0 - (game.cutscene_timer / 0.28);
-        ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
-        ctx.fillRect(0, 0, WIDTH, HEIGHT);
-      }
-      ctx.strokeStyle = rgbStr(GOLD);
-      ctx.lineWidth = 4;
-      const corners = [[40, 35, 1, 1], [WIDTH - 40, 35, -1, 1], [40, HEIGHT - 155, 1, -1], [WIDTH - 40, HEIGHT - 155, -1, -1]];
-      for (const [cx, cy, sx, sy] of corners) {
-        ctx.beginPath();
-        ctx.moveTo(cx, cy); ctx.lineTo(cx + sx * 45, cy);
-        ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + sy * 45);
-        ctx.stroke();
-      }
-      drawText("REC • MOMEN FOTBAR", 145, 58, "700 15px 'Plus Jakarta Sans', sans-serif", rgbStr(RED));
-
-      const info = game.fotbar_info;
-      drawRoundBox(60, HEIGHT - 140, WIDTH - 120, 118, 16, "rgba(18, 22, 34, 0.92)", rgbStr(GOLD), 2);
-      drawText(info.title, WIDTH / 2, HEIGHT - 110, "700 22px 'Fredoka', sans-serif", rgbStr(GOLD));
-      drawText(info.sub, WIDTH / 2, HEIGHT - 76, "500 15px 'Plus Jakarta Sans', sans-serif", rgbStr(WHITE));
-      if (game.cutscene_timer > 0.55) {
-        drawText("Klik / Tap Layar atau Tekan [SPASI] untuk melanjutkan...", WIDTH - 85, HEIGHT - 40, "700 13px 'Plus Jakarta Sans', sans-serif", rgbStr(CYAN_GLOW), "right");
-      }
-      return;
     }
 
     // Kotak Dialog Cerita
@@ -4143,11 +4145,11 @@
       const btnM = { x: WIDTH / 2 + 8, y: HEIGHT / 2 + 50, w: 202, h: 42 };
 
       drawRoundBox(btnC.x, btnC.y, btnC.w, btnC.h, 11, rgbStr(CYAN_GLOW), rgbStr(WHITE), 2);
-      drawText(`[C] Lanjut dari Checkpoint (${game.checkpoint})`, WIDTH / 2, btnC.y + 22, "700 15px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK), "center", false);
-      game.clickZones.push({ ...btnC, onClick: () => { audio.playSFX("ui"); game = buildInitialState(game.checkpoint); } });
+      drawText(`[C] Ulangi Bab (${game.checkpoint})`, WIDTH / 2, btnC.y + 22, "700 15px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK), "center", false);
+      game.clickZones.push({ ...btnC, onClick: () => { audio.playSFX("ui"); game = buildInitialState(game.checkpoint || "GARUT"); } });
 
       drawRoundBox(btnR.x, btnR.y, btnR.w, btnR.h, 11, rgbStr(GOLD), rgbStr(WHITE), 2);
-      drawText("[R] Mulai Awal", btnR.x + 101, btnR.y + 21, "700 14px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK), "center", false);
+      drawText("[R] Mulai dari Awal", btnR.x + 101, btnR.y + 21, "700 14px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK), "center", false);
       game.clickZones.push({ ...btnR, onClick: () => { audio.playSFX("ui"); game = buildInitialState("GARUT"); } });
 
       drawRoundBox(btnM.x, btnM.y, btnM.w, btnM.h, 11, "rgba(45, 55, 78, 0.95)", rgbStr(GOLD), 2);
@@ -4158,15 +4160,16 @@
 
   let lastTime = performance.now();
   function gameLoop(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000.0);
+    const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000.0));
     lastTime = now;
-    update(dt, now);
-    render(now);
+    if (stage0DebugMode) { stage0Manager.update(dt); stage0Manager.render(ctx); stage0Input.endFrame(); }
+    else { const simDt=stage0Feel.step(dt); if(simDt>0) update(simDt,now); const shake=stage0Feel.shakeOffset(); ctx.save(); ctx.translate(shake.x,shake.y); render(now); ctx.restore(); stage0Feel.render2D(ctx); stage0Cutscene.update(dt); }
     requestAnimationFrame(gameLoop);
   }
 
   window.onload = () => {
     fitCanvasToViewport();
+    stage0Manager.start("BAB_1");
     requestAnimationFrame(gameLoop);
   };
 })();
