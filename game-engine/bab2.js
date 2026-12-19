@@ -60,6 +60,7 @@
       this.totalHits = 0;
       this.lastAction = "READY";
       this.touchAxis = 0;
+      this.moveAxis = 0;
       this.touchBlock = false;
       this.touchButtons = new Set();
       this.particles = [];
@@ -312,7 +313,6 @@
       this.elapsed += dt;
       const simDt = this.gameFeel.step(dt);
       this.advanceClouds(dt);
-      this.updateParticles(dt);
       if (this.phase === "fight" && simDt > 0) {
         this.simTime += simDt;
         this.updateFight(simDt);
@@ -357,6 +357,7 @@
         if (!p.attack.hitDone && p.attack.elapsed >= activeAt && p.attack.elapsed <= activeUntil) {
           this.tryPlayerHit();
         }
+        if (this.phase !== "fight") return;
         if (p.attack.elapsed >= activeUntil + p.attack.recovery) p.attack = null;
       }
 
@@ -380,7 +381,6 @@
       }
 
       this.updateFikrulAI(dt);
-      this.updateParticles(dt);
       if (f.hp <= 0 && this.phase === "fight") this.startDefeatCutscene();
     }
 
@@ -630,7 +630,6 @@
         this.gameFeel.cameraShake(9, 0.16);
         this.spawnBurst(480 + Math.random() * 160, this.groundY + 12, 3, "#a9efff", 95);
       }
-      this.updateParticles(dt);
     }
 
     finishChapter() {
@@ -724,12 +723,19 @@
           [this.aan.x, this.aan],
           [this.fikrul.x, { kind: "fikrul" }]
         ]);
-        this.lastFrameQueue = [
-          { actorId: this.player.id, kind: "player" },
-          { actorId: this.aan.actorId, kind: "aan_jawa" },
-          { actorId: this.fikrul.id, kind: "fikrul" }
-        ];
-      }
+        }
+      this.lastFrameQueue = [
+        { actorId: this.player.id, kind: "player" },
+        { actorId: this.aan.actorId, kind: "aan_jawa" },
+        { actorId: this.fikrul.id, kind: "fikrul" }
+      ];
+      this.sceneAudit = this.guard.audit(this.model, [
+        [this.player.x, { kind: "player" }],
+        [this.aan.x, this.aan],
+        [this.fikrul.x, { kind: "fikrul" }]
+      ]);
+      window.ArsyadAanJawaAudit = () => this.sceneAudit || this.guard.audit(this.model, []);
+      window.ArsyadBab2Audit = window.ArsyadAanJawaAudit;
     }
 
     drawSky(ctx, w, h) {
