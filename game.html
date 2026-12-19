@@ -1393,6 +1393,7 @@
   const MENU_OPTIONS = ["START", "CHAPTER", "GALERI", "EXIT"];
   const PAUSE_OPTIONS = ["LANJUTKAN", "ULANGI CHAPTER", "KEMBALI KE MENU"];
   const aanJawaGuard = new Stage0.AanJawaSingleton();
+  let aanAscensionTrigger = null;
 
   function buildInitialState(checkpoint = "GARUT") {
     const base = {
@@ -1639,7 +1640,7 @@
   const stageToggle = document.getElementById("stage0-toggle");
   const stageSelect = document.getElementById("stage0-select");
   const stageLoad = document.getElementById("stage0-load");
-  let aanAscensionTrigger = null;
+
   Stage0.SCENE_STATES.forEach(key => { const option=document.createElement("option"); option.value=key; option.textContent=key==="CREDITS"?"CREDITS":key.replace("_"," "); stageSelect.appendChild(option); });
   const toggleStagePanel = () => stagePanel.classList.toggle("open");
   stageToggle.addEventListener("click", toggleStagePanel);
