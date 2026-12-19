@@ -95,6 +95,7 @@
       this.transitionStarted = false;
       this.retryVisible = false;
       this.sceneAudit = null;
+      this.auditFn = null;
       this.lastFrameQueue = [];
       this.root = null;
       this.controls = null;
@@ -116,6 +117,9 @@
         window.ArsyadControlManager.registerGenre("karate", ["left", "right", "jump", "block", "jab", "kick", "special"]);
       }
       this.syncHandoff();
+      this.auditFn = () => this.sceneAudit || this.guard.audit(this.model, []);
+      window.ArsyadAanJawaAudit = this.auditFn;
+      window.ArsyadBab2Audit = this.auditFn;
     }
 
     syncHandoff() {
@@ -754,8 +758,6 @@
         [this.aan.x, this.aan],
         [this.fikrul.x, { kind: "fikrul" }]
       ]);
-      window.ArsyadAanJawaAudit = () => this.sceneAudit || this.guard.audit(this.model, []);
-      window.ArsyadBab2Audit = window.ArsyadAanJawaAudit;
     }
 
     drawSky(ctx, w, h) {
@@ -1212,6 +1214,9 @@
     }
 
     dispose() {
+      const auditSnapshot = this.sceneAudit ? { ...this.sceneAudit } : this.guard.audit(this.model, []);
+      if (window.ArsyadAanJawaAudit === this.auditFn) window.ArsyadAanJawaAudit = () => auditSnapshot;
+      if (window.ArsyadBab2Audit === this.auditFn) window.ArsyadBab2Audit = null;
       this.touchButtons.clear();
       this.touchBlock = false;
       this.cutscene?.dispose();
