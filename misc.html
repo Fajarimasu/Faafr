@@ -1921,24 +1921,20 @@
     spawnParticles(x, 28, z, 36, [primaryCol, secondaryCol, WHITE, GOLD], [4, 15], 5.5, 11);
   }
 
-  function legacyBossTransition(title_text, sub_text, next_action, participants) {
-    // Compatibility for unreachable legacy checkpoints: never show or capture a photo scene.
-    if (next_action === "POST_AAN") {
-      game.env_mode = "DAY"; game.state = "STORY_ALLY"; game.story_list = DIALOG_ALLY;
-      game.story_idx = 0; game.entities = [];
-    } else if (next_action === "POST_FIKRUL") {
-      startPostTransition("FLOOD_EXPLORE",2,"flood");
-    } else if (next_action === "POST_NAZWA") {
-      startPostTransition("CIBURIAL_FP",3,"anime");
-    } else if (next_action === "POST_REVI") {
-      startPostTransition("RHYTHM_RUN",4,"rhythm");
-    } else if (next_action === "POST_MAGLEV") {
-      startPostTransition("TERMINAL_ERROR2",7,"terminal");
-    } else if (next_action === "POST_HANI") {
-      startPostTransition("VN_MODE",5,"vn",beginPostVN);
-    } else {
-      startPostTransition("CREDITS_SCROLL2",9,"credits");
-    }
+  function legacyBossTransition(_titleText, _subText, nextAction) {
+    // Compatibility for old checkpoints only. Boss victories never create a photo scene.
+    const routes = {
+      POST_AAN: () => { game.env_mode="DAY"; game.state="STORY_ALLY"; game.story_list=DIALOG_ALLY; game.story_idx=0; game.entities=[]; },
+      POST_FIKRUL: () => startPostTransition("FLOOD_EXPLORE",2,"flood"),
+      POST_NAZWA: () => startPostTransition("CIMINDI_FLOOD_CUTSCENE",2,"flood"),
+      POST_REVI: () => startPostTransition("RHYTHM_RUN",4,"rhythm"),
+      POST_MAGLEV: () => startPostTransition("TERMINAL_ERROR2",7,"terminal"),
+      POST_HANI: () => startPostTransition("VN_MODE",5,"vn",beginPostVN),
+      POST_ALIF: () => startPostTransition("ENDING_SCENE2",9,"ending"),
+      POST_RAYA_REVANDA: () => startPostTransition("DESERT_CHASE2",6,"desert")
+    };
+    if (routes[nextAction]) routes[nextAction]();
+    else startPostTransition("ENDING_SCENE2",9,"ending");
   }
 
   function updatePlayerMovement(max_jumps = 2) {
@@ -3596,8 +3592,6 @@
 
     if (st === "MAIN_MENU") {
       game.scroll_z += 6.5;
-    } else if (st === "FOTBAR_CUTSCENE") {
-      game.cutscene_timer += dt;
     }
     // BABAK 1: GARUT
     else if (st === "PLAYING") {
@@ -5001,34 +4995,6 @@
       drawText(`✦ ${eb.title} ✦`, WIDTH * 0.5, by + 23, "700 20px 'Fredoka', sans-serif", rgbStr(eb.primaryCol));
       drawText(eb.subtitle, WIDTH * 0.5, by + 48, "700 13px 'Plus Jakarta Sans', sans-serif", rgbStr(eb.secondaryCol));
       ctx.restore();
-    }
-
-    // Cutscene Fotbar
-    if (game.state === "FOTBAR_CUTSCENE") {
-      if (game.cutscene_timer < 0.28) {
-        const flashAlpha = 1.0 - (game.cutscene_timer / 0.28);
-        ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
-        ctx.fillRect(0, 0, WIDTH, HEIGHT);
-      }
-      ctx.strokeStyle = rgbStr(GOLD);
-      ctx.lineWidth = 4;
-      const corners = [[40, 35, 1, 1], [WIDTH - 40, 35, -1, 1], [40, HEIGHT - 155, 1, -1], [WIDTH - 40, HEIGHT - 155, -1, -1]];
-      for (const [cx, cy, sx, sy] of corners) {
-        ctx.beginPath();
-        ctx.moveTo(cx, cy); ctx.lineTo(cx + sx * 45, cy);
-        ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + sy * 45);
-        ctx.stroke();
-      }
-      drawText("REC • MOMEN FOTBAR", 145, 58, "700 15px 'Plus Jakarta Sans', sans-serif", rgbStr(RED));
-
-      const info = game.fotbar_info;
-      drawRoundBox(60, HEIGHT - 140, WIDTH - 120, 118, 16, "rgba(18, 22, 34, 0.92)", rgbStr(GOLD), 2);
-      drawText(info.title, WIDTH / 2, HEIGHT - 110, "700 22px 'Fredoka', sans-serif", rgbStr(GOLD));
-      drawText(info.sub, WIDTH / 2, HEIGHT - 76, "500 15px 'Plus Jakarta Sans', sans-serif", rgbStr(WHITE));
-      if (game.cutscene_timer > 0.55) {
-        drawText("Klik / Tap Layar atau Tekan [SPASI] untuk melanjutkan...", WIDTH - 85, HEIGHT - 40, "700 13px 'Plus Jakarta Sans', sans-serif", rgbStr(CYAN_GLOW), "right");
-      }
-      return;
     }
 
     // Kotak Dialog Cerita
