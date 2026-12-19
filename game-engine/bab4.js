@@ -59,6 +59,7 @@
       this.moveSpeed = 3.15;
       this.lookSensitivity = 0.0027;
       this.mobileAxis = { x: 0, y: 0 };
+      this.moveAxes = { strafe: 0, walk: 0, turn: 0 };
       this.touchGuard = false;
       this.guardHeld = false;
       this.wasGuardHeld = false;
@@ -238,6 +239,8 @@
       const canvas = this.canvas || document.getElementById("gameCanvas");
       if (!canvas) return;
       this.scope.listen(canvas, "pointerdown", event => {
+        if (event.button === 2) { this.setGuard(true); return; }
+        if (event.button === 0 && this.phase === "fight") this.performPunch();
         if (event.pointerType === "touch") {
           const rect = canvas.getBoundingClientRect();
           if (event.clientX < rect.left + rect.width * 0.42) return;
@@ -250,7 +253,7 @@
           this.mousePointerId = event.pointerId;
           this.mouseLook = true;
           canvas.focus?.();
-          if (canvas.requestPointerLock && window.matchMedia?.("(pointer:fine)").matches) {
+          if (canvas.requestPointerLock && window.matchMedia && window.matchMedia("(pointer:fine)").matches) {
             canvas.requestPointerLock();
           }
         }
@@ -267,6 +270,7 @@
         }
       });
       const releaseLook = event => {
+        if (event.button === 2) this.setGuard(false);
         if (this.lookPointerId !== null && (event.pointerId === undefined || event.pointerId === this.lookPointerId)) this.lookPointerId = null;
         if (this.mousePointerId !== null && (event.pointerId === undefined || event.pointerId === this.mousePointerId)) {
           this.mousePointerId = null;
@@ -358,8 +362,7 @@
       const walk = (forward ? 1 : 0) - (back ? 1 : 0) - this.mobileAxis.y;
       const yawLeft = this.isWalkKey(input, "ArrowLeft");
       const yawRight = this.isWalkKey(input, "ArrowRight");
-      if (yawLeft) this.camera.yaw -= 1.8 / 60;
-      if (yawRight) this.camera.yaw += 1.8 / 60;
+      this.moveAxes = { strafe, walk, turn: (yawRight ? 1 : 0) - (yawLeft ? 1 : 0) };
       if (input.consume("KeyQ")) this.performDodge(-1, 0);
       if (input.consume("KeyE")) this.performDodge(1, 0);
       if (input.consume("KeyJ", "KeyK", "KeyX", "Enter")) this.performPunch();
@@ -369,18 +372,6 @@
       this.guardHeld = guardNow;
       this.wasGuardHeld = guardNow;
 
-      if (Math.abs(strafe) > 0.02 || Math.abs(walk) > 0.02) {
-        const magnitude = Math.hypot(strafe, walk);
-        const sx = strafe / Math.max(1, magnitude), sy = walk / Math.max(1, magnitude);
-        const fx = Math.sin(this.camera.yaw), fz = -Math.cos(this.camera.yaw);
-        const rx = Math.cos(this.camera.yaw), rz = Math.sin(this.camera.yaw);
-        const speed = this.moveSpeed * (this.dodgeTimer > 0 ? 2.6 : 1);
-        this.moveWorld((fx * sy + rx * sx) * speed / 60, (fz * sy + rz * sx) * speed / 60);
-      }
-      if (this.phase === "explore") {
-        const distance = this.distanceTo(this.gate.x, this.gate.z);
-        if (distance < 7.2) this.startBossFight();
-      }
     }
 
     onGuardPressed() {
@@ -476,6 +467,7 @@
       this.worldTime += dt;
       const simDt = this.gameFeel.step(dt);
       this.updateWorld(dt);
+      if (simDt > 0 && this.phase !== "cutscene" && this.phase !== "gameover") this.updateMovement(simDt);
       if (this.phase === "fight" && simDt > 0) this.updateBoss(simDt);
       if (this.phase === "cutscene") this.cutscene?.update(dt);
       if (this.phase === "gameover") this.damageFlash = Math.max(0, this.damageFlash - dt);
@@ -493,6 +485,22 @@
       if (this.phase === "explore" && this.distanceTo(this.gate.x, this.gate.z) < 7.2) this.startBossFight();
       if (this.dodgeTimer > 0) this.moveWorld(this.dodgeDir.x * 5.6 * dt, this.dodgeDir.z * 5.6 * dt);
       if (this.phase === "fight" && this.playerHp <= 0) this.phase = "gameover";
+    }
+
+    updateMovement(dt) {
+      this.camera.yaw += this.moveAxes.turn * 1.8 * dt;
+      this.camera.yaw = ((this.camera.yaw + Math.PI) % TAU + TAU) % TAU - Math.PI;
+      const strafe = this.moveAxes.strafe, walk = this.moveAxes.walk;
+      if (Math.abs(strafe) > 0.02 || Math.abs(walk) > 0.02) {
+        const magnitude = Math.max(1, Math.hypot(strafe, walk));
+        const sx = strafe / magnitude, sy = walk / magnitude;
+        const fx = Math.sin(this.camera.yaw), fz = -Math.cos(this.camera.yaw);
+        const rx = Math.cos(this.camera.yaw), rz = Math.sin(this.camera.yaw);
+        this.moveWorld((fx * sy + rx * sx) * this.moveSpeed * dt,
+          (fz * sy + rz * sx) * this.moveSpeed * dt);
+      }
+      if (this.dodgeTimer > 0) this.moveWorld(this.dodgeDir.x * 5.6 * dt, this.dodgeDir.z * 5.6 * dt);
+      if (this.phase === "explore" && this.distanceTo(this.gate.x, this.gate.z) < 7.2) this.startBossFight();
     }
 
     updateWorld(dt) {
@@ -761,17 +769,18 @@
         if (!p || p.depth > 12 || p.x < -12 || p.x > w + 12) continue;
         const radius = Math.max(1.2, petal.size * p.scale * 0.42);
         ctx.globalAlpha = clamp(1 - p.depth / 14, 0.12, 0.85);
+        ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(petal.phase + this.elapsed * 1.7);
         ctx.fillStyle = "#ffb6d8";
         ctx.beginPath(); ctx.ellipse(0, 0, radius * 1.6, radius, 0.4, 0, TAU); ctx.fill();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.restore();
       }
       ctx.globalAlpha = 1; ctx.restore();
     }
 
     drawRevi(ctx, w, h) {
-      if (this.boss.phase === "defeated") return;
+      if (this.boss.phase === "defeated" && !(this.phase === "cutscene" && this.boss.seated)) return;
       const p = this.projectWorld(this.boss.x, this.boss.z, 1.65);
       if (!p || p.depth > 15) return;
       const distance = this.distanceTo(this.boss.x, this.boss.z);
@@ -955,6 +964,8 @@
       this.drawGateway(ctx, w, h, true);
       if (t < 2.5) this.drawRevi(ctx, w, h);
       this.drawPetals(ctx, w, h);
+      this.drawAanCompanion(ctx, w, h);
+      this.drawFirstPersonHands(ctx, w, h);
       if (this.fx.speed > 0) this.drawSpeedLines(ctx, w, h, this.fx.speed);
       if (this.fx.cracks > 0) this.drawPolygonCracks(ctx, w, h, this.fx.cracks);
       if (this.fx.white > 0) {
@@ -970,8 +981,9 @@
         ctx.fillStyle = radial; ctx.fillRect(0, 0, w, h);
       }
       if (this.fx.suction > 0) this.drawSuction(ctx, w, h, t);
-      if (this.fx.black > 0) {
-        ctx.fillStyle = "rgba(0,0,0," + clamp(this.fx.black, 0, 1) + ")";
+      const fadeToBlack = Math.max(this.fx.black, clamp((t - 6.5) / 0.95, 0, 1));
+      if (fadeToBlack > 0) {
+        ctx.fillStyle = "rgba(0,0,0," + fadeToBlack + ")";
         ctx.fillRect(0, 0, w, h);
       }
     }
@@ -1071,6 +1083,7 @@
     }
 
     dispose() {
+      this.moveAxes = { strafe: 0, walk: 0, turn: 0 };
       const snapshot = this.sceneAudit ? { ...this.sceneAudit } : this.guardAudit.audit(this.model, []);
       if (window.ArsyadAanJawaAudit === this.auditFn) window.ArsyadAanJawaAudit = () => snapshot;
       if (window.ArsyadBab4Audit === this.auditFn) window.ArsyadBab4Audit = null;
