@@ -674,9 +674,11 @@
       this.renderSkyAndFloor(ctx, w, h);
       this.drawGateway(ctx, w, h, false);
       this.drawPetals(ctx, w, h);
+      this.drawGateTrail(ctx, w, h);
       this.drawRevi(ctx, w, h);
       this.castWalls(ctx, w, h);
       this.drawWorldHud(ctx, w, h);
+      this.drawAimReticle(ctx, w, h);
       this.drawAanCompanion(ctx, w, h);
       this.drawFirstPersonHands(ctx, w, h);
       if (this.phase === "fight") this.drawBossTelegraph(ctx, w, h);
@@ -778,6 +780,35 @@
       ctx.globalAlpha = 1; ctx.restore();
     }
 
+    drawGateTrail(ctx, w, h) {
+      ctx.save();
+      for (const z of [13.8, 12.1, 10.4, 8.7, 7.0, 5.3, 3.6]) {
+        const p = this.projectWorld(9.5 + Math.sin(z * 0.31) * 0.24, z, 0.05);
+        if (!p || p.depth > 15 || p.x < 0 || p.x > w) continue;
+        const radius = clamp(p.scale * 0.034, 2, 15);
+        ctx.globalAlpha = clamp(0.86 - p.depth * 0.045, 0.1, 0.8);
+        ctx.fillStyle = "rgba(255,189,226,.72)";
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, radius * 1.8, radius * 0.55, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = "#ffe8f6";
+        ctx.beginPath(); ctx.arc(p.x, p.y - radius, radius * 0.45, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    drawAimReticle(ctx, w, h) {
+      const inRange = this.phase === "fight" && this.lastBossDistance <= 3.0;
+      const color = inRange ? "#ffc6ec" : "rgba(242,255,248,.82)";
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 1.7;
+      ctx.beginPath(); ctx.arc(w * 0.5, h * 0.46, 7, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w * 0.5 - 15, h * 0.46); ctx.lineTo(w * 0.5 - 4, h * 0.46);
+      ctx.moveTo(w * 0.5 + 4, h * 0.46); ctx.lineTo(w * 0.5 + 15, h * 0.46);
+      ctx.moveTo(w * 0.5, h * 0.46 - 15); ctx.lineTo(w * 0.5, h * 0.46 - 4);
+      ctx.moveTo(w * 0.5, h * 0.46 + 4); ctx.lineTo(w * 0.5, h * 0.46 + 15); ctx.stroke();
+      ctx.restore();
+    }
+
     drawRevi(ctx, w, h) {
       if (this.boss.phase === "defeated" && !(this.phase === "cutscene" && this.boss.seated)) return;
       const p = this.projectWorld(this.boss.x, this.boss.z, 1.65);
@@ -798,6 +829,16 @@
       ctx.lineTo(size * 0.45, bodyH * 0.45);
       ctx.quadraticCurveTo(size * 0.62, bodyH * 0.04, size * 0.34, -bodyH * 0.12);
       ctx.closePath(); ctx.fill();
+      if (this.boss.seated) {
+        ctx.fillStyle = "#f7a0d0";
+        ctx.beginPath();
+        ctx.ellipse(-size * 0.24, bodyH * 0.28, size * 0.3, size * 0.105, -0.16, 0, TAU);
+        ctx.ellipse(size * 0.25, bodyH * 0.28, size * 0.3, size * 0.105, 0.16, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = "#f5b2df"; ctx.lineWidth = Math.max(2, size * 0.045);
+        ctx.beginPath(); ctx.moveTo(-size * 0.26, -bodyH * 0.05); ctx.lineTo(-size * 0.46, bodyH * 0.17);
+        ctx.moveTo(size * 0.25, -bodyH * 0.04); ctx.lineTo(size * 0.48, bodyH * 0.16); ctx.stroke();
+      }
       ctx.fillStyle = "#f2c0b9";
       ctx.beginPath(); ctx.ellipse(0, -bodyH * 0.35, size * 0.22, size * 0.23, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = "#ff8bc9";
@@ -810,15 +851,23 @@
       ctx.strokeStyle = "#fff0fb"; ctx.lineWidth = Math.max(2, size * 0.06);
       ctx.beginPath(); ctx.moveTo(-size * 0.11, -bodyH * 0.35); ctx.lineTo(-size * 0.04, -bodyH * 0.34);
       ctx.moveTo(size * 0.05, -bodyH * 0.35); ctx.lineTo(size * 0.12, -bodyH * 0.35); ctx.stroke();
-      // Long anime sword with glowing pink blade.
-      ctx.save(); ctx.translate(size * 0.32, -bodyH * 0.02); ctx.rotate(-0.48 + (this.boss.phase === "telegraph" ? -0.55 : 0));
+      // Her signature pink sword is split into floating shards in the defeat cinematic.
+      ctx.save(); ctx.translate(size * 0.32, -bodyH * 0.02);
+      ctx.rotate(-0.48 + (this.boss.phase === "telegraph" ? -0.55 : 0));
       ctx.strokeStyle = "#5d335f"; ctx.lineWidth = Math.max(3, size * 0.09);
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -size * 0.18); ctx.stroke();
       ctx.shadowColor = "#ff8ed8"; ctx.shadowBlur = 14;
       ctx.strokeStyle = "#fff0ff"; ctx.lineWidth = Math.max(2, size * 0.07);
-      ctx.beginPath(); ctx.moveTo(0, -size * 0.2); ctx.lineTo(size * 0.18, -size * 1.15); ctx.stroke();
       ctx.strokeStyle = "#f36bc1"; ctx.lineWidth = Math.max(4, size * 0.12);
-      ctx.beginPath(); ctx.moveTo(0, -size * 0.2); ctx.lineTo(size * 0.18, -size * 1.15); ctx.stroke();
+      if (this.phase === "cutscene" && !this.boss.aura) {
+        ctx.beginPath(); ctx.moveTo(0, -size * 0.2); ctx.lineTo(size * 0.12, -size * 0.55); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(size * 0.17, -size * 0.78); ctx.lineTo(size * 0.18, -size * 1.15); ctx.stroke();
+        ctx.fillStyle = "#ffeaff";
+        ctx.beginPath(); ctx.moveTo(size * 0.17, -size * 0.68); ctx.lineTo(size * 0.35, -size * 0.86);
+        ctx.lineTo(size * 0.21, -size * 0.94); ctx.closePath(); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.moveTo(0, -size * 0.2); ctx.lineTo(size * 0.18, -size * 1.15); ctx.stroke();
+      }
       ctx.restore();
       if (this.boss.aura && this.boss.phase !== "stagger") {
         ctx.strokeStyle = "rgba(255,146,220,.54)"; ctx.lineWidth = Math.max(2, size * 0.035);
