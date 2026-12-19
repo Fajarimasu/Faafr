@@ -792,16 +792,21 @@
       ctx.translate(x, y);
       ctx.scale(scale, scale);
       ctx.globalAlpha = alpha;
-      const grad = ctx.createLinearGradient(0, -42, 0, 40);
-      grad.addColorStop(0, "#ffffff");
-      grad.addColorStop(0.62, "#eaf7ff");
-      grad.addColorStop(1, "#a9d2ed");
-      ctx.fillStyle = grad;
+      ctx.fillStyle = "#eaf7ff";
       ctx.beginPath();
       ctx.ellipse(0, 0, 74, 25, 0, 0, TAU);
       ctx.ellipse(-38, -9, 35, 27, 0, 0, TAU);
       ctx.ellipse(3, -24, 43, 34, 0, 0, TAU);
       ctx.ellipse(42, -10, 36, 25, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.46)";
+      ctx.beginPath();
+      ctx.ellipse(-2, -22, 31, 18, 0, 0, TAU);
+      ctx.ellipse(34, -13, 20, 10, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = "rgba(105,158,194,.15)";
+      ctx.beginPath();
+      ctx.ellipse(0, 12, 55, 11, 0, 0, TAU);
       ctx.fill();
       ctx.restore();
     }
