@@ -473,9 +473,11 @@
       const range = f.attackKind === "sweep" ? 185 : 160;
       const heightOk = f.attackKind === "sweep" ? p.grounded : (p.grounded || p.y < this.groundY - 36);
       if (dx > range || !heightOk || dy > 110) return;
+      if (this.gameFeel.isInvulnerable()) return;
       const blocked = p.blocking && p.facing === -f.facing;
       const damage = blocked ? (f.attackKind === "sweep" ? 2 : 3) : (f.attackKind === "sweep" ? 17 : 14);
       p.hp = Math.max(0, p.hp - damage);
+      if (!blocked) this.gameFeel.grantIFrames(0.42);
       p.hurtFlash = blocked ? 0.04 : 0.16;
       p.stun = blocked ? 0.06 : 0.33;
       p.vx = f.facing * (blocked ? 85 : 250);
@@ -923,7 +925,7 @@
       const x = actor.x;
       const foot = actor.y;
       const air = Math.max(0, this.groundY - foot);
-      const bodyY = foot - 62 - air;
+      const bodyY = foot - 62;
       const idle = Math.sin(this.elapsed * 7 + x * 0.02) * 2.0;
       const isPlayer = type === "arsyad";
       const isBoss = type === "fikrul";
