@@ -53,3 +53,7 @@
   .bab4-action-controls{gap:4px}
 }
 @media(min-width:761px){.bab4-joystick,.bab4-action-controls{display:none}}
+
+.bab4-retry-panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;min-width:250px;padding:22px 26px;border:1px solid rgba(255,191,232,.86);border-radius:18px;background:rgba(28,12,34,.96);box-shadow:0 18px 60px rgba(0,0,0,.48);color:#fff;pointer-events:auto;text-align:center;gap:11px;flex-direction:column}
+.bab4-retry-panel.visible{display:flex}.bab4-retry-panel strong{font-size:19px;color:#ffd8f0}.bab4-retry-panel span{font-size:12px;color:#f5e4f1}
+.bab4-retry-button{padding:11px 18px;border:1px solid #ffe4f5;border-radius:10px;background:#e87fbd;color:#35142d;font-size:13px;font-weight:900}
