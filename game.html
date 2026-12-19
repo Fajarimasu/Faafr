@@ -2264,6 +2264,7 @@
   bindBtn("btn-attack", doKarateAttack);
 
   bindBtn("btn-mute", () => {
+    audio.unlock();
     const muted = audio.toggleMute();
     document.getElementById("btn-mute").textContent = muted ? "🔇 Mute" : "🔊 BGM";
   });
@@ -3842,12 +3843,12 @@
       const btnM = { x: WIDTH / 2 + 8, y: HEIGHT / 2 + 50, w: 202, h: 42 };
 
       drawRoundBox(btnC.x, btnC.y, btnC.w, btnC.h, 11, rgbStr(CYAN_GLOW), rgbStr(WHITE), 2);
-      drawText(`[C] Lanjut dari Checkpoint (${game.checkpoint})`, WIDTH / 2, btnC.y + 22, "700 15px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK), "center", false);
-      game.clickZones.push({ ...btnC, onClick: () => { audio.playSFX("ui"); game = buildInitialState(game.checkpoint); } });
+      drawText(`[C] Ulangi Bab (${game.checkpoint})`, WIDTH / 2, btnC.y + 22, "700 15px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK), "center", false);
+      game.clickZones.push({ ...btnC, onClick: () => { audio.playSFX("ui"); game = buildInitialState(game.checkpoint || "GARUT"); } });
 
       drawRoundBox(btnR.x, btnR.y, btnR.w, btnR.h, 11, rgbStr(GOLD), rgbStr(WHITE), 2);
-      drawText("[R] Ulangi Bab", btnR.x + 101, btnR.y + 21, "700 14px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK), "center", false);
-      game.clickZones.push({ ...btnR, onClick: () => { audio.playSFX("ui"); game = buildInitialState(game.checkpoint || "GARUT"); } });
+      drawText("[R] Mulai dari Awal", btnR.x + 101, btnR.y + 21, "700 14px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK), "center", false);
+      game.clickZones.push({ ...btnR, onClick: () => { audio.playSFX("ui"); game = buildInitialState("GARUT"); } });
 
       drawRoundBox(btnM.x, btnM.y, btnM.w, btnM.h, 11, "rgba(45, 55, 78, 0.95)", rgbStr(GOLD), 2);
       drawText("[M] Menu Utama", btnM.x + 101, btnM.y + 21, "700 14px 'Plus Jakarta Sans', sans-serif", rgbStr(WHITE));
