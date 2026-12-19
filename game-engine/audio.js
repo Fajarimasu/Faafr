@@ -26,6 +26,11 @@
           lead: [329.63, 493.88, 659.25, 587.33, 493.88, 440.0, 493.88, 587.33, 659.25, 783.99, 659.25, 587.33, 493.88, 440.0, 392.0, 493.88],
           bass: [164.81, 164.81, 130.81, 130.81, 146.83, 146.83, 196.0, 146.83],
         },
+        bgm_karate_duel: {
+          tempo: 178, wave: "square", bassWave: "triangle",
+          lead: [392.0, 523.25, 659.25, 784.0, 659.25, 523.25, 587.33, 698.46, 880.0, 1046.5, 880.0, 698.46, 659.25, 784.0, 987.77, 1174.66],
+          bass: [98.0, 146.83, 110.0, 164.81, 130.81, 196.0, 146.83, 220.0],
+        },
         bgm_aan_ascent: {
           tempo: 154, wave: "triangle", bassWave: "sine",
           lead: [523.25, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 659.25, 783.99, 987.77, 880.0, 783.99, 659.25, 783.99, 880.0, 1046.5],
@@ -224,6 +229,32 @@
         case "judan":
           this.playTone(660, 0.18, "triangle", 0.13, 0, 280);
           break;
+        case "jab":
+          this.playNoise(0.045, 0.15, 0, 1500);
+          this.playTone(260, 0.075, "square", 0.12, 0, 105);
+          break;
+        case "block":
+          this.playTone(410, 0.09, "triangle", 0.14, 0, 620);
+          this.playNoise(0.045, 0.10, 0.015, 2200);
+          break;
+        case "kick":
+          this.playNoise(0.10, 0.18, 0, 720);
+          this.playTone(180, 0.12, "sawtooth", 0.15, 0, 72);
+          this.playTone(540, 0.06, "triangle", 0.09, 0.025, 240);
+          break;
+        case "special":
+          this.playTone(110, 0.42, "sawtooth", 0.13, 0, 920);
+          this.playTone(659.25, 0.28, "triangle", 0.12, 0.12, 1318.5);
+          this.playNoise(0.26, 0.13, 0.08, 1800);
+          break;
+        case "shockwave":
+          this.playNoise(0.46, 0.22, 0, 260);
+          this.playTone(82.41, 0.55, "sawtooth", 0.16, 0, 35);
+          break;
+        case "lightning":
+          this.playNoise(0.16, 0.20, 0, 3600);
+          this.playTone(990, 0.16, "square", 0.11, 0, 130);
+          break;
         case "collapse":
           this.playNoise(0.60, 0.24, 0, 240);
           this.playTone(220, 0.50, "sawtooth", 0.16, 0, 55);
@@ -260,6 +291,17 @@
         case "malu":
           this.playMaluVoice();
           break;
+      }
+    }
+
+    stopTrack(fadeSeconds = 0.18) {
+      if (this.timerId) { clearInterval(this.timerId); this.timerId = null; }
+      this.currentTrack = null;
+      if (this.ctx && this.bgmGain) {
+        const bus = this.bgmGain;
+        bus.gain.cancelScheduledValues(this.ctx.currentTime);
+        bus.gain.setTargetAtTime(0.0001, this.ctx.currentTime, Math.max(0.015, fadeSeconds / 4));
+        setTimeout(() => { try { bus.disconnect(); } catch (_) {} }, Math.max(80, fadeSeconds * 1000 + 80));
       }
     }
 
