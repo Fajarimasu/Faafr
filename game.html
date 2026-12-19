@@ -1595,6 +1595,8 @@
 
   // Stage 0 foundation: modular lifecycle, input scope, game-feel and stage loader.
   let stage0DebugMode = false;
+  let legacyInputScope = null;
+  const legacyButtonBindings = [];
   const stage0Input = new Stage0.InputManager(window);
   const stage0Feel = new Stage0.GameFeel();
   const stage0Controls = new Stage0.DynamicControlManager(document);
@@ -1602,12 +1604,13 @@
   const stage0Manager = new Stage0.GameStateManager({ overlay: stage0Fade, input: stage0Input, onTransition: () => stage0Feel.clear() });
   const legacyInputEnabled = () => !stage0DebugMode || (stage0Manager.currentState === "BAB_1" && !stage0Manager.transitioning);
   class LegacyBab1Scene extends Stage0.BaseScene {
+    init() { installLegacyInput(); }
+    dispose() { legacyInputScope?.dispose(); legacyInputScope = null; super.dispose(); }
     update(dt) { update(dt, performance.now()); }
     render() { render(performance.now()); stage0Feel.render2D(ctx); }
     handleInput(input) { if (input.consume("Space","Enter")) doJumpOrAdvance(); }
   }
   stage0Manager.register("BAB_1", LegacyBab1Scene);
-  stage0Manager.start("BAB_1");
   window.ArsyadStageManager = stage0Manager;
   window.ArsyadGameFeel = stage0Feel;
   window.ArsyadCutsceneEngine = Stage0.CutsceneEngine;
@@ -2075,7 +2078,7 @@
     }
   }
 
-  window.addEventListener("keydown", (e) => {
+  const onLegacyKeyDown = (e) => {
     if (!legacyInputEnabled()) return;
     audio.unlock();
     const k = e.key.toLowerCase();
@@ -2179,7 +2182,7 @@
       e.preventDefault();
       doJumpOrAdvance();
     }
-  });
+  };
 
   // Klik / Tap langsung di Canvas untuk Menu, Dialog & Aksi
   function handleCanvasTap(clientX, clientY) {
@@ -2213,24 +2216,24 @@
     return false;
   }
 
-  canvas.addEventListener("mousedown", (e) => {
+  const onLegacyMouseDown = (e) => {
     if (!legacyInputEnabled()) return;
     if (e.button === 0) handleCanvasTap(e.clientX, e.clientY);
-  });
+  };
 
   // Gestur Swipe Layar Sentuh untuk HP
   let touchStartX = null;
   let touchStartY = null;
-  canvas.addEventListener("touchstart", (e) => {
+  const onLegacyTouchStart = (e) => {
     if (!legacyInputEnabled()) return;
     audio.unlock();
     if (e.touches.length > 0) {
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
     }
-  }, { passive: true });
+  };
 
-  canvas.addEventListener("touchend", (e) => {
+  const onLegacyTouchEnd = (e) => {
     if (!legacyInputEnabled()) { touchStartX = null; touchStartY = null; return; }
     if (touchStartX === null || touchStartY === null) return;
     const t = e.changedTouches[0];
@@ -2249,7 +2252,7 @@
     } else {
       handleCanvasTap(t.clientX, t.clientY);
     }
-  }, { passive: true });
+  };
 
   // Tombol Virtual UI
   const bindBtn = (id, fn) => {
@@ -2261,7 +2264,7 @@
       e.stopPropagation();
       fn();
     };
-    el.addEventListener("pointerdown", trigger);
+    legacyButtonBindings.push({ el, handler: trigger });
   };
 
   bindBtn("btn-left", doMoveLeft);
@@ -2269,8 +2272,8 @@
   bindBtn("btn-jump", doJumpOrAdvance);
   bindBtn("btn-attack", doKarateAttack);
 
-  bindBtn("btn-mute", () => {
-    audio.unlock();
+  document.getElementById("btn-mute").addEventListener("pointerdown", (e) => {
+    e.preventDefault(); audio.unlock();
     const muted = audio.toggleMute();
     document.getElementById("btn-mute").textContent = muted ? "🔇 Mute" : "🔊 BGM";
   });
@@ -2285,6 +2288,16 @@
       executePauseMenu(0);
     }
   });
+
+  function installLegacyInput() {
+    legacyInputScope?.dispose();
+    legacyInputScope = new Stage0.ResourceScope();
+    legacyInputScope.listen(window, "keydown", onLegacyKeyDown);
+    legacyInputScope.listen(canvas, "mousedown", onLegacyMouseDown);
+    legacyInputScope.listen(canvas, "touchstart", onLegacyTouchStart, { passive: true });
+    legacyInputScope.listen(canvas, "touchend", onLegacyTouchEnd, { passive: true });
+    for (const binding of legacyButtonBindings) legacyInputScope.listen(binding.el, "pointerdown", binding.handler);
+  }
 
   // =====================================================================
   // 9. LOOP UTAMA UPDATE & RENDER (60 FPS)
@@ -3873,6 +3886,7 @@
 
   window.onload = () => {
     fitCanvasToViewport();
+    stage0Manager.start("BAB_1");
     requestAnimationFrame(gameLoop);
   };
 })();
