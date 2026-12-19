@@ -57,7 +57,7 @@ Gunakan tombol `🛠 Stage` atau tombol `F2`, pilih BAB_1–BAB_10/CREDITS, lalu
 - `aan-jawa.js` menyediakan `AanJawaSingleton`. `ensure(gameState, position)` menyimpan satu model pendamping, menghapus semua entri `aan_jawa` lama dari `entities`/render layer, dan membuang clone scene Three.js yang tertinggal.
 - Setelah bergabung, renderer Canvas hanya mengambil `gameState.aanJawaInstance`. Saat mode domba aktif, satu objek tandem `FRONT_ARSYAD_AAN` menggambarkan Arsyad + Aan bersama; tidak ada sprite pendamping terpisah.
 - `window.ArsyadAanJawaAudit()` memberikan audit representasi Arsyad/Aan pada frame terakhir. `valid: true` berarti satu Arsyad dan satu Aan di render queue, tanpa salinan Aan di array entitas atau scene.
-- Jalur akhir dialog Aan memakai `Stage0.UniversalTrigger` one-shot. Cutscene memperlihatkan letusan/retakan energi, camera shake, portal emas, gerak pendakian, subtitle, dan tombol Lewati. Setelah timeline selesai, engine menjalankan `transitionTo("BAB_2")`.
+- Jalur akhir dialog Aan memakai `Stage0.UniversalTrigger` one-shot. Cutscene memperlihatkan letusan/retakan energi, camera shake, portal emas, gerak pendakian, subtitle, dan tombol Lewati. Setelah timeline selesai, engine menjalankan `transitionTo("BAB_2")`. Transisi membawa `context.gameState`, `context.chapterHandoff`, dan referensi kanonis `context.aanJawaInstance`; party berisi tepat satu descriptor Arsyad dan satu referensi Aan yang sama dengan singleton.
 - Pola keris Aan kini memiliki jeda telegraph, cooldown lebih longgar, kecepatan proyektil lebih rendah, dan sekurangnya satu jalur kosong pada setiap pola.
 
 ## Batas Tahap 0
