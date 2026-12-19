@@ -1760,7 +1760,7 @@
       alif_throw_timer: 30,
       alif_shout_anim: 0,
       china_turn: 0,
-      fotbar_info: null,
+
       spawn_timer: 0,
       next_sheep_mark: 300,
       boss_spawned: false,
@@ -2024,10 +2024,6 @@
     audio.unlock();
     if (game.postTransition) return;
     if (game.postMode) { postJumpOrAdvance(); return; }
-    if (game.state === "FOTBAR_CUTSCENE") {
-      advanceStoryOrCutscene();
-      return;
-    }
     const storyStates = [
       "STORY_AAN", "STORY_ALLY", "STORY_FIKRUL",
       "STORY_NAZWA", "STORY_NAZWA_ALLY", "STORY_REVI", "STORY_REVI_ALLY",
@@ -3063,70 +3059,6 @@
   function advanceStoryOrCutscene() {
     if (game.postTransition) return;
     if (game.postMode) { postAdvance(); return; }
-    if (game.state === "FOTBAR_CUTSCENE") {
-      if (game.cutscene_timer <= 0.55) return;
-      const nxt = game.fotbar_info.next;
-      if (nxt === "POST_AAN") {
-        game.env_mode = "DAY";
-        game.state = "STORY_ALLY";
-        game.story_list = DIALOG_ALLY;
-        game.story_idx = 0;
-        game.entities = [
-          { kind: "domba_raja", x: 70.0, y: 0.0, z: 580.0 },
-          { kind: "aan_jawa", x: -48.0, y: 0.0, z: 460.0, ally: true },
-        ];
-      } else if (nxt === "POST_FIKRUL") {
-        game.state = "SKY_COLLAPSE";
-        game.env_mode = "SKY_COLLAPSE";
-        game.cutscene_timer = 0.0;
-        game.shake_timer = 190;
-        game.entities = [];
-        audio.playSFX("collapse");
-      } else if (nxt === "POST_NAZWA") {
-        game.state = "STORY_NAZWA_ALLY";
-        game.story_list = DIALOG_NAZWA_ALLY;
-        game.story_idx = 0;
-        game.entities = [{ kind: "nazwa", x: 0.0, y: 0.0, z: 580.0 }];
-      } else if (nxt === "POST_REVI") {
-        game.state = "STORY_REVI_ALLY";
-        game.story_list = DIALOG_REVI_ALLY;
-        game.story_idx = 0;
-        game.entities = [{ kind: "revi", x: 0.0, y: 0.0, z: 580.0 }];
-      } else if (nxt === "POST_RAYA_REVANDA") {
-        game.state = "STORY_RAYA_REVANDA_POST";
-        game.story_list = DIALOG_RAYA_REVANDA_POST;
-        game.story_idx = 0;
-        game.entities = [
-          { kind: "fikrul", x: -45.0, y: 0.0, z: 580.0 },
-          { kind: "fajar", x: 45.0, y: 0.0, z: 580.0 },
-        ];
-      } else if (nxt === "POST_MAGLEV") {
-        game.env_mode = "CIMAHI";
-        game.state = "STORY_RECRUIT";
-        game.story_list = DIALOG_RECRUIT;
-        game.story_idx = 0;
-        game.entities = [
-          { kind: "fajar", x: -48.0, y: 0.0, z: 520.0, collapsed: true },
-          { kind: "fikrul", x: 48.0, y: 0.0, z: 520.0, collapsed: true },
-        ];
-      } else if (nxt === "POST_HANI") {
-        game.state = "STORY_HANI_ALLY";
-        game.story_list = DIALOG_HANI_ALLY;
-        game.story_idx = 0;
-        game.entities = [{ kind: "hani", x: 0.0, y: 0.0, z: 580.0 }];
-      } else if (nxt === "POST_ALIF") {
-        game.state = "STORY_ALIF_RECRUIT";
-        game.story_list = DIALOG_ALIF_RECRUIT;
-        game.story_idx = 0;
-        game.entities = [
-          { kind: "alif", x: 0.0, y: 0.0, z: 560.0 },
-          { kind: "nicholas", x: -75.0, y: 0.0, z: 600.0 },
-          { kind: "sobana", x: 75.0, y: 0.0, z: 600.0 },
-        ];
-      }
-      return;
-    }
-
     const storyStates = [
       "STORY_AAN", "STORY_ALLY", "STORY_FIKRUL",
       "STORY_NAZWA", "STORY_NAZWA_ALLY", "STORY_REVI", "STORY_REVI_ALLY",
@@ -3463,7 +3395,7 @@
     }
 
     const storyStates = [
-      "FOTBAR_CUTSCENE", "STORY_AAN", "STORY_ALLY", "STORY_FIKRUL",
+      "STORY_AAN", "STORY_ALLY", "STORY_FIKRUL",
       "STORY_NAZWA", "STORY_NAZWA_ALLY", "STORY_REVI", "STORY_REVI_ALLY",
       "STORY_CIMAHI", "STORY_BITE_FAJAR", "STORY_RAYA_REVANDA", "STORY_RAYA_REVANDA_POST",
       "STORY_RECRUIT", "STORY_HANI", "STORY_HANI_ALLY",
@@ -4733,7 +4665,7 @@
       }
 
       const blink = game.invuln > 0 && (Math.floor(game.invuln / 4) % 2 === 0);
-      const is_fotbar = game.state === "FOTBAR_CUTSCENE";
+      const is_fotbar = false;
       const lean_val = (LANES[game.lane_idx] - game.player_x) * 0.16;
 
       if (!blink) {
