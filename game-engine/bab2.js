@@ -65,6 +65,7 @@
       this.touchBlock = false;
       this.touchButtons = new Set();
       this.particles = [];
+      this.cloudShockwave = null;
       this.wind = Array.from({ length: 26 }, (_, i) => ({
         x: (i * 137 + 31) % this.width,
         y: 36 + (i * 67) % 350,
@@ -568,6 +569,7 @@
     onCinematicBeat(beat) {
       this.cinematicBeat = beat;
       if (beat === "impact") {
+        this.cloudShockwave = { x: (this.player.x + this.fikrul.x) * 0.5, y: this.groundY - 60, radius: 20, life: 0.92, max: 0.92 };
         this.gameFeel.cameraShake(13, 0.55);
         this.gameFeel.hitFlash(0.16);
         this.spawnShockwave((this.player.x + this.fikrul.x) * 0.5, this.groundY - 60, "#fff4b0", 520);
@@ -614,6 +616,11 @@
       this.camera.zoom = this.cutscene.cameraState.zoom;
       const t = this.cutscene.time;
       this.cinematicElapsed = t;
+      if (this.cloudShockwave) {
+        this.cloudShockwave.life = Math.max(0, this.cloudShockwave.life - dt);
+        this.cloudShockwave.radius += 720 * dt;
+        if (this.cloudShockwave.life <= 0) this.cloudShockwave = null;
+      }
       if (t >= 0.62 && t < 1.62) {
         this.fikrul.x = lerp(700, 820, easeOut((t - 0.62) / 1.0));
         this.fikrul.y = this.groundY - Math.sin(clamp((t - 0.62) / 1.0, 0, 1) * Math.PI) * 158;
@@ -795,7 +802,18 @@
 
     drawCloudParallax(ctx, w, h) {
       for (const cloud of this.clouds) {
-        this.drawCloudShape(ctx, cloud.x, cloud.y, cloud.scale, 0.18 + cloud.layer * 0.12);
+        let scatterX = 0, scatterY = 0, scatterScale = 1;
+        if (this.cloudShockwave) {
+          const dx = cloud.x - this.cloudShockwave.x;
+          const dy = cloud.y - this.cloudShockwave.y;
+          const distance = Math.max(1, Math.hypot(dx, dy));
+          const wave = 1 - Math.abs(distance - this.cloudShockwave.radius) / 120;
+          const influence = clamp(wave, 0, 1) * (this.cloudShockwave.life / this.cloudShockwave.max);
+          scatterX = dx / distance * influence * 58;
+          scatterY = dy / distance * influence * 30;
+          scatterScale = 1 + influence * 0.18;
+        }
+        this.drawCloudShape(ctx, cloud.x + scatterX, cloud.y + scatterY, cloud.scale * scatterScale, 0.18 + cloud.layer * 0.12);
       }
       const horizon = ctx.createLinearGradient(0, 300, 0, 490);
       horizon.addColorStop(0, "rgba(255,255,255,0)");
