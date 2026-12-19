@@ -2593,9 +2593,11 @@
       audio.playTrack("bgm_boss_maglev");
     } else if (["GIANT_HAND_CUTSCENE", "STORY_ALIF", "ALIF_BOSS"].includes(st)) {
       audio.playTrack("bgm_china_alif");
+    }
 
     if (st === "MAIN_MENU") {
       game.scroll_z += 6.5;
+    }
     // BABAK 1: GARUT
     else if (st === "PLAYING") {
       const speed_z = 16.5 + (game.distance / 140.0);
