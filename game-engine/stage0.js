@@ -12,6 +12,7 @@
     timeout(id) { this.add(() => clearTimeout(id)); return id; }
     interval(id) { this.add(() => clearInterval(id)); return id; }
     own(resource) { if (resource?.dispose) this.add(() => resource.dispose()); return resource; }
+    ownThree(root) { this.add(() => { if (!root) return; const seen=new Set(); root.traverse?.(node => { if (node.geometry && !seen.has(node.geometry)) { seen.add(node.geometry); node.geometry.dispose?.(); } const materials=Array.isArray(node.material)?node.material:(node.material?[node.material]:[]); for (const material of materials) { if (!material || seen.has(material)) continue; seen.add(material); for (const value of Object.values(material)) if (value && value.isTexture && !seen.has(value)) { seen.add(value); value.dispose?.(); } material.dispose?.(); } }); }); return root; }
     dispose() { if (this.disposed) return; this.disposed = true; for (const fn of this.cleanups.splice(0).reverse()) { try { fn(); } catch (e) { console.warn("Scene cleanup:", e); } } }
   }
 
@@ -132,17 +133,6 @@
     dispose(){this.reset();this.scope.dispose();}
   }
 
-  class ProceduralAudioEngine {
-    constructor(){this.context=null;this.master=null;this.compressor=null;this.bgmGain=null;this.muted=false;this.voices=new Set();this.trackTimer=null;this.trackStep=0;this.currentTrack=null;this.scope=new ResourceScope();}
-    unlock(){if(!this.context){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;this.context=new AC();this.compressor=this.context.createDynamicsCompressor();this.compressor.threshold.value=-8;this.compressor.knee.value=12;this.compressor.ratio.value=8;this.compressor.attack.value=.003;this.compressor.release.value=.18;this.master=this.context.createGain();this.master.gain.value=.72;this.bgmGain=this.context.createGain();this.bgmGain.gain.value=.0001;this.bgmGain.connect(this.master);this.master.connect(this.compressor);this.compressor.connect(this.context.destination);}if(this.context.state==="suspended")this.context.resume();return this.context;}
-    setMuted(value){this.muted=!!value;if(this.master&&this.context)this.master.gain.setTargetAtTime(this.muted?0:.72,this.context.currentTime,.025);}
-    tone(freq=440,duration=.12,{type="sine",gain=.16,when=0,slide=0}={}){const c=this.unlock();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,c.currentTime+when);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,freq+slide),c.currentTime+when+duration);g.gain.setValueAtTime(.0001,c.currentTime+when);g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain),c.currentTime+when+.012);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+when+duration);o.connect(g);g.connect(this.master);o.start(c.currentTime+when);o.stop(c.currentTime+when+duration+.025);this.voices.add(o);o.onended=()=>this.voices.delete(o);}
-    sfx(name="tap"){const presets={tap:[520,.055,"sine"],hit:[115,.16,"sawtooth"],jump:[260,.12,"triangle"],dodge:[740,.1,"sine"],perfect:[880,.2,"triangle"],win:[660,.28,"triangle"]};const p=presets[name]||presets.tap;this.tone(p[0],p[1],{type:p[2],gain:.12,slide:name==="hit"?-65:120});}
-    playBGM(notes=[220,277,330,277],{bpm=112}={}){this.unlock();this.stopBGM();this.currentTrack=notes;let i=0;const tick=()=>{if(!this.context||this.muted)return;this.tone(notes[i%notes.length],.22,{type:"triangle",gain:.035});i++;};tick();this.trackTimer=setInterval(tick,60000/bpm);}
-    stopBGM(){if(this.trackTimer)clearInterval(this.trackTimer);this.trackTimer=null;this.currentTrack=null;}
-    crossfade(notes,{bpm=112,duration=.55}={}){const c=this.unlock();if(!c)return;const old=this.bgmGain;const next=c.createGain();next.gain.setValueAtTime(.0001,c.currentTime);next.connect(this.master);next.gain.exponentialRampToValueAtTime(.25,c.currentTime+duration);if(old)old.gain.setTargetAtTime(.0001,c.currentTime,duration/4);this.bgmGain=next;this.playBGM(notes,{bpm});}
-    dispose(){this.stopBGM();for(const v of this.voices){try{v.stop();}catch(_){}}this.voices.clear();this.scope.dispose();}
-  }
 
   class CutsceneEngine {
     constructor({camera=null,subtitle=null,skipButton=null,onComplete=()=>{}}={}){this.camera=camera;this.subtitle=subtitle;this.skipButton=skipButton;this.onComplete=onComplete;this.timeline=[];this.time=0;this.duration=0;this.playing=false;this.slowMo=1;this.skipHandler=()=>this.finish();skipButton?.addEventListener("click",this.skipHandler);}
@@ -153,12 +143,12 @@
   }
 
   class DynamicControlManager {
-    constructor(root=document){this.root=root;this.controls=root.getElementById("mobile-controls");this.buttons={left:root.getElementById("btn-left"),right:root.getElementById("btn-right"),attack:root.getElementById("btn-attack"),jump:root.getElementById("btn-jump")};this.hint=root.getElementById("control-hint");this.lastGenre=null;}
-    configure(genre="adventure",hint="◀ ▶ Bergerak · ▲ Lompat · 🥋 Serang"){const maps={adventure:["left","right","jump"],runner:["left","right","jump"],duel:["left","right","attack","jump"],exploration:["left","right","jump"],vehicle:["left","right","jump"]};const active=maps[genre]||maps.adventure;for(const [k,b] of Object.entries(this.buttons)){if(!b)continue;b.classList.toggle("hidden",!active.includes(k));}if(this.controls)this.controls.dataset.genre=genre;if(this.hint){this.hint.textContent=hint;this.hint.hidden=this.lastGenre===genre;}this.lastGenre=genre;}
+    constructor(root=document){this.root=root;this.controls=root.getElementById("mobile-controls");this.buttons={left:root.getElementById("btn-left"),right:root.getElementById("btn-right"),attack:root.getElementById("btn-attack"),jump:root.getElementById("btn-jump")};this.hint=root.getElementById("control-hint");this.lastGenre=null;this.hintUntil=0;}
+    configure(genre="adventure",hint="◀ ▶ Bergerak · ▲ Lompat · 🥋 Serang"){const maps={adventure:["left","right","jump"],runner:["left","right","jump"],duel:["left","right","attack","jump"],exploration:["left","right","jump"],vehicle:["left","right","jump"]};const active=maps[genre]||maps.adventure;for(const [k,b] of Object.entries(this.buttons)){if(!b)continue;b.classList.toggle("hidden",!active.includes(k));}if(this.controls)this.controls.dataset.genre=genre;if(this.hint){if(this.lastGenre!==genre)this.hintUntil=performance.now()+3200;this.hint.textContent=hint;this.hint.hidden=performance.now()>this.hintUntil;}this.lastGenre=genre;}
     showHint(){if(this.hint)this.hint.hidden=false;}
   }
 
   NS.ResourceScope=ResourceScope;NS.BaseScene=BaseScene;NS.GameStateManager=GameStateManager;NS.UniversalTrigger=UniversalTrigger;
-  NS.GameFeel=GameFeel;NS.InputManager=InputManager;NS.ProceduralAudioEngine=ProceduralAudioEngine;
+  NS.GameFeel=GameFeel;NS.InputManager=InputManager;
   NS.CutsceneEngine=CutsceneEngine;NS.DynamicControlManager=DynamicControlManager;NS.SCENE_STATES=SCENE_STATES;
 })();
