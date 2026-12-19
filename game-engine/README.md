@@ -41,11 +41,11 @@ Panggil `trigger.check(actor)` dari pemeriksaan gerak/posisi setiap frame. Trigg
 
 ## Game feel dan input
 
-Akses helper global melalui `window.ArsyadGameFeel` dan `window.Stage0.InputManager`. Popup mendukung `HIT!`, `COMBO!`, `DODGE!`, dan `PERFECT!`. Input pointer menyediakan `getAxis()` untuk drag/virtual joystick; tombol virtual lama tetap digunakan Bab 1.
+Akses helper global melalui `window.ArsyadGameFeel`, `window.ArsyadInput`, dan `window.ArsyadControlManager`. Daftarkan layout genre baru dengan `window.ArsyadControlManager.registerGenre("nama-genre", ["left", "right", "jump"])`. Popup mendukung `HIT!`, `COMBO!`, `DODGE!`, dan `PERFECT!`. Input pointer menyediakan `getAxis()` untuk drag/virtual joystick; tombol virtual lama tetap digunakan Bab 1.
 
 ## Cutscene
 
-Akses `window.ArsyadCutscene`. Timeline menerima event berisi `at`, `subtitle`, `subtitleDuration`, `slowMo`, `camera`, dan callback `run`. Setiap kemenangan bos pada tahap implementasi bab berikutnya harus memakai engine ini, bukan overlay teks statis.
+Akses `window.ArsyadCutscene`. Gunakan `scaleDelta(dt)` untuk memperoleh delta yang sudah dikalikan slow-motion. Timeline menerima event berisi `at`, `subtitle`, `subtitleDuration`, `slowMo`, `camera`, dan callback `run`. Setiap kemenangan bos pada tahap implementasi bab berikutnya harus memakai engine ini, bukan overlay teks statis.
 
 ## Debug Stage Loader
 
