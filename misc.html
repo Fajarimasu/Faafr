@@ -2169,6 +2169,7 @@
     game.postDialog = null;
     game.postLastTrack = null;
     audio.currentTrack = null;
+    if(audio.timerId){clearInterval(audio.timerId);audio.timerId=null;}
   }
 
   function enterPostState(nextState, chapter, mood) {
@@ -2277,6 +2278,7 @@
     const d = game.postDialog;
     if (!d || d.choices) return;
     d.index++;
+    game.postVNLine=d.index;
     if (d.index >= d.lines.length) {
       const cb = d.callback;
       game.postDialog = null;
@@ -2400,15 +2402,15 @@
     if (!game.postMode || game.postTransition || game.postDialog || game.state === "PAUSED") return;
     const now=game.postTime||0;
     const p=game.postPlayer;
-    if (["FIKRUL_FIGHT2D","REVI_FIGHT2D","SOBANA_FIGHT2D"].includes(game.state)) {
+    if (["FIKRUL_FIGHT2D","NAZWA_BOSS2","REVI_FIGHT2D","SOBANA_FIGHT2D"].includes(game.state)) {
       if(now-(game.postLastAttack||-10)<0.28)return;
       game.postLastAttack=now;
       const reach=Math.abs(p.x-game.postBoss.x);
-      if(reach<360){
-        const damage=(game.state==="SOBANA_FIGHT2D" && (++game.postCombo%4===0))?24:13;
+      if(reach<420){
+        const damage=game.state==="NAZWA_BOSS2"?16:((game.state==="SOBANA_FIGHT2D" && (++game.postCombo%4===0))?24:13);
         game.postBoss.hp=Math.max(0,game.postBoss.hp-damage);
         game.postBoss.flash=0.18;
-        audio.playSFX("karate");
+        audio.playSFX(game.state==="NAZWA_BOSS2"?"water":"karate");
         if(game.postBoss.hp<=0)postBossVictory(game.state);
       } else {
         audio.playSFX("lane");
@@ -2459,7 +2461,7 @@
   }
 
   function postCallAan() {
-    if(game.postOrbs.length>0 || game.postCalls>=3)return;
+    if(game.postOrbs.some((orb)=>!orb.got) || game.postCalls>=3)return;
     const beat=(game.postTime%2.4);
     if(beat<0.72||beat>1.55){audio.playSFX("lane");return;}
     game.postCalls++;
@@ -2479,7 +2481,7 @@
 
   function postUpdateControls() {
     const state=game.state;
-    const active=POST_ACTIVE_STATES.includes(state);
+    const active=POST_ACTIVE_STATES.includes(state)&&!game.postDialog;
     mobileControlsEl.classList.toggle("hidden",!active);
     btnPauseEl.classList.toggle("hidden",!active&&state!=="PAUSED");
     const combat=["FIKRUL_FIGHT2D","NAZWA_BOSS2","REVI_FIGHT2D","MAGLEV_FPS2","ONE_D_DODGE","SOBANA_FIGHT2D","FINAL_SOUL2"].includes(state);
@@ -2611,7 +2613,7 @@
         const before=game.postNotes.length;
         game.postNotes=game.postNotes.filter(n=>{
           if(n.y>485&&!n.hit){
-            if(game.state==="HANI_RHYTHM2")game.postBoss.hp=Math.max(0,game.postBoss.hp-0.1);
+            if(game.postPlayer.hp>0)game.postPlayer.hp=Math.max(0,game.postPlayer.hp-1);
             return false;
           }
           return !n.hit;
@@ -2623,6 +2625,7 @@
             ["Hani","Ini Hymne Antapani! Ikuti ketukanku kalau ingin tetap bertahan!"]
           ]);
         }
+        if(game.postPlayer.hp<=0)game.postPlayer.hp=65;
         if(game.state==="HANI_RHYTHM2"&&game.postBoss.hp<=0&&!game.postBossDown){
           game.postBossDown=true;
           postSay([["Hani","Apa yang diinginkan atas kemenangan kalian?"]],()=>postChoose(
@@ -2730,6 +2733,8 @@
         if(game.postCreditElapsed>35){
           game.postMode=false;game.postDialog=null;
           game=buildInitialState("GARUT");game.state="MAIN_MENU";
+          btnAttackEl.innerHTML="<span>🥋</span><span>SERANG</span>";
+          document.getElementById("btn-jump").innerHTML="<span>▲</span><span>LOMPAT</span>";
           audio.currentTrack=null;audio.playTrack("bgm_garut");
         }
         break;
@@ -2761,10 +2766,12 @@
     ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillText(text,x+2,y+3);
     ctx.fillStyle=color||"#fff";ctx.fillText(text,x,y);ctx.restore();
   }
-  function drawPostBox(x,y,w,h,fill,stroke) {
-    ctx.beginPath();ctx.roundRect(x,y,w,h,13);
-    ctx.fillStyle=fill||"rgba(6,12,25,.88)";ctx.fill();
-    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}
+  function drawPostBox(x,y,w,h,rOrFill,fillOrStroke,stroke) {
+    let radius=13,fill=rOrFill,border=fillOrStroke;
+    if(typeof rOrFill==="number"){radius=rOrFill;fill=fillOrStroke;border=stroke;}
+    ctx.beginPath();ctx.roundRect(x,y,w,h,radius);
+    ctx.fillStyle=typeof fill==="string"?fill:"rgba(6,12,25,.88)";ctx.fill();
+    if(border){ctx.strokeStyle=border;ctx.lineWidth=2;ctx.stroke();}
   }
   function drawPostBar(x,y,w,h,value,max,color,label) {
     drawPostBox(x,y,w,h,"rgba(5,9,18,.82)","#ffffff66");
@@ -2895,9 +2902,9 @@
     rows.slice(0,3).forEach((r,i)=>drawPostText(r,66,HEIGHT-91+i*23,15,"#f6f7ff","left"));
     if(d.choices){
       d.choices.forEach((choice,i)=>{
-        const x=70,y=HEIGHT-40+i*0,w=WIDTH-140,h=31;
-        drawPostBox(x,y,w,h,"rgba(26,49,76,.98)","#79e7ff");
-        drawPostText((i+1)+". "+choice,x+w/2,y+h/2,13,"#fff");
+        const x=62+i*424,y=HEIGHT-52,w=412,h=36;
+        drawPostBox(x,y,w,h,10,"rgba(26,49,76,.98)","#79e7ff");
+        drawPostText((i+1)+". "+choice,x+w/2,y+h/2,12,"#fff");
         game.clickZones.push({x,y,w,h,onClick:()=>postSelectChoice(i)});
       });
       drawPostText("Pilih dengan klik / tap atau tombol 1 / 2",WIDTH/2,HEIGHT-174,11,"#9eeaff");
