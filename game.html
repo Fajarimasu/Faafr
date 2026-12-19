@@ -84,7 +84,6 @@
   <div id="control-hint" hidden>◀ ▶ Bergerak · ▲ Lompat · 🥋 Serang</div>
   <div id="stage0-fade" hidden></div>
   <div id="stage0-debug" aria-label="Debug Stage Loader"><span>STAGE</span><select id="stage0-select" aria-label="Pilih Bab"></select><button id="stage0-load" type="button">Muat</button><small>F2</small></div>
-  <button id="retry-stage0" type="button">↻ Ulangi Bab</button>
 
   <!-- Tombol Audio & Pause Cepat di Pojok Kanan Atas -->
   <div class="fixed top-2 right-2 z-30 flex items-center gap-1.5">
@@ -1870,11 +1869,9 @@
   const stagePanel = document.getElementById("stage0-debug");
   const stageSelect = document.getElementById("stage0-select");
   const stageLoad = document.getElementById("stage0-load");
-  const retryStage = document.getElementById("retry-stage0");
   Stage0.SCENE_STATES.forEach(key => { const option=document.createElement("option"); option.value=key; option.textContent=key==="CREDITS"?"CREDITS":key.replace("_"," "); stageSelect.appendChild(option); });
   window.addEventListener("keydown", e => { if(e.code==="F2"){e.preventDefault();stagePanel.classList.toggle("open");} });
   stageLoad.addEventListener("click", async () => { const target=stageSelect.value;stage0DebugMode=true;if(target==="BAB_1")game=buildInitialState("GARUT");await stage0Manager.transitionTo(target,{duration:240}); });
-  retryStage.addEventListener("click", () => { audio.playSFX("ui");game=buildInitialState(game.checkpoint||"GARUT");retryStage.classList.remove("visible");stage0DebugMode=false; });
 
   game.state = "MAIN_MENU";
 
@@ -2535,7 +2532,6 @@
 
   function update(dt, ticks) {
     const st = game.state;
-    retryStage.classList.toggle("visible", st === "GAME_OVER");
     const genre = st === "KARATE_DUEL" || st.startsWith("BOSS_") || st === "MAGLEV_BOSS" || st === "ALIF_BOSS" ? "duel" : (st === "SHEEP_CHASE" || st === "CONVOY_RUN" || st === "PLAYING" ? "runner" : "adventure");
     stage0Controls.configure(genre, genre === "duel" ? "◀ ▶ Bergerak · 🥋 SERANG · ▲ Hindar/Lompat" : "◀ ▶ Bergerak · ▲ Lompat · Tap/Spasi untuk lanjut");
 
@@ -2548,8 +2544,6 @@
 
     if (ACTIVE_PLAY_STATES.includes(st) || st === "GALLERY") {
       mobileControlsEl.classList.remove("hidden");
-      if (st === "KARATE_DUEL") btnAttackEl.classList.remove("hidden");
-      else btnAttackEl.classList.add("hidden");
     } else {
       mobileControlsEl.classList.add("hidden");
     }
@@ -4093,8 +4087,8 @@
       game.clickZones.push({ ...btnC, onClick: () => { audio.playSFX("ui"); game = buildInitialState(game.checkpoint); } });
 
       drawRoundBox(btnR.x, btnR.y, btnR.w, btnR.h, 11, rgbStr(GOLD), rgbStr(WHITE), 2);
-      drawText("[R] Mulai Awal", btnR.x + 101, btnR.y + 21, "700 14px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK), "center", false);
-      game.clickZones.push({ ...btnR, onClick: () => { audio.playSFX("ui"); game = buildInitialState("GARUT"); } });
+      drawText("[R] Ulangi Bab", btnR.x + 101, btnR.y + 21, "700 14px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK), "center", false);
+      game.clickZones.push({ ...btnR, onClick: () => { audio.playSFX("ui"); game = buildInitialState(game.checkpoint || "GARUT"); } });
 
       drawRoundBox(btnM.x, btnM.y, btnM.w, btnM.h, 11, "rgba(45, 55, 78, 0.95)", rgbStr(GOLD), 2);
       drawText("[M] Menu Utama", btnM.x + 101, btnM.y + 21, "700 14px 'Plus Jakarta Sans', sans-serif", rgbStr(WHITE));
