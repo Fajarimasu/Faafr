@@ -3,7 +3,7 @@
 class InputManager {
     constructor(target = window) {
       this.keys=new Set(); this.pressed=new Set(); this.buffer=[]; this.pointer={x:0,y:0,down:false,dx:0,dy:0,originX:0,originY:0,axisX:0,axisY:0};
-      this.scope=new ResourceScope(); this.target=target; this.#bind();
+      this.scope=new NS.ResourceScope(); this.target=target; this.#bind();
     }
     #bind() {
       this.scope.listen(this.target,"keydown",e=>{if(!this.keys.has(e.code)){this.pressed.add(e.code);this.buffer.push({code:e.code,time:now()});}this.keys.add(e.code);});
