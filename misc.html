@@ -31,23 +31,23 @@ button:hover{filter:brightness(1.18)}button:active{transform:scale(.96)}
 .ctrl{width:clamp(38px,5vw,54px);height:clamp(38px,5vw,54px);padding:0;border-radius:13px;background:#0a1528cc;border:1px solid #ffffff55;font-size:clamp(16px,2vw,22px);touch-action:none}
 #act{width:auto;min-width:78px;padding:0 12px;color:#09101c;background:linear-gradient(135deg,#ffd166,#ff9f43);border-color:#fff5}
 #transition{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:10}
-#titleScreen{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:linear-gradient(180deg,#09132666,#060a14dd);z-index:3}
-.titleCard{width:min(84%,650px);padding:clamp(18px,4vw,38px);border-radius:24px;border:1px solid #ffd16688;background:linear-gradient(145deg,#101d33eF,#0a1020ed);box-shadow:0 20px 80px #000a}
+#titleScreen{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:linear-gradient(180deg,#09132666,#060a14dd);z-index:3;padding:14px;overflow:auto}
+.titleCard{width:min(88%,690px);max-height:96%;overflow:auto;padding:clamp(18px,3.4vw,36px);border-radius:24px;border:1px solid #ffd16688;background:linear-gradient(145deg,#101d33f2,#0a1020ed);box-shadow:0 20px 80px #000a}.menuEyebrow{font-size:10px;letter-spacing:.28em;color:#80eaff;font-weight:900;margin-bottom:12px}.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}.menuGrid button{min-height:48px}.menuGrid .menuPrimary{grid-column:1/-1;background:linear-gradient(110deg,#ffd166,#ff9e44);border:0;color:#111827;font-size:15px}.menuSecondary{background:#132541;border-color:#79e7ff66}.menuExtra{margin-top:16px;padding:14px;border:1px solid #79e7ff55;border-radius:14px;background:#071326cc;text-align:left}.menuExtra[hidden]{display:none}.menuExtra p{font-size:13px;margin:7px 0;color:#d4e1f5}.menuExtra button{display:block;margin:12px auto 0;background:#203653}
 .titleCard h1{font-size:clamp(24px,4vw,48px);line-height:1.02;margin:0 0 10px;color:#ffe2a1;text-shadow:0 4px 25px #ffaf4055}
 .titleCard p{font-size:clamp(11px,1.5vw,15px);color:#c3d2e9;line-height:1.6;margin:8px auto 18px;max-width:510px}
 #start{padding:12px 26px;background:linear-gradient(110deg,#ffd166,#ff9e44);border:0;color:#111827;font-size:15px}
 #creditLabel{position:absolute;inset:auto 0 8%;text-align:center;font-weight:900;letter-spacing:.2em;color:#ffe0a0;text-shadow:0 2px 15px #000;pointer-events:none}
-@media(max-width:650px){#frame{border-radius:0;border:0}#topbar{inset:7px 7px auto}#objective{max-width:44%}#storyPanel{left:3%;right:3%;bottom:15%;padding:10px 12px}#controls{bottom:7px}#dialogHint{display:none}.pill{padding:6px 8px}}
+@media(max-width:650px){#frame{border-radius:0;border:0}#topbar{inset:7px 7px auto}#objective{max-width:44%}#storyPanel{left:3%;right:3%;bottom:15%;padding:10px 12px}#controls{bottom:7px}#dialogHint{display:none}.pill{padding:6px 8px}.titleCard{width:min(96%,620px);padding:18px}.menuGrid{gap:7px}.menuGrid button{padding:9px 7px;min-height:43px;font-size:12px}}
 </style>
 </head>
 <body>
 <div id="app">
 <div id="frame">
 <canvas id="game" width="960" height="540" aria-label="Game Arsyad dan Aan Jawa"></canvas>
-<div id="topbar"><div class="pill" id="chapter">RAF-HANS</div><div class="pill" id="objective">Petualangan lintas genre</div><div id="topActions"><button class="small" id="mute">♫ BGM ON</button><button class="small" id="restart">↻ Ulang</button></div></div>
+<div id="topbar"><div class="pill" id="chapter">RAF-HANS</div><div class="pill" id="objective">Petualangan lintas genre</div><div id="topActions"><button class="small" id="mute">♫ BGM ON</button><button class="small" id="restart">☰ MENU</button></div></div>
 <div id="storyPanel"><div id="speaker"></div><div id="dialogText"></div><div id="choices"></div><div id="dialogFooter"><span id="dialogHint">SPASI / ENTER untuk lanjut</span><button class="small" id="continue">Lanjut →</button></div></div>
 <div id="controls"><div class="pad"><button class="ctrl" data-key="ArrowLeft">◀</button><button class="ctrl" data-key="ArrowDown">▼</button><button class="ctrl" data-key="ArrowUp">▲</button><button class="ctrl" data-key="ArrowRight">▶</button></div><div class="actions"><button class="ctrl" data-key="Space" id="act">AKSI</button></div></div>
-<div id="titleScreen"><div class="titleCard"><h1>ARSYAD 3D<br>DIMENSION BREAK</h1><p>Sembilan bab, sembilan genre, satu persahabatan yang menolak dihapus oleh bug, badai pasir, maupun kotak dialog tanpa akhir.</p><p><b>Kontrol:</b> WASD / tombol panah untuk bergerak · SPACE untuk aksi · A/S/D untuk rhythm · F untuk memanggil Aan.</p><button id="start">MULAI PETUALANGAN</button></div></div>
+<div id="titleScreen"><div class="titleCard"><div class="menuEyebrow">RAF-HANS INTERACTIVE PRESENTS</div><h1>ARSYAD 3D<br>DIMENSION BREAK</h1><p id="menuTagline">Sembilan bab · Sembilan genre · Satu persahabatan yang menolak dihapus oleh bug, badai pasir, maupun kotak dialog tanpa akhir.</p><div class="menuGrid" id="mainMenu"><button id="start" class="menuPrimary">▶ MULAI PETUALANGAN</button><button id="howtoBtn" class="menuSecondary">⌨ CARA BERMAIN</button><button id="creditsBtn" class="menuSecondary">✦ CREDIT SCENE</button></div><div class="menuExtra" id="howtoPanel" hidden><b>Petunjuk kontrol</b><p>WASD / tombol panah: bergerak dan menghindar.</p><p>SPACE / tombol AKSI: pukulan, tendangan, tembakan, atau aksi utama.</p><p>A / S / D atau ← / ↓ / →: ikuti not pada Rhythm Game.</p><p>F: panggil nama Aan ketika jendela cahaya jiwa terbuka.</p><p>Di ponsel, gunakan tombol virtual di bagian bawah layar.</p><button id="backMenu">← KEMBALI KE MENU</button></div></div></div>
 <div id="transition"></div>
 <div id="creditLabel"></div>
 </div>
@@ -120,7 +120,7 @@ case"CREDITS":creditY=570;break;
 audio.set(mood||({SKY_RUN:"sky",FIKRUL_FIGHT:"arcade",FLOOD_RUN:"flood",NAZWA_FIGHT:"flood",CIBURIAL_FP:"anime",REVI_FIGHT:"sword",RHYTHM:"rhythm",HANI_RHYTHM:"hymn",VN:"vn",DESERT_CHASE:"chase",MAGLEV_FPS:"fps",TERMINAL:"terminal",ONE_D:"arcade",SOBANA_FIGHT:"kof",FINAL_SOUL:"sad",ENDING:"warm",CREDITS:"credits"}[s]||"sky"));
 updateHud();}
 function transitionTo(s,genre,chapter,mood,callback){const nextGenre=genre||genreOf(s);const mustFade=game.genre!==nextGenre;if(!mustFade){enter(s,nextGenre,chapter,mood);if(callback)callback();return;}game.state="TRANSITION";game.transition={next:s,genre:nextGenre,chapter:chapter,mood:mood,callback:callback,age:0,swapped:false};audio.set("silent");}
-function transitionUpdate(dt){const t=game.transition;if(!t)return; t.age+=dt;const mid=.58;if(t.age>=mid&&!t.swapped){t.swapped=true;enter(t.next,t.genre,t.chapter,t.mood);}if(t.age>=1.16){const cb=t.callback;game.transition=null;fadeEl.style.opacity="0";if(cb)cb();}}
+function transitionUpdate(dt){const t=game.transition;if(!t)return;t.age+=dt;const mid=.58;if(t.age>=mid&&!t.swapped){t.swapped=true;enter(t.next,t.genre,t.chapter,t.mood);}if(t.age>=1.16){const cb=t.callback;game.transition=null;fadeEl.style.opacity="0";if(cb)cb();}}
 function action(){if(overlay){nextDialog();return;}const s=game.state,now=game.time;if(s==="FIKRUL_FIGHT"||s==="NAZWA_FIGHT"||s==="REVI_FIGHT"||s==="SOBANA_FIGHT"){if(now-game.actionAt<.22)return;game.actionAt=now;game.combo++;game.bossHp-=s==="SOBANA_FIGHT"?(game.combo%4===0?19:10):11;audio.sfx(game.combo%4===0?"heavy":"hit");if(game.bossHp<=0)bossDown(s);return;}
 if(s==="RHYTHM"||s==="HANI_RHYTHM"){rhythmHit(null);return;}
 if(s==="MAGLEV_FPS"){if(now-game.actionAt<.16)return;game.actionAt=now;game.bossHp-=7;audio.sfx("hit");if(game.bossHp<=0)maglevDown();return;}
@@ -140,7 +140,7 @@ function beginVN(){game.vnStep=0;game.vnFocus="raya";lines([["Raya & Revan","Heh
 function touchesUniversalGate(gx,gy,gw,gh){return game.x>=gx&&game.x<=gx+gw&&game.y>=gy&&game.y<=gy+gh;}
 function triggerUniversalGate(target,genre,chapter,mood,cb){if(game.gateTriggered)return;game.gateTriggered=true;transitionTo(target,genre,chapter,mood,cb);}
 function update(dt){
-if(game.state==="TRANSITION"){transitionUpdate(dt);fadeEl.style.opacity=String(Math.min(1,game.transition?Math.max(0,(game.transition.age-.05)/.53):0));return;}
+if(game.transition){transitionUpdate(dt);const tr=game.transition;let alpha=0;if(tr){alpha=tr.age<=.58?tr.age/.58:(1.16-tr.age)/.58;}fadeEl.style.opacity=String(Math.max(0,Math.min(1,alpha)));return;}
 if(overlay){updateHud();return;}
 const s=game.state;game.time+=dt;
 const left=keys.has("ArrowLeft")||keys.has("KeyA"),right=keys.has("ArrowRight")||keys.has("KeyD"),up=keys.has("ArrowUp")||keys.has("KeyW"),down=keys.has("ArrowDown")||keys.has("KeyS");
@@ -163,13 +163,18 @@ if(s==="ENDING"){game.time+=0;}
 if(s==="CREDITS"){creditY-=dt*40;if(creditY<-1000){creditY=570;}}
 updateHud();
 }
-function keyDown(e){const k=e.code;if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].includes(k))e.preventDefault();keys.add(k);if((game.state==="RHYTHM"||game.state==="HANI_RHYTHM")&&!e.repeat){const lane={ArrowLeft:0,ArrowDown:1,ArrowRight:2,KeyA:0,KeyS:1,KeyD:2}[k];if(lane!==undefined)rhythmHit(lane);}if(["Space","Enter","KeyF"].includes(k)&&!e.repeat){if(k==="KeyF")action();else if(k==="Space"||k==="Enter")action();}}
+function keyDown(e){const k=e.code;if(k==="Escape"){e.preventDefault();returnToMenu();return;}if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].includes(k))e.preventDefault();keys.add(k);if((game.state==="RHYTHM"||game.state==="HANI_RHYTHM")&&!e.repeat){const lane={ArrowLeft:0,ArrowDown:1,ArrowRight:2,KeyA:0,KeyS:1,KeyD:2}[k];if(lane!==undefined)rhythmHit(lane);}if(["Space","Enter","KeyF"].includes(k)&&!e.repeat){if(k==="KeyF")action();else if(k==="Space"||k==="Enter")action();}}
 function keyUp(e){keys.delete(e.code);}
 window.addEventListener("keydown",keyDown,{passive:false});window.addEventListener("keyup",keyUp);
 document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;b.addEventListener("pointerdown",e=>{e.preventDefault();keys.add(k);if(k==="Space")action();if(game.state==="RHYTHM"||game.state==="HANI_RHYTHM"){const lane={"ArrowLeft":0,"ArrowDown":1,"ArrowRight":2}[k];if(lane!==undefined)rhythmHit(lane);}});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys.delete(k)));});
 canvas.addEventListener("pointerdown",()=>{if(["FIKRUL_FIGHT","NAZWA_FIGHT","REVI_FIGHT","MAGLEV_FPS","ONE_D","SOBANA_FIGHT"].includes(game.state))action();});document.getElementById("act").addEventListener("click",()=>action());document.getElementById("mute").addEventListener("click",()=>audio.toggle());
-document.getElementById("restart").addEventListener("click",()=>{overlay=null;renderPanel();titleScreen.style.display="grid";game.state="TITLE";game.genre="title";audio.set("silent");});
-document.getElementById("start").addEventListener("click",()=>{audio.init();titleScreen.style.display="none";transitionTo("SKY_RUN","3D Explore",1,"sky",()=>lines([["Arsyad","Akhirnya kita berhasil naik ke langit Cimahi!"],["Aan Jawa","Eh... tunggu. Kenapa aku melihat diriku sendiri dua kali?"],["Narasi","Bug visual langit menggandakan Aan Jawa. Dua Aan kini ikut terbang bersama Arsyad!"]]))});
+function returnToMenu(){overlay=null;renderPanel();game.transition=null;game.state="TITLE";game.genre="title";game.chapter=0;game.time=0;game.distance=0;game.hp=100;game.gateTriggered=false;game.haniDone=false;game.orbs=[];game.notes=[];game.bullets=[];fadeEl.style.opacity="0";titleScreen.style.display="grid";document.getElementById("mainMenu").hidden=false;document.getElementById("howtoPanel").hidden=true;audio.set("silent");updateHud();}
+function startAdventure(){audio.init();overlay=null;renderPanel();titleScreen.style.display="none";game.haniDone=false;game.gateTriggered=false;transitionTo("SKY_RUN","3D Explore",1,"sky",()=>lines([["Arsyad","Akhirnya kita berhasil naik ke langit Cimahi!"],["Aan Jawa","Eh... tunggu. Kenapa aku melihat diriku sendiri dua kali?"],["Narasi","Bug visual langit menggandakan Aan Jawa. Dua Aan kini ikut terbang bersama Arsyad!"] ]));}
+document.getElementById("restart").addEventListener("click",returnToMenu);
+document.getElementById("start").addEventListener("click",startAdventure);
+document.getElementById("howtoBtn").addEventListener("click",()=>{document.getElementById("mainMenu").hidden=true;document.getElementById("howtoPanel").hidden=false;});
+document.getElementById("backMenu").addEventListener("click",()=>{document.getElementById("howtoPanel").hidden=true;document.getElementById("mainMenu").hidden=false;});
+document.getElementById("creditsBtn").addEventListener("click",()=>{audio.init();titleScreen.style.display="none";transitionTo("CREDITS","Credits",9,"credits");});
 function drawText(t,x,y,size,color,align){ctx.fillStyle=color||"#fff";ctx.font="800 "+(size||18)+"px system-ui";ctx.textAlign=align||"center";ctx.textBaseline="middle";ctx.fillText(t,x,y);}
 function round(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}}
 function gradient(top,bottom){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(1,bottom);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
@@ -211,7 +216,7 @@ if(s==="ENDING"){drawText("KOTA BOGOR · PAGI YANG CERAH",480,90,24,"#ffe5a8");p
 if(s==="CREDITS"){drawText("RAF-HANS",480,90,38,"#ffe0a0");const cast=["CAST & CHARACTERS","Arsyad Garud","Aan Jawa","Fikrul Ciamis","Nazwa Cimindi","Revi Ciburial","Hani Antapani","Raya Bekasi / Jombang","Revan Well Cimahi","Fajar Cimahi","Nicho BSD","Sobana Cigomgom"];cast.forEach((t,i)=>drawText(t,480,creditY+i*43, i===0?21:18,i===0?"#7ceaff":"#f5f3ed"));drawText("TERIMA KASIH SUDAH MENEMANI PERJALANAN INI",480,500,13,"#ffe0a0");}
 if(s!=="TITLE"&&s!=="CREDITS"){drawBar(22,35,140,12,game.hp,100,"HP ARSYAD","#56d9a8");}
 }
-function render(now){ctx.clearRect(0,0,W,H);drawScene();if(game.state==="TRANSITION"){fadeEl.style.opacity=String(Math.min(1,Math.max(0,(game.transition?game.transition.age:0)/.55)));}if(game.state==="CREDITS")creditLabel.textContent="";else creditLabel.textContent="";if(game.state==="ONE_D"&&game.hp<=0)game.hp=50;}
+function render(now){ctx.clearRect(0,0,W,H);drawScene();if(game.state==="CREDITS")creditLabel.textContent="";else creditLabel.textContent="";if(game.state==="ONE_D"&&game.hp<=0)game.hp=50;}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render(now);requestAnimationFrame(loop);}
 window.addEventListener("blur",()=>keys.clear());
 document.addEventListener("visibilitychange",()=>{if(document.hidden)keys.clear();});
