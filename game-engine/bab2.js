@@ -939,16 +939,16 @@
         water.addColorStop(1, "rgba(24,104,194,.15)");
         ctx.fillStyle = water;
         ctx.beginPath();
-        ctx.moveTo(w * 0.5 - 18, waterY);
-        ctx.bezierCurveTo(w * 0.5 - 78, waterY + 36, w * 0.5 - 22, h - 55, w * 0.5 - 125, h);
-        ctx.lineTo(w * 0.5 + 115, h);
-        ctx.bezierCurveTo(w * 0.5 + 35, h - 55, w * 0.5 + 78, waterY + 44, w * 0.5 + 18, waterY);
+        ctx.moveTo(w * 0.5 - 26, waterY);
+        ctx.bezierCurveTo(w * 0.5 - 150, waterY + 38, w * 0.5 - 165, h - 48, w * 0.5 - 265, h);
+        ctx.lineTo(w * 0.5 + 250, h);
+        ctx.bezierCurveTo(w * 0.5 + 160, h - 50, w * 0.5 + 145, waterY + 42, w * 0.5 + 26, waterY);
         ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = "rgba(224,250,255,.85)";
         ctx.lineWidth = 3;
         for (let i = 0; i < 9; i++) {
-          const x = w * 0.5 - 100 + i * 24 + Math.sin(this.elapsed * 4 + i) * 8;
+          const x = w * 0.5 - 205 + i * 51 + Math.sin(this.elapsed * 4 + i) * 12;
           ctx.beginPath();
           ctx.moveTo(x, waterY + 18);
           ctx.bezierCurveTo(x - 14, waterY + 80, x + 18, waterY + 105, x + Math.sin(this.elapsed * 5 + i) * 13, h);
