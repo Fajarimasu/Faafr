@@ -84,6 +84,7 @@
         }
       }
       this.camera = { x: 0, y: 0, zoom: 1, shake: 0 };
+      this.lightningCooldown = 0;
       this.cinematicElapsed = 0;
       this.cinematicBeat = "impact";
       this.skyCrack = 0;
@@ -193,6 +194,9 @@
       this.root.appendChild(this.retryPanel);
       doc.body.appendChild(this.root);
       this.scope.add(() => this.root?.remove());
+      this.scope.listen(window, "keydown", event => {
+        if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].includes(event.code)) event.preventDefault();
+      });
       this.scope.listen(window, "blur", () => {
         this.touchButtons.clear();
         this.touchBlock = false;
@@ -601,6 +605,9 @@
 
     updateCinematic(dt) {
       this.cutscene.update(dt);
+      this.camera.x = this.cutscene.cameraState.x;
+      this.camera.y = this.cutscene.cameraState.y;
+      this.camera.zoom = this.cutscene.cameraState.zoom;
       const t = this.cutscene.time;
       this.cinematicElapsed = t;
       if (t >= 0.62 && t < 1.62) {
@@ -624,8 +631,12 @@
       if (t < 0.75 || (t >= 2.45 && t < 3.25) || (t >= 5.9 && t < 6.8)) {
         this.camera.shake = Math.max(this.camera.shake, 7);
       } else this.camera.shake = Math.max(0, this.camera.shake - dt * 17);
-      if (t > 2.5 && t < 4.9 && Math.random() < 0.48) this.spawnLightning();
-      if (t > 3.2 && t < 5.8 && Math.random() < 0.75) this.spawnWaterSpray();
+      this.lightningCooldown = Math.max(0, this.lightningCooldown - dt);
+      if (t > 2.5 && t < 4.9 && this.lightningCooldown <= 0) {
+        this.spawnLightning();
+        this.lightningCooldown = 0.34 + Math.random() * 0.28;
+      }
+      if (t > 3.2 && t < 5.8 && Math.random() < 0.54) this.spawnWaterSpray();
       if (t > 5.9) {
         this.gameFeel.cameraShake(9, 0.16);
         this.spawnBurst(480 + Math.random() * 160, this.groundY + 12, 3, "#a9efff", 95);
@@ -692,6 +703,11 @@
       const w = ctx.canvas?.width || this.width;
       const h = ctx.canvas?.height || this.height;
       ctx.save();
+      if (this.phase === "cutscene") {
+        ctx.translate(w * 0.5, h * 0.5);
+        ctx.scale(this.camera.zoom, this.camera.zoom);
+        ctx.translate(-w * 0.5 + this.camera.x, -h * 0.5 + this.camera.y);
+      }
       const shake = this.gameFeel.shakeOffset();
       const cameraShake = this.camera.shake > 0 ? (Math.random() - 0.5) * this.camera.shake : 0;
       ctx.translate(shake.x + cameraShake, shake.y + cameraShake * 0.55);
@@ -717,13 +733,6 @@
       }
       this.gameFeel.render2D(ctx);
       ctx.restore();
-      if (this.phase === "fight" && this.player.hp > 0) {
-        this.sceneAudit = this.guard.audit(this.model, [
-          [this.player.x, { kind: "player" }],
-          [this.aan.x, this.aan],
-          [this.fikrul.x, { kind: "fikrul" }]
-        ]);
-        }
       this.lastFrameQueue = [
         { actorId: this.player.id, kind: "player" },
         { actorId: this.aan.actorId, kind: "aan_jawa" },
