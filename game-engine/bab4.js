@@ -255,6 +255,7 @@
       const canvas = this.canvas || document.getElementById("gameCanvas");
       if (!canvas) return;
       this.scope.listen(canvas, "pointerdown", event => {
+        this.audio?.unlock?.();
         if (event.button === 2) { this.setGuard(true); return; }
         if (event.button === 0 && event.pointerType !== "touch" && this.phase === "fight") this.performPunch();
         if (event.pointerType === "touch") {
@@ -380,6 +381,7 @@
       const back = this.isWalkKey(input, "KeyS", "ArrowDown");
       const strafe = (right ? 1 : 0) - (left ? 1 : 0) + this.mobileAxis.x;
       const walk = (forward ? 1 : 0) - (back ? 1 : 0) - this.mobileAxis.y;
+      if (left || right || forward || back || Math.abs(this.mobileAxis.x) > 0.02 || Math.abs(this.mobileAxis.y) > 0.02) this.audio?.unlock?.();
       const yawLeft = this.isWalkKey(input, "ArrowLeft");
       const yawRight = this.isWalkKey(input, "ArrowRight");
       this.moveAxes = { strafe, walk, turn: (yawRight ? 1 : 0) - (yawLeft ? 1 : 0) };
