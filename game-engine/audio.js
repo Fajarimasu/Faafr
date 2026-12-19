@@ -302,6 +302,7 @@
         bus.gain.cancelScheduledValues(this.ctx.currentTime);
         bus.gain.setTargetAtTime(0.0001, this.ctx.currentTime, Math.max(0.015, fadeSeconds / 4));
         setTimeout(() => { try { bus.disconnect(); } catch (_) {} }, Math.max(80, fadeSeconds * 1000 + 80));
+        if (this.bgmGain === bus) this.bgmGain = null;
       }
     }
 
