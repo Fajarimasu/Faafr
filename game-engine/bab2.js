@@ -64,6 +64,7 @@
       this.moveAxis = 0;
       this.touchBlock = false;
       this.touchButtons = new Set();
+      this.touchMoveTap = 0;
       this.particles = [];
       this.cloudShockwave = null;
       this.wind = Array.from({ length: 26 }, (_, i) => ({
@@ -172,6 +173,8 @@
           this.audio?.unlock();
           try { button.setPointerCapture?.(event.pointerId); } catch (_) {}
           this.touchButtons.add(action);
+          if (action === "left") this.touchMoveTap = -1;
+          if (action === "right") this.touchMoveTap = 1;
           if (action === "block") this.touchBlock = true;
           if (action === "jump" || action === "jab" || action === "kick" || action === "special") this.performAction(action);
         };
@@ -209,6 +212,7 @@
       });
       this.scope.listen(window, "blur", () => {
         this.touchButtons.clear();
+        this.touchMoveTap = 0;
         this.touchBlock = false;
       });
     }
@@ -237,7 +241,9 @@
     }
 
     retry() {
-      if (this.transitionStarted) return;
+      // A retry is valid only after the player has actually been defeated.
+      // Enter/Space during a victory cutscene must not cancel it and restart the boss.
+      if (this.transitionStarted || this.phase !== "fight" || this.player.hp > 0) return;
       this.audio?.unlock();
       this.audio?.playSFX("ui");
       this.manager.transitionTo("BAB_2", {
@@ -306,14 +312,17 @@
     }
 
     handleInput(input) {
-      if (this.phase !== "fight" || this.player.hp <= 0) {
+      if (this.phase === "fight" && this.player.hp <= 0) {
         if (input.consume("Enter", "Space")) this.retry();
         return;
       }
+      if (this.phase !== "fight") return;
       const axis = input.getAxis ? input.getAxis() : { x: 0, y: 0 };
       const left = input.isDown("ArrowLeft", "KeyA") || axis.x < -0.25 || this.touchButtons.has("left");
       const right = input.isDown("ArrowRight", "KeyD") || axis.x > 0.25 || this.touchButtons.has("right");
-      this.moveAxis = (right ? 1 : 0) - (left ? 1 : 0);
+      const heldMove = (right ? 1 : 0) - (left ? 1 : 0);
+      this.moveAxis = heldMove || this.touchMoveTap;
+      this.touchMoveTap = 0;
       this.player.blocking = input.isDown("ArrowDown", "KeyS", "ShiftLeft", "ShiftRight") || this.touchBlock;
       if (input.consume("Space", "ArrowUp", "KeyW")) this.performAction("jump");
       if (input.consume("KeyJ", "KeyZ")) this.performAction("jab");
@@ -1247,6 +1256,7 @@
       if (window.ArsyadAanJawaAudit === this.auditFn) window.ArsyadAanJawaAudit = () => auditSnapshot;
       if (window.ArsyadBab2Audit === this.auditFn) window.ArsyadBab2Audit = null;
       this.touchButtons.clear();
+      this.touchMoveTap = 0;
       this.touchBlock = false;
       this.cutscene?.dispose();
       if (this.audioStarted) this.audio?.stopTrack(0.16);
