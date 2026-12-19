@@ -49,7 +49,7 @@ Akses `window.ArsyadCutscene`. Gunakan `scaleDelta(dt)` untuk memperoleh delta y
 
 ## Debug Stage Loader
 
-Gunakan tombol `🛠 Stage` atau tombol `F2`, pilih BAB_1–BAB_10/CREDITS, lalu tekan Muat. BAB_1 diarahkan ke adapter game lama; state lainnya tetap placeholder sampai tahap bab terkait dikerjakan.
+Gunakan tombol `🛠 Stage` atau tombol `F2`, pilih BAB_1–BAB_10/CREDITS, lalu tekan Muat. BAB_1 diarahkan ke adapter game lama; BAB_2–BAB_4 telah memiliki scene masing-masing, sedangkan state berikutnya tetap placeholder sampai tahap terkait dikerjakan.
 
 
 ## Tahap 1 — Bab 1 dan Aan Jawa
@@ -92,7 +92,7 @@ Audit party Bab 2 dapat dibaca melalui `window.ArsyadBab2Audit()` atau `window.A
 
 - Dialog dan alur cerita lama dipertahankan; alur pascakemenangan bos kini langsung melanjutkan dialog tanpa fotbar.
 - Fitur fotbar lama telah dihapus dari `game.html`.
-- BAB_2 telah diimplementasikan sebagai duel karate side-view. BAB_3 menggunakan runner tiga lajur di atas banjir Cimindi; BAB_4–BAB_10 tetap placeholder sampai tahap berikutnya.
+- BAB_2 telah diimplementasikan sebagai duel karate side-view. BAB_3 menggunakan runner tiga lajur di atas banjir Cimindi. BAB_4 menggunakan arena first-person ray-cast yang dapat dijelajahi; BAB_5–BAB_10 tetap placeholder sampai tahap berikutnya.
 - Implementasi cutscene kemenangan bos per bab dikerjakan saat bab terkait direvisi.
 
 ## Tahap 3 — BAB_3: Lautan Banjir Cimindi & Boss Nazwa
@@ -112,3 +112,26 @@ Audit party Bab 2 dapat dibaca melalui `window.ArsyadBab2Audit()` atau `window.A
 Cutscene memakai `CutsceneEngine` dengan urutan slow-motion serangan terakhir, semburan air vertikal, pusaran banjir, badai petir, gelombang tsunami raksasa, dan kamera bawah air. Underwater menggunakan gelembung, cahaya biru gelap, distorsi garis air, serta low-pass filter audio. Pada akhir timeline scene memanggil `transitionTo('BAB_4')` dalam fade hitam.
 
 `dispose()` membersihkan cutscene, listener tombol sentuh, overlay retry, BGM runner, dan mengembalikan filter audio dari mode underwater. Handoff Bab 4 mempertahankan referensi pemain dan Aan yang sama serta metadata kemenangan Nazwa dan tsunami.
+
+## Tahap 4 — BAB_4: Dunia Anime Ciburial & Boss Revi
+
+`game-engine/bab4.js` mendaftarkan `Stage0.Bab4Scene` ke state `BAB_4`. Scene memiliki renderer first-person ray-cast berbasis Canvas, peta sel dengan collision, arena eksplorasi hutan Ciburial, gerbang dimensi, dan duel Revi.
+
+### Eksplorasi dan kontrol
+- Pemain memulai di jalur hutan yang terhubung ke area gerbang. Ray casting membuat dinding dan pepohonan memiliki kedalaman perspektif; pemain bebas menjelajah area walkable sebelum encounter dipicu saat mendekati gerbang.
+- Collision memakai empat sampel sudut capsule kecil pada peta grid, lalu memisahkan sumbu X/Z agar gerakan dapat meluncur di sepanjang tembok tanpa menembusnya. Kecepatan gerak dan rotasi kamera dihitung berbasis `dt`.
+- Kamera memiliki FOV sekitar 62 derajat, pitch dibatasi, dan tidak memakai roll agar pandangan tidak terbalik atau mudah memusingkan.
+- PC: WASD untuk bergerak, panah kiri/kanan untuk rotasi kamera, mouse untuk melihat, J/K/Enter atau klik untuk pukulan, G/Shift atau klik kanan untuk tangkis, Q/E untuk dodge.
+- Mobile portrait: joystick kiri untuk bergerak, drag pada sisi kanan canvas untuk melihat, tombol PUKUL dan TANGKIS di area bawah canvas. Posisi kontrol mengikuti bounding box canvas supaya tidak menutupi area pandang utama.
+- Langit anime cerah, bukit berlapis, pepohonan, kelopak pink, jalur kelopak bercahaya, dan gerbang dimensi dipakai sebagai petunjuk visual ke tujuan.
+
+### Duel Revi
+- Revi tampil sebagai boss bernuansa pink dengan pedang anime bercahaya dan aura energi.
+- Arsyad ditampilkan dalam first-person melalui animasi kepalan tangan; Aan Jawa tetap hadir sebagai satu karakter pendamping di sisi pandangan.
+- Revi memberikan telegraph silang/vertikal yang memiliki fase kilatan sebelum serangan. Guard pada jendela akhir menghasilkan Perfect Parry; dodge samping atau mundur menghindari tebasan bila jarak sudah cukup.
+- Pukulan jarak dekat memerlukan jarak dan arah kamera yang sesuai. Combo pukulan menaikkan damage, dengan HP boss, HP pemain, jarak, hitstop, percikan energi, camera shake, dan reticle yang memberi feedback.
+
+### Cutscene kekalahan Revi
+Cutscene dimulai dengan slow-motion pukulan terakhir yang memecahkan aura dan pedang Revi, speed-lines dan flash putih, kelopak pink, lalu pose Revi terduduk. Retakan kaca poligonal muncul pada langit ketika subtitle berbunyi: "Setelah keluar gerbang, realitas 3D ini akan hancur." Gerbang meledak, pusaran cahaya menarik Arsyad dan Aan, lalu layar memudar ke hitam dan `transitionTo('BAB_5')` dijalankan.
+
+`dispose()` menghapus joystick dan tombol mobile, melepaskan listener pointer/mouse/keyboard milik scene, keluar dari pointer-lock bila aktif, menghentikan BGM, dan membuang cutscene. Handoff ke BAB_5 mempertahankan referensi pemain dan Aan yang sama, beserta metadata kemenangan Revi.
