@@ -89,7 +89,7 @@
       this.combo = 0; this.comboTimer = 0;
       this.attackCooldown = 0; this.attackAnim = 0; this.attackSwing = 0;
       this.dodgeTimer = 0; this.dodgeCooldown = 0; this.dodgeDir = { x: 0, z: 0 };
-      this.parryFlash = 0; this.hitFlash = 0; this.shake = 0; this.hitstop = 0;
+      this.parryFlash = 0; this.slashFlash = 0; this.slashStyle = "cross-slash"; this.hitFlash = 0; this.shake = 0; this.hitstop = 0;
       this.damageFlash = 0; this.lastBossDistance = 99;
       this.transitionStarted = false;
       this.cutscene = null;
@@ -476,6 +476,7 @@
       this.dodgeTimer = Math.max(0, this.dodgeTimer - dt);
       this.dodgeCooldown = Math.max(0, this.dodgeCooldown - dt);
       this.parryFlash = Math.max(0, this.parryFlash - dt);
+      this.slashFlash = Math.max(0, this.slashFlash - dt);
       this.hitFlash = Math.max(0, this.hitFlash - dt);
       this.shake = Math.max(0, this.shake - dt);
       this.comboTimer = Math.max(0, this.comboTimer - dt);
@@ -540,6 +541,8 @@
       } else if (this.boss.phase === "telegraph") {
         this.boss.telegraph -= dt;
         if (this.boss.telegraph <= 0) {
+          this.slashFlash = 0.28;
+          this.slashStyle = this.boss.attackStyle;
           if (this.dodgeTimer > 0 || this.distanceTo(this.boss.x, this.boss.z) > 3.6) {
             this.gameFeel.popup("DODGE BERHASIL!", 480, 300, { color: "#b8f6ff" });
             this.audio?.playSFX("revi_dodge");
@@ -895,6 +898,11 @@
       ctx.fillRect(-17, -86, 34, 6);
       ctx.strokeStyle = "#d6ae6c"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(-12, -84, 5, Math.PI, TAU); ctx.stroke();
       ctx.fillStyle = "#27232a"; ctx.beginPath(); ctx.arc(-5, -70, 1.8, 0, TAU); ctx.arc(5, -70, 1.8, 0, TAU); ctx.fill();
+      const allyPunch = this.attackAnim > 0 ? (1 - this.attackAnim / 0.23) : 0;
+      ctx.strokeStyle = "#9b633c"; ctx.lineWidth = 11; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(18, -43); ctx.lineTo(29 + allyPunch * 24, -33 - allyPunch * 12); ctx.stroke();
+      ctx.fillStyle = "#d9a17c"; ctx.beginPath();
+      ctx.ellipse(31 + allyPunch * 24, -33 - allyPunch * 12, 9, 8, -0.3, 0, TAU); ctx.fill();
       ctx.fillStyle = "#fff2da"; ctx.font = "800 9px sans-serif"; ctx.textAlign = "center"; ctx.fillText("AAN JAWA", 0, 24);
       ctx.restore();
     }
@@ -952,6 +960,23 @@
         ctx.stroke(); ctx.shadowBlur = 0;
         ctx.fillStyle = "#fff1fb"; ctx.font = "900 18px sans-serif"; ctx.textAlign = "center";
         ctx.fillText(imminent ? "KILATAN! TANGKIS / DODGE SEKARANG!" : "REVI MENYIAPKAN TEBASAN...", cx, 92);
+        ctx.restore();
+      } else if (this.slashFlash > 0) {
+        const power = clamp(this.slashFlash / 0.28, 0, 1);
+        ctx.save();
+        ctx.globalAlpha = power;
+        ctx.strokeStyle = "#fff4ff"; ctx.lineWidth = 12;
+        ctx.shadowColor = "#ff59c5"; ctx.shadowBlur = 24;
+        ctx.beginPath();
+        if (this.slashStyle === "cross-slash") {
+          ctx.moveTo(w * 0.22, h * 0.24); ctx.quadraticCurveTo(w * 0.52, h * 0.44, w * 0.82, h * 0.75);
+          ctx.moveTo(w * 0.78, h * 0.24); ctx.quadraticCurveTo(w * 0.48, h * 0.44, w * 0.18, h * 0.75);
+        } else {
+          ctx.moveTo(w * 0.64, h * 0.13); ctx.quadraticCurveTo(w * 0.48, h * 0.45, w * 0.36, h * 0.86);
+        }
+        ctx.stroke();
+        ctx.strokeStyle = "#ff78d1"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(w * 0.15, h * 0.18); ctx.lineTo(w * 0.86, h * 0.84); ctx.stroke();
         ctx.restore();
       } else if (this.parryFlash > 0) {
         ctx.fillStyle = "rgba(238,249,255," + (this.parryFlash * 0.55) + ")";
