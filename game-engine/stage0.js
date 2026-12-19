@@ -124,7 +124,7 @@
       this.scope.listen(this.target,"pointerdown",e=>{this.pointer.down=true;this.pointer.x=e.clientX;this.pointer.y=e.clientY;this.pointer.originX=e.clientX;this.pointer.originY=e.clientY;this.pointer.axisX=0;this.pointer.axisY=0;});
       this.scope.listen(this.target,"pointermove",e=>{this.pointer.dx=e.clientX-this.pointer.x;this.pointer.dy=e.clientY-this.pointer.y;if(this.pointer.down){this.pointer.axisX=clamp((e.clientX-this.pointer.originX)/72,-1,1);this.pointer.axisY=clamp((e.clientY-this.pointer.originY)/72,-1,1);}this.pointer.x=e.clientX;this.pointer.y=e.clientY;});
       this.scope.listen(this.target,"pointerup",()=>{this.pointer.down=false;this.pointer.axisX=0;this.pointer.axisY=0;});
-      this.scope.listen(this.target,"pointercancel",()=>{this.pointer.down=false;});
+      this.scope.listen(this.target,"pointercancel",()=>{this.pointer.down=false;this.pointer.axisX=0;this.pointer.axisY=0;});
     }
     isDown(...codes){return codes.some(c=>this.keys.has(c));}
     consume(...codes){const i=this.buffer.findIndex(v=>codes.includes(v.code));if(i<0)return false;this.buffer.splice(i,1);return true;}
