@@ -131,6 +131,7 @@
 <script src="game-engine/controls.js"></script>
 <script src="game-engine/aan-jawa.js"></script>
 <script src="game-engine/audio.js"></script>
+<script src="game-engine/bab2.js"></script>
 <script>
 (() => {
   // =====================================================================
@@ -1620,6 +1621,7 @@
     handleInput(input) { if (input.consume("Space","Enter")) doJumpOrAdvance(); }
   }
   stage0Manager.register("BAB_1", LegacyBab1Scene);
+  stage0Manager.register("BAB_2", Stage0.Bab2Scene);
   window.ArsyadStageManager = stage0Manager;
   window.ArsyadGameFeel = stage0Feel;
   window.ArsyadInput = stage0Input;
@@ -1908,7 +1910,7 @@
       };
       stage0DebugMode = true;
       stage0Manager.transitionTo("BAB_2", {
-        duration: 420,
+        duration: 0,
         context: {
           gameState: game,
           chapterHandoff: game.chapterHandoff,
@@ -4162,7 +4164,7 @@
   function gameLoop(now) {
     const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000.0));
     lastTime = now;
-    if (stage0DebugMode) { stage0Manager.update(dt); stage0Manager.render(ctx); stage0Input.endFrame(); }
+    if (stage0DebugMode) { if (stage0Manager.currentState !== "BAB_1") stage0Manager.handleInput(stage0Input); stage0Manager.update(dt); stage0Manager.render(ctx); stage0Input.endFrame(); }
     else { const simDt=stage0Feel.step(dt); if(simDt>0) update(simDt,now); const shake=stage0Feel.shakeOffset(); ctx.save(); ctx.translate(shake.x,shake.y); render(now); ctx.restore(); stage0Feel.render2D(ctx); stage0Cutscene.update(dt); }
     requestAnimationFrame(gameLoop);
   }
