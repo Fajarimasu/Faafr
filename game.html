@@ -1629,6 +1629,11 @@
   window.ArsyadCutscene = stage0Cutscene;
   window.ArsyadCinematicCamera = stage1CinematicCamera;
   stage0Manager.onTransition = () => { stage0Feel.clear(); stage0Cutscene.cancel(); };
+  aanAscensionTrigger = new Stage0.UniversalTrigger({
+    contains: state => state?.state === "STORY_ALLY" && state.story_idx >= state.story_list.length,
+    onEnter: () => startAanAscensionCutscene()
+  });
+  window.ArsyadAanAscensionTrigger = aanAscensionTrigger;
   const stagePanel = document.getElementById("stage0-debug");
   const stageToggle = document.getElementById("stage0-toggle");
   const stageSelect = document.getElementById("stage0-select");
@@ -1851,6 +1856,124 @@
       game = buildInitialState("GARUT");
       game.state = "MAIN_MENU";
     }
+  }
+
+
+  function startAanAscensionCutscene() {
+    if (game.aanAscensionTriggered || !game.hasJoinedAanJawa || !game.aanJawaInstance) return false;
+    game.aanAscensionTriggered = true;
+    game.aanAscensionTransitioning = false;
+    game.state = "AAN_ASCENSION_CUTSCENE";
+    game.env_mode = "ERUPTION";
+    game.cutscene_timer = 0.0;
+    game.shake_timer = 70;
+    game.player_y = 0.0;
+    game.vel_y = 0.0;
+    game.jump_count = 0;
+    game.lane_idx = 1;
+    game.mount_mode = "NONE";
+    game.entities = game.entities.filter(entity => entity.kind !== "aan_jawa" && entity.kind !== "domba_raja");
+    const companion = aanJawaGuard.ensure(game, { x: -52.0, y: 0.0, z: PLAYER_Z + 12.0 });
+    companion.glow = true;
+
+    stage0Feel.clear();
+    stage1CinematicCamera.position.x = 0;
+    stage1CinematicCamera.position.y = 0;
+    stage1CinematicCamera.position.z = 0;
+    stage1CinematicCamera.zoom = 1;
+    stage0Cutscene.slowMo = 1;
+    audio.unlock();
+    audio.playSFX("erupt");
+
+    stage0Cutscene.onComplete = () => {
+      if (game.state !== "AAN_ASCENSION_CUTSCENE" || game.aanAscensionTransitioning) return;
+      game.aanAscensionTransitioning = true;
+      game.env_mode = "SKY";
+      game.player_y = 260.0;
+      game.aanJawaInstance.y = game.player_y;
+      game.aanJawaInstance.glow = false;
+      aanJawaGuard.ensure(game, { x: game.player_x - 52.0, y: game.player_y, z: PLAYER_Z + 12.0 });
+      stage0DebugMode = true;
+      stage0Manager.transitionTo("BAB_2", { duration: 420 });
+    };
+
+    stage0Cutscene.play([
+      {
+        at: 0.0, duration: 0.2,
+        camera: { x: 0, y: 0, z: 0, zoom: 1, shake: 1.5 },
+        subtitle: "BATU TERLARANG TERBELAH",
+        subtitleDuration: 1.15,
+        run: () => {
+          stage0Feel.cameraShake(9, 0.95);
+          stage0Feel.hitFlash(0.13);
+          stage0Feel.burst(WIDTH / 2, HEIGHT * 0.82, 42, "#ff8b3d", 190);
+          spawnParticles(0, 20, 250, 34, [ORANGE, RED, GOLD, WHITE], [5, 17], 10, 15);
+        }
+      },
+      {
+        at: 0.75, duration: 0.2,
+        camera: { x: 7, y: -3, z: 0, zoom: 1.08, shake: 2.2 },
+        subtitle: "LETUSAN ENERGI MENGGUNCANG TANAH GARUT",
+        subtitleDuration: 1.3,
+        run: () => {
+          game.shake_timer = 48;
+          stage0Feel.cameraShake(12, 0.75);
+          stage0Feel.burst(WIDTH / 2, HEIGHT * 0.72, 30, "#ffcc66", 230);
+          spawnParticles(-25, 34, 225, 28, [RED, ORANGE, GOLD], [7, 18], 13, 17);
+        }
+      },
+      {
+        at: 1.85, duration: 0.2,
+        camera: { x: -5, y: -10, z: 0, zoom: 1.16, shake: 1.2 },
+        subtitle: "SEGEL KUNO MENYALA — CAHAYA EMAS MEMBELAH LANGIT",
+        subtitleDuration: 1.55,
+        run: () => {
+          stage0Feel.cameraShake(7, 0.7);
+          stage0Feel.burst(WIDTH / 2, HEIGHT * 0.66, 48, "#ffe27a", 260);
+          spawnParticles(0, 90, 230, 42, [GOLD, CYAN_GLOW, WHITE], [5, 19], 17, 12);
+          audio.playTrack("bgm_aan_ascent");
+        }
+      },
+      {
+        at: 2.75, duration: 0.2,
+        camera: { x: 0, y: -18, z: 0, zoom: 1.22, shake: 0.45 },
+        subtitle: "JALUR LANGIT TERBUKA!",
+        subtitleDuration: 1.2,
+        run: () => {
+          game.env_mode = "SKY";
+          audio.playSFX("ascend");
+          stage0Feel.hitFlash(0.18);
+          stage0Feel.cameraShake(5, 0.6);
+          stage0Feel.burst(WIDTH / 2, HEIGHT * 0.4, 54, "#fff0a3", 300);
+        }
+      },
+      {
+        at: 3.45, duration: 0.2,
+        camera: { x: 0, y: -38, z: 0, zoom: 1.34, shake: 0.18 },
+        subtitle: "ARSYAD DAN AAN JAWA MELAJU MENEMBUS AWAN",
+        subtitleDuration: 2.0,
+        run: () => {
+          game.scroll_z += 120;
+          spawnParticles(0, 135, PLAYER_Z + 18, 36, [WHITE, CYAN_GLOW, GOLD], [4, 16], 22, 10);
+        }
+      },
+      {
+        at: 5.45, duration: 0.2,
+        camera: { x: 0, y: -22, z: 0, zoom: 1.16, shake: 0.05 },
+        subtitle: "DUA PENDEKAR, SATU PERJALANAN — MENUJU CAKRAWALA",
+        subtitleDuration: 1.7,
+        run: () => {
+          stage0Feel.burst(WIDTH / 2, HEIGHT * 0.28, 26, "#fff4bd", 150);
+        }
+      },
+      {
+        at: 7.15, duration: 0.55,
+        camera: { x: 0, y: 0, z: 0, zoom: 1.0, shake: 0 },
+        subtitle: "PETUALANGAN MENUJU NEGERI DI ATAS AWAN DIMULAI",
+        subtitleDuration: 1.0
+      }
+    ]);
+    return true;
   }
 
   function advanceStoryOrCutscene() {
