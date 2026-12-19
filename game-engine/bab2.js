@@ -11,6 +11,7 @@
   class Bab2Scene extends NS.BaseScene {
     constructor(context = {}) {
       super(context);
+      this.manager = context.manager || null;
       this.width = 960;
       this.height = 560;
       this.groundY = 414;
