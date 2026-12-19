@@ -837,9 +837,9 @@
       const collapse = this.phase === "cutscene" ? this.platformCollapse : 0;
       const split = this.phase === "cutscene" ? this.skyCrack : 0;
       const gap = collapse * 210;
+      const centerGap = 5 + split * 58 + collapse * 108;
       const leftEdge = 54 - gap * 0.65;
       const rightEdge = w - 54 + gap * 0.65;
-      const centerGap = 5 + gap;
       const platformY = this.groundY + 28;
       this.drawCloudShape(ctx, w * 0.5, platformY + 48, 5.9, 0.94);
       ctx.save();
@@ -891,6 +891,26 @@
       ctx.stroke();
       for (let i = 0; i < 9; i++) {
         this.drawCloudShape(ctx, 90 + i * 98, this.groundY + 43 + Math.sin(this.elapsed * 1.2 + i) * 5, 0.82 + (i % 3) * 0.1, 0.9);
+      }
+      if (split > 0 || collapse > 0) {
+        const fissureWidth = centerGap * 1.65;
+        ctx.fillStyle = "rgba(17,43,75," + (0.62 + split * 0.28) + ")";
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5 - fissureWidth * 0.5, this.groundY - 26);
+        ctx.lineTo(w * 0.5 + fissureWidth * 0.5, this.groundY - 26);
+        ctx.lineTo(w * 0.5 + fissureWidth * 0.72, this.groundY + 58);
+        ctx.lineTo(w * 0.5 - fissureWidth * 0.72, this.groundY + 58);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(207,248,255," + (0.25 + split * 0.65) + ")";
+        ctx.lineWidth = 2 + split * 2;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5, this.groundY - 24);
+        ctx.lineTo(w * 0.5 - 13, this.groundY - 5);
+        ctx.lineTo(w * 0.5 + 10, this.groundY + 12);
+        ctx.lineTo(w * 0.5 - 7, this.groundY + 30);
+        ctx.lineTo(w * 0.5 + 4, this.groundY + 48);
+        ctx.stroke();
       }
 
       if (this.phase === "cutscene" && split > 0) {
