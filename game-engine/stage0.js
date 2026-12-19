@@ -38,8 +38,8 @@
   }
 
   class GameStateManager {
-    constructor({overlay, onSceneChange} = {}) {
-      this.overlay = overlay || null; this.onSceneChange = onSceneChange || (()=>{});
+    constructor({overlay, onSceneChange, input = null, onTransition = null} = {}) {
+      this.overlay = overlay || null; this.onSceneChange = onSceneChange || (()=>{}); this.input=input; this.onTransition=onTransition || (()=>{});
       this.registry = new Map(); this.currentState = null; this.currentScene = null;
       this.transitioning = false; this.transitionToken = 0; this.disposed = false;
       this.context = {}; this.registerMany(SCENE_STATES, PlaceholderScene);
@@ -66,6 +66,7 @@
         await new Promise(resolve => setTimeout(resolve, duration));
         if (token !== this.transitionToken) return false;
         this.currentScene?.dispose(); this.currentScene = null;
+        this.input?.reset(); this.onTransition();
         this.context = {...this.context, ...context};
         await this.#mount(nextState);
         if (fade) { fade.style.opacity = "0"; await new Promise(resolve => setTimeout(resolve, duration)); fade.hidden = true; }
@@ -144,7 +145,8 @@
     update(dt){if(!this.playing)return;this.time+=dt*this.slowMo;for(const e of this.timeline){if(!e.done&&this.time>=e.at){e.done=true;e.run?.(this);if(e.subtitle&&this.subtitle){this.subtitle.textContent=e.subtitle;this.subtitle.hidden=false;this.subtitleUntil=this.time+(e.subtitleDuration||3);}if(e.slowMo)this.slowMo=e.slowMo;}}this.#updateCamera();if(this.subtitle&&this.time>=this.subtitleUntil)this.subtitle.hidden=true;if(this.time>=this.duration)this.finish();}
     #updateCamera(){const frames=this.timeline.filter(e=>e.camera);if(!frames.length)return;let a=frames[0],b=frames[frames.length-1];for(let i=0;i<frames.length-1;i++){if(this.time>=frames[i].at&&this.time<=frames[i+1].at){a=frames[i];b=frames[i+1];break;}if(this.time<frames[0].at){a=frames[0];b=a;break;}}const span=Math.max(.001,b.at-a.at),t=clamp((this.time-a.at)/span,0,1),lerp=(k,d)=>((a.camera[k]??d)+((b.camera[k]??d)-(a.camera[k]??d))*t);this.cameraState={x:lerp("x",0),y:lerp("y",0),z:lerp("z",0),zoom:lerp("zoom",1),shake:lerp("shake",0)};if(this.camera){if(this.camera.position){this.camera.position.x=this.cameraState.x;this.camera.position.y=this.cameraState.y;this.camera.position.z=this.cameraState.z;}if("zoom" in this.camera)this.camera.zoom=this.cameraState.zoom;this.camera.updateProjectionMatrix?.();if(this.cameraState.shake){this.camera.position.x+=(Math.random()-.5)*this.cameraState.shake;this.camera.position.y+=(Math.random()-.5)*this.cameraState.shake;}}}
     finish(){if(!this.playing)return;this.playing=false;if(this.skipButton)this.skipButton.hidden=true;if(this.subtitle)this.subtitle.hidden=true;this.onComplete();}
-    dispose(){this.skipButton?.removeEventListener("click",this.skipHandler);this.playing=false;}
+    cancel(){this.playing=false;if(this.skipButton)this.skipButton.hidden=true;if(this.subtitle)this.subtitle.hidden=true;}
+    dispose(){this.skipButton?.removeEventListener("click",this.skipHandler);this.cancel();}
   }
 
   class DynamicControlManager {
