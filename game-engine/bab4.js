@@ -227,6 +227,15 @@
       this.scope.listen(guard, "lostpointercapture", guardUp);
       this.scope.listen(window, "pointerup", guardUp);
       this.scope.listen(window, "pointercancel", guardUp);
+      const retry = document.createElement("div");
+      retry.className = "bab4-retry-panel";
+      retry.innerHTML = "<strong>REVI MENGUASAI ARENA</strong><span>Arsyad dan Aan perlu menyusun serangan lagi.</span>";
+      const retryButton = document.createElement("button");
+      retryButton.type = "button"; retryButton.className = "bab4-retry-button";
+      retryButton.textContent = "ULANGI DUEL";
+      retry.appendChild(retryButton); root.appendChild(retry);
+      this.scope.listen(retryButton, "click", () => this.restart());
+      this.retryPanel = retry;
       this.scope.add(() => root.remove());
       document.getElementById("game-wrapper")?.appendChild(root);
       this.mobileControls = root;
@@ -353,7 +362,11 @@
     }
 
     handleInput(input) {
-      if (this.phase === "cutscene" || this.phase === "defeated" || this.phase === "gameover") return;
+      if (this.phase === "gameover") {
+        if (input.consume("Enter", "Space")) this.restart();
+        return;
+      }
+      if (this.phase === "cutscene" || this.phase === "defeated") return;
       const left = this.isWalkKey(input, "KeyA");
       const right = this.isWalkKey(input, "KeyD");
       const forward = this.isWalkKey(input, "KeyW", "ArrowUp");
@@ -471,6 +484,7 @@
       if (this.phase === "fight" && simDt > 0) this.updateBoss(simDt);
       if (this.phase === "cutscene") this.cutscene?.update(dt);
       if (this.phase === "gameover") this.damageFlash = Math.max(0, this.damageFlash - dt);
+      this.retryPanel?.classList.toggle("visible", this.phase === "gameover");
       this.attackCooldown = Math.max(0, this.attackCooldown - dt);
       this.attackAnim = Math.max(0, this.attackAnim - dt);
       this.dodgeTimer = Math.max(0, this.dodgeTimer - dt);
