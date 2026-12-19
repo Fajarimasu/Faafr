@@ -1,0 +1,300 @@
+/* Procedural Web Audio synthesizer: one shared context, master limiter and BGM crossfade. */
+(() => { "use strict";
+  class ModernAudioEngine {
+    constructor() {
+      this.ctx = null;
+      this.masterGain = null;
+      this.compressor = null;
+      this.bgmGain = null;
+      this.muted = false;
+      this.currentTrack = null;
+      this.timerId = null;
+      this.step = 0;
+      this.tracks = {
+        bgm_garut: {
+          tempo: 132, wave: "triangle", bassWave: "sine",
+          lead: [392, 440, 523.25, 587.33, 659.25, 587.33, 523.25, 440, 392, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 440],
+          bass: [130.81, 130.81, 196.0, 196.0, 164.81, 164.81, 196.0, 146.83],
+        },
+        bgm_boss_aan: {
+          tempo: 158, wave: "sawtooth", bassWave: "square",
+          lead: [220, 261.63, 293.66, 329.63, 293.66, 261.63, 220, 196, 220, 329.63, 392, 329.63, 293.66, 261.63, 220, 164.81],
+          bass: [110.0, 110.0, 82.41, 82.41, 98.0, 98.0, 82.41, 110.0],
+        },
+        bgm_sky_fikrul: {
+          tempo: 165, wave: "triangle", bassWave: "sawtooth",
+          lead: [329.63, 493.88, 659.25, 587.33, 493.88, 440.0, 493.88, 587.33, 659.25, 783.99, 659.25, 587.33, 493.88, 440.0, 392.0, 493.88],
+          bass: [164.81, 164.81, 130.81, 130.81, 146.83, 146.83, 196.0, 146.83],
+        },
+        bgm_cimahi: {
+          tempo: 146, wave: "triangle", bassWave: "sine",
+          lead: [293.66, 329.63, 349.23, 440.0, 415.3, 349.23, 329.63, 293.66, 293.66, 440.0, 523.25, 493.88, 440.0, 349.23, 329.63, 261.63],
+          bass: [146.83, 110.0, 146.83, 110.0, 130.81, 98.0, 146.83, 110.0],
+        },
+        bgm_boss_maglev: {
+          tempo: 178, wave: "square", bassWave: "sawtooth",
+          lead: [196.0, 392.0, 233.08, 466.16, 261.63, 523.25, 246.94, 493.88, 196.0, 392.0, 293.66, 587.33, 261.63, 233.08, 196.0, 174.61],
+          bass: [98.0, 98.0, 116.54, 116.54, 130.81, 130.81, 98.0, 87.31],
+        },
+        bgm_china_alif: {
+          tempo: 156, wave: "sine", bassWave: "triangle",
+          lead: [523.25, 587.33, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 523.25, 659.25, 587.33, 440.0, 392.0, 440.0, 523.25, 587.33],
+          bass: [130.81, 196.0, 130.81, 196.0, 110.0, 164.81, 130.81, 196.0],
+        },
+      };
+    }
+
+    unlock() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.78;
+          this.compressor = this.ctx.createDynamicsCompressor();
+          this.compressor.threshold.value = -7;
+          this.compressor.knee.value = 10;
+          this.compressor.ratio.value = 10;
+          this.compressor.attack.value = 0.003;
+          this.compressor.release.value = 0.18;
+          this.masterGain.connect(this.compressor);
+          this.compressor.connect(this.ctx.destination);
+          this.bgmGain = this.ctx.createGain();
+          this.bgmGain.gain.value = 0.0001;
+          this.bgmGain.connect(this.masterGain);
+        }
+      }
+      if (this.ctx && this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
+    toggleMute() {
+      this.muted = !this.muted;
+      if (this.masterGain && this.ctx) this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.78, this.ctx.currentTime, 0.025);
+      return this.muted;
+    }
+
+    playTone(freq, dur, type = "sine", vol = 0.14, delay = 0, endFreq = null, bus = this.masterGain) {
+      if (this.muted) return;
+      this.unlock();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+      }
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(gain);
+      gain.connect(bus || this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    playNoise(dur, vol = 0.14, delay = 0, filterFreq = 900, bus = this.masterGain) {
+      if (this.muted) return;
+      this.unlock();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const sampleRate = this.ctx.sampleRate;
+      const len = Math.floor(sampleRate * dur);
+      const buffer = this.ctx.createBuffer(1, len, sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      }
+      const src = this.ctx.createBufferSource();
+      src.buffer = buffer;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(filterFreq, now);
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(bus || this.ctx.destination);
+      src.start(now);
+    }
+
+    playMaluVoice() {
+      if (this.muted) return;
+      this.unlock();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const carrier = this.ctx.createOscillator();
+      const f1 = this.ctx.createBiquadFilter();
+      const f2 = this.ctx.createBiquadFilter();
+      const gain = this.ctx.createGain();
+
+      carrier.type = "sawtooth";
+      carrier.frequency.setValueAtTime(155, now);
+      carrier.frequency.linearRampToValueAtTime(192, now + 0.14);
+      carrier.frequency.setValueAtTime(185, now + 0.20);
+      carrier.frequency.linearRampToValueAtTime(132, now + 0.42);
+
+      f1.type = "bandpass"; f1.Q.value = 4.5;
+      f1.frequency.setValueAtTime(360, now);
+      f1.frequency.linearRampToValueAtTime(760, now + 0.16);
+      f1.frequency.linearRampToValueAtTime(320, now + 0.38);
+
+      f2.type = "bandpass"; f2.Q.value = 5.0;
+      f2.frequency.setValueAtTime(950, now);
+      f2.frequency.linearRampToValueAtTime(1280, now + 0.16);
+      f2.frequency.linearRampToValueAtTime(820, now + 0.38);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.24, now + 0.04);
+      gain.gain.setValueAtTime(0.22, now + 0.30);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.43);
+
+      carrier.connect(f1);
+      carrier.connect(f2);
+      f1.connect(gain);
+      f2.connect(gain);
+      gain.connect(this.masterGain || this.ctx.destination);
+      carrier.start(now);
+      carrier.stop(now + 0.45);
+    }
+
+    playSFX(name) {
+      switch (name) {
+        case "ui":
+          this.playTone(620, 0.05, "sine", 0.12, 0);
+          this.playTone(880, 0.08, "sine", 0.12, 0.04);
+          break;
+        case "jump":
+          this.playTone(290, 0.08, "triangle", 0.15, 0, 520);
+          break;
+        case "lane":
+          this.playTone(360, 0.045, "sine", 0.10, 0);
+          break;
+        case "collect":
+          this.playTone(587.33, 0.06, "sine", 0.14, 0);
+          this.playTone(880, 0.13, "triangle", 0.15, 0.05);
+          break;
+        case "sheep":
+          this.playTone(330, 0.07, "triangle", 0.15, 0);
+          this.playTone(415, 0.07, "triangle", 0.15, 0.07);
+          this.playTone(523.25, 0.16, "triangle", 0.16, 0.14);
+          break;
+        case "bite":
+          this.playNoise(0.09, 0.22, 0, 650);
+          this.playTone(190, 0.08, "square", 0.15, 0.04);
+          this.playTone(580, 0.15, "sawtooth", 0.15, 0.11);
+          break;
+        case "hit":
+          this.playNoise(0.14, 0.22, 0, 320);
+          this.playTone(130, 0.18, "sawtooth", 0.18, 0, 65);
+          break;
+        case "shield":
+          this.playTone(520, 0.07, "sine", 0.15, 0);
+          this.playTone(820, 0.14, "triangle", 0.15, 0.06);
+          break;
+        case "dark":
+          this.playTone(146.83, 0.18, "sawtooth", 0.16, 0);
+          this.playTone(110.0, 0.22, "sawtooth", 0.16, 0.16);
+          this.playTone(73.42, 0.34, "sawtooth", 0.18, 0.36);
+          break;
+        case "keris":
+          this.playTone(840, 0.15, "sine", 0.12, 0, 310);
+          break;
+        case "erupt":
+          this.playNoise(0.55, 0.24, 0, 180);
+          this.playTone(130, 0.60, "sawtooth", 0.18, 0, 42);
+          break;
+        case "ascend":
+          this.playTone(260, 0.65, "triangle", 0.15, 0, 880);
+          this.playTone(1046.5, 0.35, "sine", 0.14, 0.62);
+          break;
+        case "karate":
+          this.playNoise(0.07, 0.18, 0, 1100);
+          this.playTone(240, 0.08, "square", 0.13, 0, 120);
+          break;
+        case "judan":
+          this.playTone(660, 0.18, "triangle", 0.13, 0, 280);
+          break;
+        case "collapse":
+          this.playNoise(0.60, 0.24, 0, 240);
+          this.playTone(220, 0.50, "sawtooth", 0.16, 0, 55);
+          break;
+        case "fusion":
+          this.playTone(180, 0.50, "sawtooth", 0.15, 0, 740);
+          this.playTone(523.25, 0.28, "triangle", 0.15, 0.48);
+          break;
+        case "magnet":
+          this.playTone(160, 0.28, "square", 0.12, 0, 420);
+          break;
+        case "hand":
+          this.playTone(95, 0.55, "sawtooth", 0.16, 0, 340);
+          this.playTone(523.25, 0.35, "sine", 0.14, 0.52);
+          break;
+        case "camera":
+          this.playNoise(0.06, 0.18, 0, 2400);
+          this.playTone(1400, 0.05, "square", 0.12, 0.04);
+          this.playTone(1046.5, 0.16, "sine", 0.14, 0.09);
+          break;
+        case "entrance":
+          this.playTone(392.0, 0.11, "triangle", 0.16, 0);
+          this.playTone(523.25, 0.11, "triangle", 0.16, 0.08);
+          this.playTone(659.25, 0.13, "triangle", 0.17, 0.16);
+          this.playTone(1046.5, 0.34, "sine", 0.18, 0.25);
+          this.playNoise(0.18, 0.12, 0.05, 1800);
+          break;
+        case "win":
+          this.playTone(523.25, 0.10, "triangle", 0.16, 0);
+          this.playTone(659.25, 0.10, "triangle", 0.16, 0.10);
+          this.playTone(783.99, 0.10, "triangle", 0.16, 0.20);
+          this.playTone(1046.5, 0.32, "triangle", 0.18, 0.30);
+          break;
+        case "malu":
+          this.playMaluVoice();
+          break;
+      }
+    }
+
+    playTrack(trackName) {
+      if (this.currentTrack === trackName) return;
+      this.unlock();
+      this.currentTrack = trackName;
+      if (this.timerId) {
+        clearInterval(this.timerId);
+        this.timerId = null;
+      }
+      const tr = this.tracks[trackName];
+      if (!tr) return;
+      if (this.ctx && this.masterGain) {
+        const previousBus = this.bgmGain;
+        const nextBus = this.ctx.createGain();
+        nextBus.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+        nextBus.connect(this.masterGain);
+        nextBus.gain.exponentialRampToValueAtTime(0.58, this.ctx.currentTime + 0.42);
+        if (previousBus && previousBus !== nextBus) {
+          previousBus.gain.cancelScheduledValues(this.ctx.currentTime);
+          previousBus.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.09);
+          setTimeout(() => { try { previousBus.disconnect(); } catch (_) {} }, 700);
+        }
+        this.bgmGain = nextBus;
+      }
+      this.step = 0;
+      const beatMs = (60 / tr.tempo) * 500;
+      this.timerId = setInterval(() => {
+        if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+        const idx = this.step % tr.lead.length;
+        const fLead = tr.lead[idx];
+        const fBass = tr.bass[idx % tr.bass.length];
+        const dur = (beatMs / 1000) * 0.85;
+        if (fLead > 0) this.playTone(fLead, dur, tr.wave, 0.048, 0, null, this.bgmGain);
+        if (fBass > 0 && idx % 2 === 0) this.playTone(fBass, dur * 1.4, tr.bassWave, 0.055, 0, null, this.bgmGain);
+        if (idx % 4 === 2) this.playNoise(0.035, 0.025, 0, 3200, this.bgmGain);
+        this.step++;
+      }, beatMs);
+    }
+  }
+window.ArsyadAudio = new ModernAudioEngine();
+})();
