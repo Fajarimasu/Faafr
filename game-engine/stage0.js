@@ -114,20 +114,21 @@
 
   class InputManager {
     constructor(target = window) {
-      this.keys=new Set(); this.pressed=new Set(); this.buffer=[]; this.pointer={x:0,y:0,down:false,dx:0,dy:0};
+      this.keys=new Set(); this.pressed=new Set(); this.buffer=[]; this.pointer={x:0,y:0,down:false,dx:0,dy:0,originX:0,originY:0,axisX:0,axisY:0};
       this.scope=new ResourceScope(); this.target=target; this.#bind();
     }
     #bind() {
       this.scope.listen(this.target,"keydown",e=>{if(!this.keys.has(e.code)){this.pressed.add(e.code);this.buffer.push({code:e.code,time:now()});}this.keys.add(e.code);});
       this.scope.listen(this.target,"keyup",e=>this.keys.delete(e.code));
       this.scope.listen(this.target,"blur",()=>this.reset());
-      this.scope.listen(this.target,"pointerdown",e=>{this.pointer.down=true;this.pointer.x=e.clientX;this.pointer.y=e.clientY;});
-      this.scope.listen(this.target,"pointermove",e=>{this.pointer.dx=e.clientX-this.pointer.x;this.pointer.dy=e.clientY-this.pointer.y;this.pointer.x=e.clientX;this.pointer.y=e.clientY;});
-      this.scope.listen(this.target,"pointerup",()=>{this.pointer.down=false;});
+      this.scope.listen(this.target,"pointerdown",e=>{this.pointer.down=true;this.pointer.x=e.clientX;this.pointer.y=e.clientY;this.pointer.originX=e.clientX;this.pointer.originY=e.clientY;this.pointer.axisX=0;this.pointer.axisY=0;});
+      this.scope.listen(this.target,"pointermove",e=>{this.pointer.dx=e.clientX-this.pointer.x;this.pointer.dy=e.clientY-this.pointer.y;if(this.pointer.down){this.pointer.axisX=clamp((e.clientX-this.pointer.originX)/72,-1,1);this.pointer.axisY=clamp((e.clientY-this.pointer.originY)/72,-1,1);}this.pointer.x=e.clientX;this.pointer.y=e.clientY;});
+      this.scope.listen(this.target,"pointerup",()=>{this.pointer.down=false;this.pointer.axisX=0;this.pointer.axisY=0;});
       this.scope.listen(this.target,"pointercancel",()=>{this.pointer.down=false;});
     }
     isDown(...codes){return codes.some(c=>this.keys.has(c));}
     consume(...codes){const i=this.buffer.findIndex(v=>codes.includes(v.code));if(i<0)return false;this.buffer.splice(i,1);return true;}
+    getAxis(){return {x:this.pointer.axisX,y:this.pointer.axisY};}
     endFrame(){this.pressed.clear();this.pointer.dx=0;this.pointer.dy=0;const cutoff=now()-250;this.buffer=this.buffer.filter(v=>v.time>=cutoff);}
     reset(){this.keys.clear();this.pressed.clear();this.buffer.length=0;this.pointer.down=false;}
     dispose(){this.reset();this.scope.dispose();}
