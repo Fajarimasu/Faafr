@@ -797,8 +797,8 @@
       [x, y + 28, z, 32, 6, 20, sabuk],
       [x - 20, arm_l_y, z - swing * 0.5, 9, 21, 10, pangsi],
       [x + 20, arm_r_y, z + swing * 0.5 + punch_reach, 9, 18, 12 + punch_reach * 0.5, pangsi],
-      [x - 20, arm_l_y + (-5), z - swing * 0.5, 8, 6, 9, fotbar ? GOLD : skin],
-      [x + 20, arm_r_y + (0), z + swing * 0.5 + punch_reach + (fotbar ? 0 : 6), 10, 9, 10, (punch_timer > 0) ? GOLD : skin, punch_timer > 0 ? GOLD : null],
+      [x - 20, arm_l_y + (-5), z - swing * 0.5, 8, 6, 9, skin],
+      [x + 20, arm_r_y + (0), z + swing * 0.5 + punch_reach + (6), 10, 9, 10, (punch_timer > 0) ? GOLD : skin, punch_timer > 0 ? GOLD : null],
       [x, y + 53, z, 24, 21, 22, skin],
       [x, y + 66, z, 26, 9, 24, iket],
       [x, y + 74, z + 3, 12, 6, 12, iket],
@@ -2720,7 +2720,7 @@
           { kind: "aan_jawa", x: -52.0, y: 0.0, z: 360.0, ally: true },
           { kind: "domba_raja", x: 58.0, y: 0.0, z: 375.0 },
         ];
-        triggerBossTransition("POST_AAN");;
+        triggerBossTransition("POST_AAN");
       }
     }
 
@@ -2833,7 +2833,7 @@
           { kind: "aan_jawa", x: -52.0, y: 0.0, z: 360.0, ally: true },
           { kind: "fikrul", x: 52.0, y: 0.0, z: 360.0, judan: true },
         ];
-        triggerBossTransition("POST_FIKRUL");;
+        triggerBossTransition("POST_FIKRUL");
       }
     }
 
@@ -2914,7 +2914,7 @@
           { kind: "aan_jawa", x: -56.0, y: 0.0, z: 365.0, ally: true },
           { kind: "nazwa", x: 56.0, y: 0.0, z: 365.0 },
         ];
-        triggerBossTransition("POST_NAZWA");;
+        triggerBossTransition("POST_NAZWA");
       }
     }
 
@@ -2974,7 +2974,7 @@
           { kind: "aan_jawa", x: -56.0, y: 0.0, z: 365.0, ally: true },
           { kind: "revi", x: 56.0, y: 0.0, z: 365.0 },
         ];
-        triggerBossTransition("POST_REVI");;
+        triggerBossTransition("POST_REVI");
       }
     }
 
@@ -3113,7 +3113,7 @@
           { kind: "raya", x: -62.0, y: 0.0, z: 365.0 },
           { kind: "revanda", x: 62.0, y: 0.0, z: 365.0 },
         ];
-        triggerBossTransition("POST_RAYA_REVANDA");;
+        triggerBossTransition("POST_RAYA_REVANDA");
       }
     }
 
@@ -3214,7 +3214,7 @@
           { kind: "fajar", x: -56.0, y: 0.0, z: 360.0 },
           { kind: "fikrul", x: 56.0, y: 0.0, z: 360.0, judan: true },
         ];
-        triggerBossTransition("POST_MAGLEV");;
+        triggerBossTransition("POST_MAGLEV");
       }
     }
 
@@ -3345,7 +3345,7 @@
           { kind: "fikrul", x: 72.0, y: 0.0, z: 365.0, judan: true },
           { kind: "hani", x: 0.0, y: 0.0, z: 405.0 },
         ];
-        triggerBossTransition("POST_HANI");;
+        triggerBossTransition("POST_HANI");
       }
     }
 
@@ -3454,7 +3454,7 @@
           { kind: "sobana", x: 85.0, y: 0.0, z: 365.0 },
           { kind: "alif", x: 0.0, y: 0.0, z: 410.0 },
         ];
-        triggerBossTransition("POST_ALIF");;
+        triggerBossTransition("POST_ALIF");
       }
     }
 
@@ -3694,7 +3694,7 @@
 
       if (!blink) {
         if (game.mount_mode === "NONE") {
-          render_queue.push([PLAYER_Z, { kind: "player", x: game.player_x, y: game.player_y, z: PLAYER_Z, fotbar: false }]);
+          render_queue.push([PLAYER_Z, { kind: "player", x: game.player_x, y: game.player_y, z: PLAYER_Z }]);
           if (game.aan_ally) {
             const ally_x = Math.max(-185.0, game.player_x - 52.0);
             render_queue.push([PLAYER_Z + 12.0, { kind: "aan_jawa", x: ally_x, y: game.player_y, z: PLAYER_Z + 12.0, ally: true, glow: game.aan_ai_attack_anim > 0 }]);
