@@ -317,6 +317,7 @@
       this.elapsed += dt;
       const simDt = this.gameFeel.step(dt);
       this.advanceClouds(dt);
+      this.updateParticles(dt);
       if (this.phase === "fight" && simDt > 0) {
         this.simTime += simDt;
         this.updateFight(simDt);
