@@ -2531,8 +2531,7 @@
       e.stopPropagation();
       fn();
     };
-    el.addEventListener("touchstart", trigger, { passive: false });
-    el.addEventListener("mousedown", trigger);
+    el.addEventListener("pointerdown", trigger);
   };
 
   bindBtn("btn-left", doMoveLeft);
@@ -4131,10 +4130,10 @@
 
   let lastTime = performance.now();
   function gameLoop(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000.0);
+    const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000.0));
     lastTime = now;
     if (stage0DebugMode) { stage0Manager.update(dt); stage0Manager.render(ctx); stage0Input.endFrame(); }
-    else { const simDt=stage0Feel.step(dt); update(simDt,now); render(now); stage0Feel.render2D(ctx); }
+    else { const simDt=stage0Feel.step(dt); update(simDt,now); const shake=stage0Feel.shakeOffset(); ctx.save(); ctx.translate(shake.x,shake.y); render(now); ctx.restore(); stage0Feel.render2D(ctx); }
     requestAnimationFrame(gameLoop);
   }
 
