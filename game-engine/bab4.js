@@ -810,7 +810,7 @@
     }
 
     drawRevi(ctx, w, h) {
-      if (this.boss.phase === "defeated" && !(this.phase === "cutscene" && this.boss.seated)) return;
+      if (this.boss.phase === "defeated" && this.phase !== "cutscene") return;
       const p = this.projectWorld(this.boss.x, this.boss.z, 1.65);
       if (!p || p.depth > 15) return;
       const distance = this.distanceTo(this.boss.x, this.boss.z);
