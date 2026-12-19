@@ -621,6 +621,28 @@
       return { x: sx, y: sy, depth, scale: this.focalLength / depth };
     }
 
+    withDepthClip(ctx, depth, left, right, draw) {
+      const start = Math.max(0, Math.floor(left / 2) * 2);
+      const end = Math.min(this.width, Math.ceil(right / 2) * 2);
+      if (end <= start) return;
+      ctx.save();
+      ctx.beginPath();
+      let visible = false;
+      for (let x = start; x < end; x += 2) {
+        const column = clamp(Math.floor((x / this.width) * this.rayDepth.length), 0, this.rayDepth.length - 1);
+        const wallDepth = this.rayDepth[column] || 32;
+        if (depth <= wallDepth + 0.035) {
+          ctx.rect(x, 0, 2, this.height);
+          visible = true;
+        }
+      }
+      if (visible) {
+        ctx.clip();
+        draw();
+      }
+      ctx.restore();
+    }
+
     render(ctx) {
       if (!ctx) return;
       const w = ctx.canvas?.width || this.width, h = ctx.canvas?.height || this.height;
@@ -689,11 +711,11 @@
 
     renderWorld(ctx, w, h) {
       this.renderSkyAndFloor(ctx, w, h);
+      this.castWalls(ctx, w, h);
       this.drawGateway(ctx, w, h, false);
       this.drawPetals(ctx, w, h);
       this.drawGateTrail(ctx, w, h);
       this.drawRevi(ctx, w, h);
-      this.castWalls(ctx, w, h);
       this.drawWorldHud(ctx, w, h);
       this.drawAimReticle(ctx, w, h);
       this.drawAanCompanion(ctx, w, h);
@@ -746,6 +768,7 @@
       if (!p) return;
       const half = p.scale * 1.08, tall = p.scale * 2.35;
       if (half < 3 || p.x + half < 0 || p.x - half > w) return;
+      this.withDepthClip(ctx, p.depth, p.x - half - 2, p.x + half + 2, () => {
       ctx.save();
       const glow = this.gate.glow + this.fx.gate;
       ctx.globalAlpha = clamp(1.05 - p.depth * 0.032, 0, 1);
@@ -778,6 +801,7 @@
       ctx.fillText("GERBANG DIMENSI", p.x, p.y + 19);
       if (shattered || this.fx.cracks > 0) this.drawPolygonCracks(ctx, w, h, this.fx.cracks);
       ctx.restore();
+      });
     }
 
     drawPetals(ctx, w, h) {
@@ -786,13 +810,15 @@
         const p = this.projectWorld(petal.x, petal.z, petal.y);
         if (!p || p.depth > 12 || p.x < -12 || p.x > w + 12) continue;
         const radius = Math.max(1.2, petal.size * p.scale * 0.42);
-        ctx.globalAlpha = clamp(1 - p.depth / 14, 0.12, 0.85);
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(petal.phase + this.elapsed * 1.7);
-        ctx.fillStyle = "#ffb6d8";
-        ctx.beginPath(); ctx.ellipse(0, 0, radius * 1.6, radius, 0.4, 0, TAU); ctx.fill();
-        ctx.restore();
+        this.withDepthClip(ctx, p.depth, p.x - radius * 1.8, p.x + radius * 1.8, () => {
+          ctx.globalAlpha = clamp(1 - p.depth / 14, 0.12, 0.85);
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(petal.phase + this.elapsed * 1.7);
+          ctx.fillStyle = "#ffb6d8";
+          ctx.beginPath(); ctx.ellipse(0, 0, radius * 1.6, radius, 0.4, 0, TAU); ctx.fill();
+          ctx.restore();
+        });
       }
       ctx.globalAlpha = 1; ctx.restore();
     }
@@ -803,11 +829,13 @@
         const p = this.projectWorld(9.5 + Math.sin(z * 0.31) * 0.24, z, 0.05);
         if (!p || p.depth > 15 || p.x < 0 || p.x > w) continue;
         const radius = clamp(p.scale * 0.034, 2, 15);
-        ctx.globalAlpha = clamp(0.86 - p.depth * 0.045, 0.1, 0.8);
-        ctx.fillStyle = "rgba(255,189,226,.72)";
-        ctx.beginPath(); ctx.ellipse(p.x, p.y, radius * 1.8, radius * 0.55, 0, 0, TAU); ctx.fill();
-        ctx.fillStyle = "#ffe8f6";
-        ctx.beginPath(); ctx.arc(p.x, p.y - radius, radius * 0.45, 0, TAU); ctx.fill();
+        this.withDepthClip(ctx, p.depth, p.x - radius * 2, p.x + radius * 2, () => {
+          ctx.globalAlpha = clamp(0.86 - p.depth * 0.045, 0.1, 0.8);
+          ctx.fillStyle = "rgba(255,189,226,.72)";
+          ctx.beginPath(); ctx.ellipse(p.x, p.y, radius * 1.8, radius * 0.55, 0, 0, TAU); ctx.fill();
+          ctx.fillStyle = "#ffe8f6";
+          ctx.beginPath(); ctx.arc(p.x, p.y - radius, radius * 0.45, 0, TAU); ctx.fill();
+        });
       }
       ctx.globalAlpha = 1;
       ctx.restore();
@@ -834,6 +862,7 @@
       const size = clamp(p.scale * 0.56, 10, h * 1.25);
       const bodyH = size * 1.9;
       const x = p.x, y = p.y;
+      this.withDepthClip(ctx, p.depth, x - size * 0.95, x + size * 0.95, () => {
       ctx.save();
       ctx.globalAlpha = clamp(1.1 - p.depth * 0.025, 0, 1);
       ctx.translate(x, y);
@@ -898,6 +927,7 @@
         ctx.textAlign = "center"; ctx.fillText("REVI", 0, -bodyH * 0.86);
       }
       ctx.restore();
+      });
     }
 
     drawAanCompanion(ctx, w, h) {
