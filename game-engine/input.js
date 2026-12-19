@@ -18,7 +18,7 @@ class InputManager {
     consume(...codes){const i=this.buffer.findIndex(v=>codes.includes(v.code));if(i<0)return false;this.buffer.splice(i,1);return true;}
     getAxis(){return {x:this.pointer.axisX,y:this.pointer.axisY};}
     endFrame(){this.pressed.clear();this.pointer.dx=0;this.pointer.dy=0;const cutoff=now()-250;this.buffer=this.buffer.filter(v=>v.time>=cutoff);}
-    reset(){this.keys.clear();this.pressed.clear();this.buffer.length=0;this.pointer.down=false;}
+    reset(){this.keys.clear();this.pressed.clear();this.buffer.length=0;this.pointer.down=false;this.pointer.axisX=0;this.pointer.axisY=0;this.pointer.dx=0;this.pointer.dy=0;}
     dispose(){this.reset();this.scope.dispose();}
   }
 NS.InputManager=InputManager;
