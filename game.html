@@ -1600,6 +1600,7 @@
   const stage0Controls = new Stage0.DynamicControlManager(document);
   const stage0Fade = document.getElementById("stage0-fade");
   const stage0Manager = new Stage0.GameStateManager({ overlay: stage0Fade, input: stage0Input, onTransition: () => stage0Feel.clear() });
+  const legacyInputEnabled = () => !stage0DebugMode || stage0Manager.currentState === "BAB_1";
   class LegacyBab1Scene extends Stage0.BaseScene {
     update(dt) { update(dt, performance.now()); }
     render() { render(performance.now()); stage0Feel.render2D(ctx); }
@@ -2075,6 +2076,7 @@
   }
 
   window.addEventListener("keydown", (e) => {
+    if (!legacyInputEnabled()) return;
     audio.unlock();
     const k = e.key.toLowerCase();
 
@@ -2212,6 +2214,7 @@
   }
 
   canvas.addEventListener("mousedown", (e) => {
+    if (!legacyInputEnabled()) return;
     if (e.button === 0) handleCanvasTap(e.clientX, e.clientY);
   });
 
@@ -2219,6 +2222,7 @@
   let touchStartX = null;
   let touchStartY = null;
   canvas.addEventListener("touchstart", (e) => {
+    if (!legacyInputEnabled()) return;
     audio.unlock();
     if (e.touches.length > 0) {
       touchStartX = e.touches[0].clientX;
@@ -2227,6 +2231,7 @@
   }, { passive: true });
 
   canvas.addEventListener("touchend", (e) => {
+    if (!legacyInputEnabled()) { touchStartX = null; touchStartY = null; return; }
     if (touchStartX === null || touchStartY === null) return;
     const t = e.changedTouches[0];
     const dx = t.clientX - touchStartX;
@@ -2251,6 +2256,7 @@
     const el = document.getElementById(id);
     if (!el) return;
     const trigger = (e) => {
+      if (!legacyInputEnabled()) return;
       e.preventDefault();
       e.stopPropagation();
       fn();
