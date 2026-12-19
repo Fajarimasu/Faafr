@@ -137,6 +137,10 @@
       this.model.aanJawaInstance = this.aan;
       this.model.hasJoinedAanJawa = true;
       this.guard.ensure(this.model, { x: this.aan.x, y: this.aan.y, z: this.aan.z || 0 });
+      this.sceneAudit = this.guard.audit(this.model, [
+        [this.player.x, { kind: "player" }],
+        [this.aan.x, this.aan]
+      ]);
     }
 
     createControls() {
