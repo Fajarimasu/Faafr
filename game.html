@@ -1438,7 +1438,7 @@
       aan_z: 1160.0,
       aan_ai_timer: 90,
       aan_ai_attack_anim: 0,
-      keris_cooldown: 34,
+      keris_cooldown: 58,
       fikrul_hp: FIKRUL_MAX_HP,
       fikrul_lane: 1,
       fikrul_x: 0.0,
@@ -2117,7 +2117,7 @@
           game.state = "BOSS_AAN";
           game.checkpoint = "BOSS_AAN";
           game.entities = [];
-          game.keris_cooldown = 32;
+          game.keris_cooldown = 58;
         } else if (game.state === "STORY_ALLY") {
           if (!aanAscensionTrigger || !aanAscensionTrigger.check(game)) return;
         } else if (game.state === "STORY_FIKRUL") {
@@ -2555,10 +2555,16 @@
       updatePlayerMovement();
 
       game.aan_x += (LANES[game.aan_lane] - game.aan_x) * 0.16;
+      if (game.kerisWarning) {
+        game.kerisWarning.timer -= dt;
+        if (game.kerisWarning.timer <= 0) game.kerisWarning = null;
+      }
       game.keris_cooldown--;
       if (game.keris_cooldown <= 0) {
-        game.keris_cooldown = 30 + Math.floor(Math.random() * 11);
+        // Satu atau dua jalur diserang; minimal satu jalur selalu bebas untuk menghindar.
+        game.keris_cooldown = 54 + Math.floor(Math.random() * 13);
         const chosen_lane = Math.floor(Math.random() * 3);
+        const attack_lanes = [chosen_lane];
         game.aan_lane = chosen_lane;
         audio.playSFX("keris");
         game.entities.push({
@@ -2567,8 +2573,10 @@
           y: Math.random() < 0.5 ? 18.0 : 54.0,
           z: game.aan_z - 30.0,
         });
-        if (Math.random() < 0.45) {
-          const second_lane = (chosen_lane + 1 + Math.floor(Math.random() * 2)) % 3;
+        if (Math.random() < 0.38) {
+          const candidates = [0, 1, 2].filter(lane => lane !== chosen_lane);
+          const second_lane = candidates[Math.floor(Math.random() * candidates.length)];
+          attack_lanes.push(second_lane);
           game.entities.push({
             kind: "keris",
             x: LANES[second_lane],
@@ -2576,11 +2584,16 @@
             z: game.aan_z - 55.0,
           });
         }
+        game.kerisWarning = {
+          lanes: attack_lanes,
+          safeLane: [0, 1, 2].find(lane => !attack_lanes.includes(lane)),
+          timer: 0.88
+        };
       }
 
       const remaining = [];
       for (const ent of game.entities) {
-        ent.z -= speed_z * 1.15;
+        ent.z -= speed_z * 0.95;
         if (ent.z < 25) {
           game.score += 35;
           continue;
@@ -2603,41 +2616,39 @@
       }
     }
 
-    // BABAK 3A: GUNUNG MELETUS
-    else if (st === "ERUPTION_CUTSCENE") {
+    // TAHAP 1: CUTSCENE KEKALAHAN AAN JAWA & PENDAKIAN KE AWAN
+    else if (st === "AAN_ASCENSION_CUTSCENE") {
       game.cutscene_timer += dt;
-      if (Math.random() < 0.75) {
-        spawnParticles(-120 + Math.random() * 300, 160, 1950, 4, [ORANGE, GOLD, RED], [4, 14], 7.0, 16);
+      const elapsed = game.cutscene_timer;
+      const ascent = Math.max(0, Math.min(1, (elapsed - 2.55) / 4.65));
+      const eased = ascent * ascent * (3 - 2 * ascent);
+      game.player_x += (0 - game.player_x) * Math.min(1, dt * 3.2);
+      game.player_y = eased * 272.0;
+      game.run_phase += dt * 13.5;
+      game.scroll_z += 5.5 + eased * 14.0;
+      if (elapsed >= 2.55) game.env_mode = "SKY";
+      if (game.aanJawaInstance) {
+        game.aanJawaInstance.x = Math.max(-185.0, game.player_x - 52.0);
+        game.aanJawaInstance.y = game.player_y + Math.sin(elapsed * 6.2) * 3.0;
+        game.aanJawaInstance.z = PLAYER_Z + 12.0;
+        game.aanJawaInstance.glow = elapsed < 4.3;
       }
-      if (game.cutscene_timer >= 2.6) {
-        game.state = "ASCEND_CUTSCENE";
-        game.cutscene_timer = 0.0;
-        game.lane_idx = 1;
-        audio.playSFX("ascend");
+      game.aanAscensionParticleTimer = (game.aanAscensionParticleTimer || 0) - dt;
+      if (game.aanAscensionParticleTimer <= 0) {
+        const colors = elapsed < 2.55 ? [ORANGE, RED, GOLD, WHITE] : [GOLD, CYAN_GLOW, WHITE];
+        spawnParticles(
+          -90 + Math.random() * 180,
+          55 + game.player_y * 0.65,
+          PLAYER_Z + 30 + Math.random() * 100,
+          elapsed < 2.55 ? 5 : 4,
+          colors,
+          elapsed < 2.55 ? [5, 16] : [3, 12],
+          elapsed < 2.55 ? 12 : 18,
+          elapsed < 2.55 ? 13 : 9
+        );
+        game.aanAscensionParticleTimer = elapsed < 2.55 ? 0.075 : 0.045;
       }
-    }
-
-    // BABAK 3B: ASCEND KE LANGIT
-    else if (st === "ASCEND_CUTSCENE") {
-      game.cutscene_timer += dt;
-      const prog = Math.min(1.0, game.cutscene_timer / 3.2);
-      game.player_x += (0.0 - game.player_x) * 0.1;
-      game.player_y = prog * 240.0;
-      game.scroll_z += 15.0;
-      if (Math.random() < 0.8) {
-        spawnParticles(-65 + Math.random() * 130, game.player_y, PLAYER_Z, 3, [GOLD, CYAN_GLOW, WHITE], [2, 7], 5.0, 10);
-      }
-      if (prog >= 0.52 && game.env_mode !== "SKY") {
-        game.env_mode = "SKY";
-      }
-      if (prog >= 1.0) {
-        game.player_y = 0.0;
-        game.state = "STORY_FIKRUL";
-        game.story_list = DIALOG_FIKRUL;
-        game.story_idx = 0;
-        game.entities = [{ kind: "fikrul", x: 0.0, y: 0.0, z: 640.0 }];
-        spawnEntranceEffect(0.0, 640.0, "FIKRUL — JUDAN TANAH TASIK", "Pendekar Bela Diri Langit dari Cakrawala Tinggi", EMERALD_GLOW, GOLD);
-      }
+      if (elapsed < 2.55) game.shake_timer = Math.max(game.shake_timer, 3);
     }
 
     // BABAK 4: DUEL KARATE DI ATAS LANGIT VS FIKRUL (BOSS 2 - JARAK LEBIH NYAMAN + BUFF JUDAN GANDA)
