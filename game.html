@@ -366,6 +366,9 @@
   class ModernAudioEngine {
     constructor() {
       this.ctx = null;
+      this.masterGain = null;
+      this.compressor = null;
+      this.bgmGain = null;
       this.muted = false;
       this.currentTrack = null;
       this.timerId = null;
@@ -407,7 +410,22 @@
     unlock() {
       if (!this.ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) this.ctx = new AudioCtx();
+        if (AudioCtx) {
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.78;
+          this.compressor = this.ctx.createDynamicsCompressor();
+          this.compressor.threshold.value = -7;
+          this.compressor.knee.value = 10;
+          this.compressor.ratio.value = 10;
+          this.compressor.attack.value = 0.003;
+          this.compressor.release.value = 0.18;
+          this.masterGain.connect(this.compressor);
+          this.compressor.connect(this.ctx.destination);
+          this.bgmGain = this.ctx.createGain();
+          this.bgmGain.gain.value = 0.0001;
+          this.bgmGain.connect(this.masterGain);
+        }
       }
       if (this.ctx && this.ctx.state === "suspended") {
         this.ctx.resume().catch(() => {});
@@ -416,10 +434,11 @@
 
     toggleMute() {
       this.muted = !this.muted;
+      if (this.masterGain && this.ctx) this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.78, this.ctx.currentTime, 0.025);
       return this.muted;
     }
 
-    playTone(freq, dur, type = "sine", vol = 0.14, delay = 0, endFreq = null) {
+    playTone(freq, dur, type = "sine", vol = 0.14, delay = 0, endFreq = null, bus = this.masterGain) {
       if (this.muted) return;
       this.unlock();
       if (!this.ctx) return;
@@ -435,12 +454,12 @@
       gain.gain.linearRampToValueAtTime(vol, now + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
       osc.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(bus || this.ctx.destination);
       osc.start(now);
       osc.stop(now + dur + 0.02);
     }
 
-    playNoise(dur, vol = 0.14, delay = 0, filterFreq = 900) {
+    playNoise(dur, vol = 0.14, delay = 0, filterFreq = 900, bus = this.masterGain) {
       if (this.muted) return;
       this.unlock();
       if (!this.ctx) return;
@@ -462,7 +481,7 @@
       gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
       src.connect(filter);
       filter.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(bus || this.ctx.destination);
       src.start(now);
     }
 
@@ -604,6 +623,7 @@
 
     playTrack(trackName) {
       if (this.currentTrack === trackName) return;
+      this.unlock();
       this.currentTrack = trackName;
       if (this.timerId) {
         clearInterval(this.timerId);
@@ -611,6 +631,19 @@
       }
       const tr = this.tracks[trackName];
       if (!tr) return;
+      if (this.ctx && this.masterGain) {
+        const previousBus = this.bgmGain;
+        const nextBus = this.ctx.createGain();
+        nextBus.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+        nextBus.connect(this.masterGain);
+        nextBus.gain.exponentialRampToValueAtTime(0.58, this.ctx.currentTime + 0.42);
+        if (previousBus && previousBus !== nextBus) {
+          previousBus.gain.cancelScheduledValues(this.ctx.currentTime);
+          previousBus.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.09);
+          setTimeout(() => { try { previousBus.disconnect(); } catch (_) {} }, 700);
+        }
+        this.bgmGain = nextBus;
+      }
       this.step = 0;
       const beatMs = (60 / tr.tempo) * 500;
       this.timerId = setInterval(() => {
@@ -619,9 +652,9 @@
         const fLead = tr.lead[idx];
         const fBass = tr.bass[idx % tr.bass.length];
         const dur = (beatMs / 1000) * 0.85;
-        if (fLead > 0) this.playTone(fLead, dur, tr.wave, 0.048, 0);
-        if (fBass > 0 && idx % 2 === 0) this.playTone(fBass, dur * 1.4, tr.bassWave, 0.055, 0);
-        if (idx % 4 === 2) this.playNoise(0.035, 0.025, 0, 3200);
+        if (fLead > 0) this.playTone(fLead, dur, tr.wave, 0.048, 0, null, this.bgmGain);
+        if (fBass > 0 && idx % 2 === 0) this.playTone(fBass, dur * 1.4, tr.bassWave, 0.055, 0, null, this.bgmGain);
+        if (idx % 4 === 2) this.playNoise(0.035, 0.025, 0, 3200, this.bgmGain);
         this.step++;
       }, beatMs);
     }
