@@ -799,7 +799,6 @@
       ctx.font = "900 " + clamp(p.scale * 0.12, 9, 17) + "px sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("GERBANG DIMENSI", p.x, p.y + 19);
-      if (shattered || this.fx.cracks > 0) this.drawPolygonCracks(ctx, w, h, this.fx.cracks);
       ctx.restore();
       });
     }
@@ -1081,6 +1080,7 @@
       this.drawGateway(ctx, w, h, this.fx.cracks > 0);
       if (t < 2.5) this.drawRevi(ctx, w, h);
       this.drawPetals(ctx, w, h);
+      if (this.fx.cracks > 0) this.drawPolygonCracks(ctx, w, h, this.fx.cracks);
       this.drawAanCompanion(ctx, w, h);
       this.drawFirstPersonHands(ctx, w, h);
       if (this.fx.speed > 0) this.drawSpeedLines(ctx, w, h, this.fx.speed);
