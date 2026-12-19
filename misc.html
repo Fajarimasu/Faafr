@@ -1675,6 +1675,10 @@
     "REVI_FIGHT2D", "RHYTHM_RUN", "HANI_RHYTHM2", "DESERT_CHASE2",
     "MAGLEV_FPS2", "ONE_D_DODGE", "SOBANA_FIGHT2D", "FINAL_SOUL2"
   ];
+  const POST_PAUSE_STATES = [
+    ...POST_ACTIVE_STATES, "POST_FIKRUL_INTRO", "VN_MODE",
+    "TERMINAL_ERROR2", "ENDING_SCENE2", "CREDITS_SCROLL2"
+  ];
   ACTIVE_PLAY_STATES.push(...POST_ACTIVE_STATES);
 
   const MENU_OPTIONS = ["START", "CHAPTER", "GALERI", "EXIT"];
@@ -2090,6 +2094,37 @@
   function executePauseMenu(idx) {
     audio.unlock();
     audio.playSFX("ui");
+
+    if (game.postMode) {
+      if (idx === 0) {
+        game.state = game.paused_from || "POST_FIKRUL_INTRO";
+        game.paused_from = null;
+      } else if (idx === 1) {
+        const targetState = game.paused_from || game.state;
+        const chapter = game.postChapter || 1;
+        let onRestart = null;
+        if (targetState === "VN_MODE") onRestart = beginPostVN;
+        else if (targetState === "POST_FIKRUL_INTRO") {
+          onRestart = () => postSay([
+            ["Arsyad", "Kita benar-benar sampai di atas awan!"],
+            ["Fikrul", "Aku Fikrul, Judan Tanah Tasik. Jika ingin melewati jalur langit, hadapi aku dalam duel karate!"],
+            ["Aan Jawa", "Kali ini jangan sampai lantainya ikut runtuh, Arsyad."]
+          ], () => startPostTransition("FIKRUL_FIGHT2D", 1, "dojo"));
+        }
+        startPostTransition(targetState, chapter, "retry", onRestart);
+      } else if (idx === 2) {
+        game = buildInitialState("GARUT");
+        game.state = "MAIN_MENU";
+        const attack = document.getElementById("btn-attack");
+        const jump = document.getElementById("btn-jump");
+        if (attack) attack.innerHTML = "<span>🥋</span><span>SERANG</span>";
+        if (jump) jump.innerHTML = "<span>▲</span><span>LOMPAT</span>";
+        audio.currentTrack = null;
+        audio.playTrack("bgm_garut");
+      }
+      return;
+    }
+
     if (idx === 0) {
       game.state = game.paused_from;
       game.paused_from = null;
@@ -2295,6 +2330,11 @@
     if (!game.postMode || game.postDialog || game.state === "PAUSED") return;
     const p = game.postPlayer;
     if (!p) return;
+    if (["RHYTHM_RUN","HANI_RHYTHM2"].includes(game.state)) {
+      const lane = direction === "left" ? 0 : direction === "right" ? 2 : 1;
+      postHitLane(lane);
+      return;
+    }
     if (["FIKRUL_FIGHT2D","REVI_FIGHT2D","SOBANA_FIGHT2D"].includes(game.state)) {
       if (direction === "left") p.x = Math.max(80,p.x-48);
       if (direction === "right") p.x = Math.min(510,p.x+48);
@@ -2475,14 +2515,18 @@
     const state=game.state;
     const active=POST_ACTIVE_STATES.includes(state)&&!game.postDialog;
     mobileControlsEl.classList.toggle("hidden",!active);
-    btnPauseEl.classList.toggle("hidden",!active&&state!=="PAUSED");
+    btnPauseEl.classList.toggle("hidden",!POST_PAUSE_STATES.includes(state)&&state!=="PAUSED");
     const combat=["FIKRUL_FIGHT2D","NAZWA_BOSS2","REVI_FIGHT2D","MAGLEV_FPS2","ONE_D_DODGE","SOBANA_FIGHT2D","FINAL_SOUL2"].includes(state);
     btnAttackEl.classList.toggle("hidden",!combat);
     const jump=document.getElementById("btn-jump");
     const attackLabel=btnAttackEl.querySelectorAll("span");
     if(attackLabel.length>=2){
-      attackLabel[0].textContent="⚡";
-      attackLabel[1].textContent=state==="MAGLEV_FPS2"?"TEMBAK":state==="FINAL_SOUL2"?"PANGGIL":state==="ONE_D_DODGE"?"BALAS":"SERANG";
+      const attackUI = state==="MAGLEV_FPS2" ? ["🎯","TEMBAK"]
+        : state==="FINAL_SOUL2" ? ["💬","PANGGIL"]
+        : state==="ONE_D_DODGE" ? ["↩","BALAS"]
+        : ["🥋","SERANG"];
+      attackLabel[0].textContent=attackUI[0];
+      attackLabel[1].textContent=attackUI[1];
     }
     if(jump){
       const spans=jump.querySelectorAll("span");
@@ -2542,7 +2586,7 @@
         game.postBoss.x=760+Math.sin(game.postTime*1.3)*28;
         if(game.postBoss.attackTimer<=0){
           game.postBoss.attackTimer=1.25+Math.random()*0.55;
-          if(Math.abs(p.x-game.postBoss.x)<250&&p.jump<24&&p.invuln<=0){
+          if(Math.abs(p.x-game.postBoss.x)<300&&p.jump<24&&p.invuln<=0){
             p.hp=Math.max(0,p.hp-(game.state==="SOBANA_FIGHT2D"?7:5));
             p.invuln=0.5;
           }
@@ -2602,7 +2646,6 @@
           game.postNotes.push({lane:Math.floor(Math.random()*3),y:82,hit:false});
         }
         game.postNotes.forEach(n=>n.y+=dt*(game.state==="HANI_RHYTHM2"?295:255));
-        const before=game.postNotes.length;
         game.postNotes=game.postNotes.filter(n=>{
           if(n.y>485&&!n.hit){
             if(game.postPlayer.hp>0)game.postPlayer.hp=Math.max(0,game.postPlayer.hp-1);
@@ -2611,11 +2654,10 @@
           return !n.hit;
         });
         if(game.state==="RHYTHM_RUN"&&game.postTime>=16){
-          enterPostState("HANI_RHYTHM2",4,"hymn");
-          postSay([
+          startPostTransition("HANI_RHYTHM2",4,"hymn",()=>postSay([
             ["Narasi","Di pertengahan lagu, beat elektronik terputus oleh mars megah Antapani!"],
             ["Hani","Ini Hymne Antapani! Ikuti ketukanku kalau ingin tetap bertahan!"]
-          ]);
+          ]));
         }
         if(game.postPlayer.hp<=0)game.postPlayer.hp=65;
         if(game.state==="HANI_RHYTHM2"&&game.postBoss.hp<=0&&!game.postBossDown){
@@ -2851,7 +2893,6 @@
       ctx.strokeStyle="#6ee8ff44";for(let x=0;x<WIDTH;x+=64){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,HEIGHT);ctx.stroke();}
       for(let y=0;y<HEIGHT;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(WIDTH,y);ctx.stroke();}
     }
-    else if(s==="VN_MODE")drawPostVN();
     else if(["DESERT_CHASE2","MAGLEV_FPS2"].includes(s))drawPostDesert();
     else if(s==="TERMINAL_ERROR2"){ctx.fillStyle="#020603";ctx.fillRect(0,0,WIDTH,HEIGHT);}
     else if(["ONE_D_DODGE","FINAL_SOUL2"].includes(s)){ctx.fillStyle="#080d1b";ctx.fillRect(0,0,WIDTH,HEIGHT);for(let i=0;i<100;i++){ctx.fillStyle="rgba(255,255,255,"+(.1+(i%4)*.08)+")";ctx.fillRect((i*139)%WIDTH,(i*83)%HEIGHT,2,2);}}
@@ -2865,22 +2906,41 @@
       ctx.fillStyle="rgba(10,15,27,.22)";ctx.fillRect(0,330,WIDTH,230);
       ctx.strokeStyle="#f4d6a3";ctx.lineWidth=5;ctx.strokeRect(48,265,864,210);
       ctx.strokeStyle="#ffffff55";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(480,265);ctx.lineTo(480,475);ctx.stroke();
-      drawPostPerson(p.x,405-(p.jump||0),s==="SOBANA_FIGHT2D"?"Arsyad":"Arsyad","#2778c6",1.16);
-      drawPostPerson(p.x+60,405-(p.jump||0), "Aan Jawa","#b67845",.95);
-      if(s==="FIKRUL_FIGHT2D")drawPostPerson(b.x,400,"Fikrul","#158f69",1.24);
-      if(s==="REVI_FIGHT2D"){drawPostPerson(b.x,400,"Revi","#f17ac6",1.22);ctx.strokeStyle="#ffb2e5";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(b.x+20,338);ctx.lineTo(b.x+98,245);ctx.stroke();}
-      if(s==="SOBANA_FIGHT2D")drawPostPerson(b.x,400,"Sobana","#7650c4",1.32);
-      drawPostBar(270,65,420,18,b.hp,b.maxHp,s==="REVI_FIGHT2D"?"#ff85d0":(s==="FIKRUL_FIGHT2D"?"#4de4a5":"#ffc35c"),"BOSS HP");
+      ctx.save();
+      if(p.invuln>0)ctx.globalAlpha=0.42+0.58*Math.abs(Math.sin(game.postTime*28));
+      drawPostPerson(p.x,405-(p.jump||0),"Arsyad","#2778c6",1.16);
+      drawPostPerson(p.x+60,405-(p.jump||0),"Aan Jawa","#b67845",.95);
+      ctx.restore();
+
+      const bossName=s==="FIKRUL_FIGHT2D"?"Fikrul":s==="REVI_FIGHT2D"?"Revi":"Sobana";
+      const bossColor=s==="FIKRUL_FIGHT2D"?"#158f69":s==="REVI_FIGHT2D"?"#f17ac6":"#7650c4";
+      const bossScale=s==="FIKRUL_FIGHT2D"?1.24:s==="REVI_FIGHT2D"?1.22:1.32;
+      ctx.save();
+      if(b.flash>0){
+        ctx.globalAlpha=0.72+0.28*Math.abs(Math.sin(game.postTime*45));
+        ctx.shadowColor="#ffffff";
+        ctx.shadowBlur=24;
+      }
+      if(s!=="NAZWA_BOSS2")drawPostPerson(b.x,400,bossName,bossColor,bossScale);
+      ctx.restore();
+      if(s==="REVI_FIGHT2D"){ctx.strokeStyle="#ffb2e5";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(b.x+20,338);ctx.lineTo(b.x+98,245);ctx.stroke();}
+
+      const attackAge=game.postTime-(game.postLastAttack===undefined?-100:game.postLastAttack);
+      if(attackAge>=0&&attackAge<0.16){
+        ctx.save();ctx.strokeStyle="#fff0b2";ctx.lineWidth=7;ctx.globalAlpha=1-attackAge/0.16;
+        ctx.beginPath();ctx.arc(p.x+35,380,48,-0.85,0.9);ctx.stroke();ctx.restore();
+      }
+      if(b.attackTimer>0&&b.attackTimer<0.38){
+        ctx.save();ctx.strokeStyle="#ffd166";ctx.lineWidth=3;ctx.globalAlpha=0.55+0.45*Math.sin(game.postTime*32);
+        ctx.beginPath();ctx.arc(b.x,370,58,0,Math.PI*2);ctx.stroke();ctx.restore();
+      }
       drawPostText(s==="SOBANA_FIGHT2D"?"COMBO x"+(game.postCombo||0):"PUNCH · KICK · DODGE",480,500,16,"#fff");
     } else if(s==="NAZWA_BOSS2"){
       drawPostPerson(p.x,p.y,"Arsyad","#2778c6",.85);
       drawPostPerson(p.x-48,p.y+32,"Aan Jawa","#b67845",.74);
       drawPostPerson(p.x+58,p.y-25,"Aan?","#b67845",.68);
       drawPostPerson(b.x,b.y,"Nazwa","#8e66d7",1.08,true);
-      drawPostBar(285,60,390,18,b.hp,b.maxHp,"#53d9ff","NAZWA HP");
       game.postBullets.forEach(o=>{ctx.fillStyle="#8eeeff";ctx.beginPath();ctx.ellipse(o.x,o.y,26,12,0,0,Math.PI*2);ctx.fill();});
-    } else if(s==="REVI_FIGHT2D") {
-      // Fighter is also rendered by the shared combat block above.
     }
   }
   function renderPostDialog() {
@@ -3238,7 +3298,7 @@
 
     if (game.postTransition) { e.preventDefault(); return; }
     if (game.postMode) {
-      if ((k === "p" || k === "escape") && POST_ACTIVE_STATES.includes(game.state)) {
+      if ((k === "p" || k === "escape") && POST_PAUSE_STATES.includes(game.state)) {
         e.preventDefault(); game.paused_from=game.state; game.pause_idx=0; game.state="PAUSED"; audio.playSFX("ui"); return;
       }
       if (game.state === "PAUSED") {
@@ -3261,10 +3321,6 @@
       else if(k==="arrowdown"||k==="s")postMove("down");
       else if(k===" "||k==="j"||k==="z") { e.preventDefault(); postAction(); }
       else if(k==="f")postCallAan();
-      if(game.state==="RHYTHM_RUN"||game.state==="HANI_RHYTHM2"){
-        const lane={a:0,arrowleft:0,s:1,arrowdown:1,d:2,arrowright:2}[k];
-        if(lane!==undefined)postHitLane(lane);
-      }
       return;
     }
 
@@ -3381,6 +3437,10 @@
         if(px>=zone.x&&px<=zone.x+zone.w&&py>=zone.y&&py<=zone.y+zone.h){zone.onClick();return true;}
       }
       if(game.postDialog){if(!game.postDialog.choices)postAdvance();return true;}
+      if(game.state==="RHYTHM_RUN"||game.state==="HANI_RHYTHM2"){
+        postHitLane(px<414?0:px>546?2:1);
+        return true;
+      }
       postAction();return true;
     }
     const rect = canvas.getBoundingClientRect();
@@ -3471,7 +3531,7 @@
   });
 
   bindBtn("btn-pause", () => {
-    if (ACTIVE_PLAY_STATES.includes(game.state)) {
+    if (ACTIVE_PLAY_STATES.includes(game.state) || (game.postMode && POST_PAUSE_STATES.includes(game.state))) {
       audio.playSFX("ui");
       game.paused_from = game.state;
       game.pause_idx = 0;
