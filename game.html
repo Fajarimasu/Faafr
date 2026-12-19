@@ -1895,8 +1895,27 @@
       game.aanJawaInstance.y = game.player_y;
       game.aanJawaInstance.glow = false;
       aanJawaGuard.ensure(game, { x: game.player_x - 52.0, y: game.player_y, z: PLAYER_Z + 12.0 });
+      game.state = "BAB_2_READY";
+      game.chapterHandoff = {
+        from: "BAB_1",
+        to: "BAB_2",
+        player: { id: "arsyad-player", kind: "player", x: game.player_x, y: game.player_y, z: PLAYER_Z },
+        companion: game.aanJawaInstance,
+        party: [
+          { id: "arsyad-player", kind: "player", x: game.player_x, y: game.player_y, z: PLAYER_Z },
+          game.aanJawaInstance
+        ]
+      };
       stage0DebugMode = true;
-      stage0Manager.transitionTo("BAB_2", { duration: 420 });
+      stage0Manager.transitionTo("BAB_2", {
+        duration: 420,
+        context: {
+          gameState: game,
+          chapterHandoff: game.chapterHandoff,
+          hasJoinedAanJawa: true,
+          aanJawaInstance: game.aanJawaInstance
+        }
+      });
     };
 
     stage0Cutscene.play([
