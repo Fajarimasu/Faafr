@@ -240,7 +240,7 @@
       if (!canvas) return;
       this.scope.listen(canvas, "pointerdown", event => {
         if (event.button === 2) { this.setGuard(true); return; }
-        if (event.button === 0 && this.phase === "fight") this.performPunch();
+        if (event.button === 0 && event.pointerType !== "touch" && this.phase === "fight") this.performPunch();
         if (event.pointerType === "touch") {
           const rect = canvas.getBoundingClientRect();
           if (event.clientX < rect.left + rect.width * 0.42) return;
@@ -960,13 +960,12 @@
       const t = this.cutscene?.time || 0;
       this.renderSkyAndFloor(ctx, w, h);
       this.castWalls(ctx, w, h);
-      this.drawGateway(ctx, w, h, true);
+      this.drawGateway(ctx, w, h, this.fx.cracks > 0);
       if (t < 2.5) this.drawRevi(ctx, w, h);
       this.drawPetals(ctx, w, h);
       this.drawAanCompanion(ctx, w, h);
       this.drawFirstPersonHands(ctx, w, h);
       if (this.fx.speed > 0) this.drawSpeedLines(ctx, w, h, this.fx.speed);
-      if (this.fx.cracks > 0) this.drawPolygonCracks(ctx, w, h, this.fx.cracks);
       if (this.fx.white > 0) {
         ctx.fillStyle = "rgba(255,255,255," + this.fx.white + ")";
         ctx.fillRect(0, 0, w, h);
