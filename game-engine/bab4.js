@@ -499,7 +499,6 @@
         this.moveWorld((fx * sy + rx * sx) * this.moveSpeed * dt,
           (fz * sy + rz * sx) * this.moveSpeed * dt);
       }
-      if (this.dodgeTimer > 0) this.moveWorld(this.dodgeDir.x * 5.6 * dt, this.dodgeDir.z * 5.6 * dt);
       if (this.phase === "explore" && this.distanceTo(this.gate.x, this.gate.z) < 7.2) this.startBossFight();
     }
 
