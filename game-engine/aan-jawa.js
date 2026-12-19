@@ -41,17 +41,14 @@
         node?.userData?.stageActorId === this.actorId ||
         node?.name === "Aan Jawa Companion"
       );
-      let retained = null;
       for (const node of matches) {
-        if (!retained && (node === state.aanJawaMesh || !state.aanJawaMesh)) {
-          retained = node;
-          continue;
-        }
         scene.remove?.(node);
         this.disposeNode(node);
       }
-      state.aanJawaMesh = retained;
-      return retained ? 1 : 0;
+      // The current game builds actors procedurally on Canvas each frame.
+      // Any cached Three.js clone is stale and must be rebuilt from the singleton data model.
+      state.aanJawaMesh = null;
+      return 0;
     }
 
     pruneRenderLayers(state) {
