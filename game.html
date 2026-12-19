@@ -1600,7 +1600,7 @@
   const stage0Controls = new Stage0.DynamicControlManager(document);
   const stage0Fade = document.getElementById("stage0-fade");
   const stage0Manager = new Stage0.GameStateManager({ overlay: stage0Fade, input: stage0Input, onTransition: () => stage0Feel.clear() });
-  const legacyInputEnabled = () => !stage0DebugMode || stage0Manager.currentState === "BAB_1";
+  const legacyInputEnabled = () => !stage0DebugMode || (stage0Manager.currentState === "BAB_1" && !stage0Manager.transitioning);
   class LegacyBab1Scene extends Stage0.BaseScene {
     update(dt) { update(dt, performance.now()); }
     render() { render(performance.now()); stage0Feel.render2D(ctx); }
