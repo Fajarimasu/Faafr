@@ -495,20 +495,22 @@
       if (this.phase === "cutscene") this.cutscene?.update(dt);
       if (this.phase === "gameover") this.damageFlash = Math.max(0, this.damageFlash - dt);
       this.retryPanel?.classList.toggle("visible", this.phase === "gameover");
-      this.attackCooldown = Math.max(0, this.attackCooldown - dt);
-      this.attackAnim = Math.max(0, this.attackAnim - dt);
-      this.dodgeTimer = Math.max(0, this.dodgeTimer - dt);
-      this.dodgeCooldown = Math.max(0, this.dodgeCooldown - dt);
-      this.parryFlash = Math.max(0, this.parryFlash - dt);
-      this.slashFlash = Math.max(0, this.slashFlash - dt);
-      this.hitFlash = Math.max(0, this.hitFlash - dt);
-      this.shake = Math.max(0, this.shake - dt);
-      this.comboTimer = Math.max(0, this.comboTimer - dt);
+      // Combat timers and dodge displacement follow simulated time so a
+      // hitstop actually freezes the complete combat state for its duration.
+      this.attackCooldown = Math.max(0, this.attackCooldown - simDt);
+      this.attackAnim = Math.max(0, this.attackAnim - simDt);
+      this.dodgeTimer = Math.max(0, this.dodgeTimer - simDt);
+      this.dodgeCooldown = Math.max(0, this.dodgeCooldown - simDt);
+      this.parryFlash = Math.max(0, this.parryFlash - simDt);
+      this.slashFlash = Math.max(0, this.slashFlash - simDt);
+      this.hitFlash = Math.max(0, this.hitFlash - simDt);
+      this.shake = Math.max(0, this.shake - simDt);
+      this.comboTimer = Math.max(0, this.comboTimer - simDt);
       this.fx.white = Math.max(0, this.fx.white - dt * 1.7);
       this.fx.speed = Math.max(0, this.fx.speed - dt * 1.4);
       this.fx.gate = Math.max(0, this.fx.gate - dt * 0.18);
       if (this.phase === "explore" && this.distanceTo(this.gate.x, this.gate.z) < 7.2) this.startBossFight();
-      if (this.dodgeTimer > 0) this.moveWorld(this.dodgeDir.x * 5.6 * dt, this.dodgeDir.z * 5.6 * dt);
+      if (simDt > 0 && this.dodgeTimer > 0) this.moveWorld(this.dodgeDir.x * 5.6 * simDt, this.dodgeDir.z * 5.6 * simDt);
       if (this.phase === "fight" && this.playerHp <= 0) this.phase = "gameover";
     }
 
