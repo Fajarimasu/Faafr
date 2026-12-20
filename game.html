@@ -1618,7 +1618,13 @@
   class LegacyBab1Scene extends Stage0.BaseScene {
     init() { installLegacyInput(); }
     dispose() { legacyInputScope?.dispose(); legacyInputScope = null; super.dispose(); }
-    update(dt) { update(dt, performance.now()); }
+    // Match the normal BAB_1 loop when this legacy scene is mounted through
+    // the Stage 0 manager (for example, when selected from the debug loader).
+    update(dt) {
+      const simDt = stage0Feel.step(dt);
+      if (simDt > 0) update(simDt, performance.now());
+      stage0Cutscene.update(dt);
+    }
     render() { render(performance.now()); stage0Feel.render2D(ctx); }
     handleInput(input) { if (input.consume("Space","Enter")) doJumpOrAdvance(); }
   }
