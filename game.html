@@ -1625,7 +1625,13 @@
       if (simDt > 0) update(simDt, performance.now());
       stage0Cutscene.update(dt);
     }
-    render() { render(performance.now()); stage0Feel.render2D(ctx); }
+    render() {
+      const shake = stage0Feel.shakeOffset();
+      ctx.save(); ctx.translate(shake.x, shake.y);
+      render(performance.now());
+      ctx.restore();
+      stage0Feel.render2D(ctx);
+    }
     handleInput(input) { if (input.consume("Space","Enter")) doJumpOrAdvance(); }
   }
   stage0Manager.register("BAB_1", LegacyBab1Scene);
