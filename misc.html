@@ -215,7 +215,7 @@
   // 2. NASKAH CERITA, CHAPTER & DATA GALERI 3D (10 BAB & 14 TOKOH)
   // =====================================================================
   const CHAPTER_LIST = [
-    ["Bab 1: Cimahi & Boss Aan Jawa (Subway Surf)", "GARUT"],
+    ["Bab 1: Garut & Boss Aan Jawa (Subway Surf)", "GARUT"],
     ["Bab 2: Duel Karate Langit vs Fikrul (2D)", "KARATE"],
     ["Bab 3: Banjir Cimindi vs Nazwa (Subway Surf)", "CIMINDI"],
     ["Bab 4: Dunia Anime Ciburial vs Revi (FPS 3D)", "CIBURIAL"],
@@ -230,13 +230,14 @@
     if (key === "N_SOON") { audio.playSFX("malu"); game.soonUntil = performance.now() + 1800; return; }
     const starters = { N_RHYTHM: () => rhStart(), N_VN: () => vnStart(), N_DESERT: () => dsStart(), N_TERMINAL: () => tmStart(false), N_BOGOR: () => kfStart(), N_FINAL: () => fnStart() };
     if (starters[key]) { game = buildInitialState("KARATE"); game.aan_ally = true; starters[key](); return; }
-    game = buildInitialState(key);
+    game = buildInitialState(key); game.lives = DIFF_LIVES[DIFF.i];
+    if (key === "GARUT") pgBegin();
   }
 
   const GALLERY_ITEMS = [
     ["Arsyad Garud (Pendekar Garut)", "Pemuda Pasundan beriket merah yang menembus 10 dimensi demi menyelamatkan sahabatnya, Aan Jawa.", "arsyad"],
-    ["Si Raja Tanduk", "Domba agung bertanduk emas yang setia menggendong Arsyad & Aan Jawa, bahkan sempat dipasangi sayap dan roket darurat.", "domba_raja"],
-    ["Aan Jawa (Pendekar Tanah Jawi)", "Pendekar berblangkon, sahabat sekaligus perisai Arsyad. Pernah dirasuki Sabuk Hitam, kini sudah kembali.", "aan_jawa"],
+    ["Raja Tanduk", "Domba agung bertanduk emas yang setia menggendong Arsyad & Aan Jawa, bahkan sempat dipasangi sayap dan roket darurat.", "domba_raja"],
+    ["Aan Jawa (Pendekar Tanah Jawi)", "Pendekar berblangkon, teman seperjuangan Arsyad yang jago bertahan. Pernah dirasuki Sabuk Hitam, kini sudah kembali.", "aan_jawa"],
     ["Fikrul Ciamis (Judan Tanah Tasik)", "Ahli karate langit berjubah zamrud. Membelah jalan langit, lalu bersekutu dengan Fajar menjadi Maglev.", "fikrul"],
     ["Nazwa Cimindi (Pengendali Banjir)", "Gadis berkerudung pengendali arus Cimindi. Kekalahannya memicu tsunami yang menelan layar.", "nazwa"],
     ["Revi Ciburial (Legenda Anime)", "Pendekar pedang energi berambut pink penjaga gerbang dimensi Dunia Anime Ciburial.", "revi"],
@@ -253,7 +254,7 @@
   ];
 
   const DIALOG_AAN = [
-    ["Arsyad", "Alhamdulillah! Akhirnya aku menemukanmu, Si Raja Tanduk!", null],
+    ["Arsyad", "Alhamdulillah! Akhirnya aku menemukanmu, Raja Tanduk!", null],
     ["Suara Misterius", "Tahan langkahmu, anak muda dari tanah Pasundan!", null],
     ["Aan Jawa", "Aku Aan Jawa, Pendekar dari Tanah Jawi. Domba agung itu hanya layak dimiliki pendekar sejati!", null],
     ["Narasi", "Langit Garut seketika gelap gulita diselimuti aura mistis Tanah Jawi...", "DARK"],
@@ -264,22 +265,31 @@
     ["Aan Jawa", "Luar biasa! Gerakanmu lincah bagai angin Gunung Guntur, Arsyad!", null],
     ["Aan Jawa", "Aku akui kelayakanmu. Mulai sekarang aku akan mendampingimu sebagai sahabat!", null],
     ["Sistem", "Aan Jawa bergabung sebagai SIDE FRIEND! (+Perlindungan 3 Damage & Bantuan Tempur)", "ALLY"],
-    ["Narasi", "Si Raja Tanduk menginjak batu bertuliskan DILARANG DIINJAK. Gunung Garut langsung bergetar!", "ERUPT_NEXT"],
+    ["Narasi", "Raja Tanduk menginjak batu bertuliskan DILARANG DIINJAK. Gunung Garut langsung bergetar!", "ERUPT_NEXT"],
   ];
 
   const DIALOG_FIKRUL = [
-    ["Arsyad", "Kita selamat sampai di atas awan! Negeri apakah yang megah ini?", null],
+    ["Narasi", "Domba emas menembus lapisan kabut terakhir... dan dunia di bawah mereka menghilang.", null],
+    ["Arsyad", "Kita selamat sampai di atas awan! Aan, lihat... ini negeri yang megah banget!", null],
+    ["Aan Jawa", "Cantiknya bikin merinding, Syad. Tapi hawanya berat... ada yang menunggu kita di sini.", null],
+    ["Narasi", "Angin berputar. Dari pusat awan, seorang pendekar berjubah zamrud turun perlahan, bercahaya.", null],
     ["Fikrul", "Selamat datang di cakrawala tinggi, wahai pengembara Garut dan pendekar Tanah Jawi.", null],
     ["Fikrul", "Aku Fikrul, Judan Tanah Tasik sekaligus penjaga jalur awan. Hanya pemenang duel yang boleh lewat!", null],
-    ["Aan Jawa", "Hati-hati, Arsyad! Aura Judan-nya menopang jalur awan. Jangan sampai duel ini meruntuhkan lantainya!", null],
+    ["Arsyad", "Kami cuma mau mengejar Raja Tanduk. Tapi kalau harus duel dulu... baiklah, aku siap!", null],
+    ["Aan Jawa", "Semangat, Arsyad! Aura Judan-nya menopang jalur awan, jadi jangan sampai lantainya runtuh ya!", null],
     ["Sistem", "DUEL KARATE LANGIT! [A/D] Pindah Jalur | [W] Lompat | [SPASI / SERANG] Gelombang Karate!", null],
   ];
 
   const DIALOG_NAZWA = [
-    ["Narasi", "Jembatan awan runtuh! Arsyad & Aan Jawa terjatuh di Underpass Cimindi yang dilanda banjir besar!", null],
-    ["Nazwa", "Berhenti di situ! Jangan melangkah lebih jauh di wilayah arus Cimindi!", null],
-    ["Nazwa", "Aku Nazwa, penjaga pintu air Cimindi! Arus ini kutahan agar luapan dari hulu tidak menerjang warga.", null],
-    ["Aan Jawa", "Waspada gelombang air gandanya, Arsyad! Ambil Inti Stabilizer emas untuk membalas!", null],
+    ["Narasi", "Jembatan awan runtuh! Arsyad & Aan Jawa terjatuh ke Underpass Cimindi, dan air bah setinggi lutut tiba-tiba menerjang dari ujung terowongan!", null],
+    ["Arsyad", "Uhuk! Aan, kamu gak apa-apa? Kenapa airnya naik cepat banget?!", null],
+    ["Aan Jawa", "Aman, Syad. Tapi lihat arusnya... gerakannya teratur, seperti ada yang mengendalikan.", null],
+    ["Narasi", "Kilat membelah langit. Di atas arus yang bergulung, seorang gadis berkerudung mengangkat tangannya, dan air pun tunduk padanya.", null],
+    ["Nazwa", "Berhenti di situ! Aku Nazwa, penguasa arus Cimindi. Banjir ini aku yang membuatnya!", null],
+    ["Arsyad", "Jadi kamu yang bikin banjir ini?! Warga di sekitar sini bisa kena dampaknya, Nazwa!", null],
+    ["Nazwa", "Aku hanya menjalankan tugas dari Fikrul: tahan siapa pun yang mengejarnya. Tapi arusnya akan kuredakan kalau kalian bisa mengalahkanku.", null],
+    ["Aan Jawa", "Kalau begitu kita redakan banjirnya bareng-bareng, Syad. Ambil Inti Stabilizer emas, lalu balas gelombangnya!", null],
+    ["Nazwa", "Buktikan kalian bukan ancaman. Lewati gelombangku, kalau sanggup!", null],
   ];
 
   const DIALOG_NAZWA_ALLY = [
@@ -289,9 +299,14 @@
   ];
 
   const DIALOG_REVI = [
-    ["Narasi", "Mengikuti jejak Fikrul, Arsyad memasuki Hutan Pinus Ciburial yang bersinar bagai dunia anime!", null],
+    ["Narasi", "Mengikuti jejak Fikrul, Arsyad memasuki Hutan Pinus Ciburial. Langit berubah merah muda, dan kelopak sakura jatuh tanpa henti...", null],
+    ["Aan Jawa", "Syad, ini aneh. Warnanya terlalu cerah, seperti... dunia di dalam gambar animasi.", null],
+    ["Arsyad", "Mungkin memang begitu. Tetap waspada, Aan, kita belum tahu siapa penjaganya.", null],
+    ["Narasi", "Cahaya berputar membentuk lingkaran sihir. Dari dalamnya, seorang gadis berambut pink melayang turun sambil menghunus pedang energi.", null],
     ["Revi", "Yare yare... Akhirnya protagonis dari Garut tiba di episode Ciburial!", null],
     ["Revi", "Aku Revi, penjaga Ciburial. Kalian sedang mengejar pendekar berjubah hijau itu, kan?", null],
+    ["Arsyad", "Betul! Tolong beri kami jalan, Revi. Kami harus menyusulnya.", null],
+    ["Revi", "Di dunia ini, jalan hanya terbuka lewat duel yang seru. Tunjukkan jurus terbaik kalian!", null],
     ["Arsyad", "Jurusnya cepat sekali! Ayo kita hindari gelombang cahayanya, Aan!", null],
   ];
 
@@ -303,10 +318,10 @@
 
   const DIALOG_CIMAHI = [
     ["Narasi", "Keluar dari hutan Ciburial, Arsyad tiba di 'Cimahi: Padang Tandus yang dilupakan'...", null],
-    ["Arsyad", "Syukurlah Si Raja Tanduk selamat! Darahku juga pulih penuh kembali!", "SHEEP_MOUNT"],
-    ["Aan Jawa", "Cepat naik ke punggung Si Raja Tanduk, Arsyad! Aku membonceng di belakangmu!", "SHEEP_MOUNT"],
+    ["Arsyad", "Syukurlah Raja Tanduk selamat! Darahku juga pulih penuh kembali!", "SHEEP_MOUNT"],
+    ["Aan Jawa", "Cepat naik ke punggung Raja Tanduk, Arsyad! Aku membonceng di belakangmu!", "SHEEP_MOUNT"],
     ["Fikrul", "Jangan harap bisa menangkapku! Inti Maglev ini akan membawaku ke Prasasti Alif!", "SHEEP_MOUNT"],
-    ["Arsyad", "Ayo pacu Si Raja Tanduk sampai kita berhasil menangkap Fikrul!", "SHEEP_MOUNT"],
+    ["Arsyad", "Ayo pacu Raja Tanduk sampai kita berhasil menangkap Fikrul!", "SHEEP_MOUNT"],
   ];
 
   const DIALOG_BITE_FAJAR = [
@@ -2055,6 +2070,7 @@
   function doKarateAttack() {
     if (k2dActive() || fpActive() || rhActive() || vnActive() || dsActive() || tmActive() || kfActive() || fnActive()) return;
     audio.unlock();
+    if (BI.on) return;
     if (game.state === "BOSS_NAZWA") {
       if (game.punch_timer > 0) return;
       game.punch_timer = 16; audio.playSFX("karate");
@@ -2081,7 +2097,7 @@
     audio.unlock();
     audio.playSFX("ui");
     if (idx === 0) {
-      game = buildInitialState("GARUT");
+      startNewGame(DIFF.i);
     } else if (idx === 1) {
       game.state = "CHAPTER_SELECT";
       game.chapter_idx = 0;
@@ -2093,6 +2109,9 @@
     }
   }
 
+  function startNewGame(i) { setDiff(i); game = buildInitialState("GARUT"); game.lives = DIFF_LIVES[i]; pgBegin(); }
+  function openDiff() { audio.unlock(); audio.playSFX("ui"); game.state = "DIFFICULTY"; game.diff_idx = DIFF.i; }
+  function pickDiff(i) { setDiff(i); game.state = "MAIN_MENU"; }
   function executePauseMenu(idx) {
     audio.unlock();
     audio.playSFX("ui");
@@ -2101,7 +2120,7 @@
       game.paused_from = null;
     } else if (idx === 1) {
       const cp = game.checkpoint;
-      game = buildInitialState(cp);
+      game = buildInitialState(cp); game.lives = DIFF_LIVES[DIFF.i];
     } else if (idx === 2) {
       game = buildInitialState("GARUT");
       game.state = "MAIN_MENU";
@@ -2224,8 +2243,8 @@
           game.mount_mode = "SINGLE_SHEEP";
           game.lives = 3;
           audio.playSFX("sheep");
-          game.popups.push(["Darah FULL & Si Raja Tanduk Siap!", 0.0, 82, PLAYER_Z, 55]);
-          spawnEntranceEffect(0.0, PLAYER_Z, "SI RAJA TANDUK", "Domba Agung Garut Siap Memacu Padang Tandus!", GOLD, CYAN_GLOW);
+          game.popups.push(["Darah FULL & Raja Tanduk Siap!", 0.0, 82, PLAYER_Z, 55]);
+          spawnEntranceEffect(0.0, PLAYER_Z, "RAJA TANDUK", "Domba Agung Garut Siap Memacu Padang Tandus!", GOLD, CYAN_GLOW);
         } else if (flag === "CONTRACT") {
           audio.playSFX("fusion");
           spawnEntranceEffect(0.0, 580.0, "KONTRAK TERLARANG!", "Fajar & Fikrul Menyatu Menjadi Badai Elektromagnetik!", MAGENTA_MAGNET, CYAN_GLOW);
@@ -2267,7 +2286,7 @@
           game.fikrul_hp = FIKRUL_MAX_HP;
           game.fikrul_z = 640.0;
         } else if (game.state === "STORY_NAZWA") {
-          game.state = "BOSS_NAZWA";
+          game.state = "BOSS_NAZWA"; bossIntro("NAZWA", "Pengendali Banjir Cimindi", "#6ec8ff");
           game.checkpoint = "CIMINDI";
           game.entities = [];
           game.nazwa_hp = NAZWA_MAX_HP;
@@ -2380,6 +2399,15 @@
       return;
     }
 
+    if (game.state === "DIFFICULTY") {
+      if (k === "arrowup" || k === "w") { game.diff_idx = (game.diff_idx + 3) % 4; audio.playSFX("lane"); }
+      else if (k === "arrowdown" || k === "s") { game.diff_idx = (game.diff_idx + 1) % 4; audio.playSFX("lane"); }
+      else if (["1", "2", "3", "4"].includes(k)) { audio.playSFX("ui"); pickDiff(+k - 1); }
+      else if (k === "enter" || k === " ") { audio.playSFX("ui"); pickDiff(game.diff_idx); }
+      else if (k === "escape") { audio.playSFX("ui"); game.state = "MAIN_MENU"; }
+      return;
+    }
+    if (game.state === "MAIN_MENU" && k === "k") { openDiff(); return; }
     if (game.state === "MAIN_MENU") {
       if (k === "arrowup" || k === "w") {
         game.menu_idx = (game.menu_idx - 1 + MENU_OPTIONS.length) % MENU_OPTIONS.length;
@@ -2620,7 +2648,7 @@
   function k2Hit(a, d) {
     const A = a.act, K = k2; let dmg = A.dmg, blocked = false;
     if (d.blk && !d.act && d.face === -a.face) { blocked = true; dmg = Math.max(1, Math.round(dmg * .15)); }
-    d.hp = Math.max(0, d.hp - dmg);
+    d.hp = Math.max(0, d.hp - (d.player ? dIn(dmg) : dOut(dmg)));
     K.hs = Math.max(K.hs, blocked ? .04 : A.hs);
     K.shake = Math.max(K.shake, blocked ? 3 : (A.type === "special" ? 16 : A.dmg > 8 ? 9 : 5));
     const hx = d.x, hy = 430 - d.y - 90;
@@ -2707,7 +2735,7 @@
     for (const n in K2B) if (K2B[n] > 0) K2B[n] -= dt;
     if (st === "K2D_FADE") {
       K.t += dt; FADE.to = 1;
-      if (FADE.a >= .99 && !K.init) { K.init = true; k2dReset(); game.state = "K2D_DUEL"; FADE.to = 0; audio.playSFX("entrance"); }
+      if (!K.init) gtGate(K, GT_CFG.k2, () => { K.init = true; k2dReset(); game.state = "K2D_DUEL"; FADE.to = 0; bossIntro("FIKRUL", "Judan Tanah Tasik", "#6fffb0"); });
       return;
     }
     k2Fx(dt);
@@ -2715,12 +2743,12 @@
       if (K.hs > 0) { K.hs -= dt; return; }
       const p = K.p, f = K.f;
       if (K.comboT > 0) { K.comboT -= dt; if (K.comboT <= 0) K.combo = 0; }
-      if (K.intro < 3.2) { const before = K.intro; K.intro += dt; if (before < 2.2 && K.intro >= 2.2) audio.playSFX("ascend"); }
+      if (K.intro < 3.2) { const before = K.intro; K.intro += BI.on ? 0 : dt; if (before < 2.2 && K.intro >= 2.2) audio.playSFX("ascend"); }
       else { k2Player(dt); k2AI(dt); }
       k2Phys(p, dt); k2Phys(f, dt);
       const gap = Math.abs(p.x - f.x); if (gap < 40 && p.y === 0 && f.y === 0) { const push = (40 - gap) / 2; p.x -= Math.sign(f.x - p.x || 1) * push; f.x += Math.sign(f.x - p.x || 1) * push; }
       if (f.hp <= 0) {
-        K.w = { t: 0 }; game.state = "K2D_WIN"; f.act = null; f.vx = 0; K.hs = .35; K.zoom = 1; FADE.to = 0;
+        csMusic("fikrul"); K.w = { t: 0 }; game.state = "K2D_WIN"; f.act = null; f.vx = 0; K.hs = .35; K.zoom = 1; FADE.to = 0;
       } else if (p.hp <= 0) { game.state = "K2D_LOSE"; p.act = null; audio.playSFX("malu"); }
     } else if (st === "K2D_WIN") k2WinUpdate(dt);
   }
@@ -2806,6 +2834,19 @@
     fill(dhp, "#d62c2c"); fill(hp, col);
     ctx.fillStyle = "#fff"; ctx.font = "800 13px 'Plus Jakarta Sans',sans-serif"; ctx.textAlign = right ? "right" : "left"; ctx.fillText(name, right ? x + w : x, y + 36);
   }
+  function k2Epic(c, K, k) {
+    const t = K.tm || 0; c.save(); c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 9; i++) { const a = 1.9 + i * .17 + Math.sin(t * .35 + i) * .05, w = .05; const g = c.createLinearGradient(780, 40, 780 + Math.cos(a) * 900, 40 + Math.sin(a) * 900); g.addColorStop(0, `rgba(255,235,170,${.22 * k})`); g.addColorStop(1, "rgba(255,235,170,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(780, 40); c.lineTo(780 + Math.cos(a - w) * 1000, 40 + Math.sin(a - w) * 1000); c.lineTo(780 + Math.cos(a + w) * 1000, 40 + Math.sin(a + w) * 1000); c.fill(); }
+    const sg = c.createRadialGradient(780, 40, 6, 780, 40, 200); sg.addColorStop(0, `rgba(255,250,220,${.95 * k})`); sg.addColorStop(1, "rgba(255,220,120,0)"); c.fillStyle = sg; c.fillRect(580, -160, 400, 400);
+    c.restore();
+    for (let n = 0; n < 3; n++) { const x = 150 + n * 330 + Math.sin(t * .4 + n) * 10, y = 120 + n * 38 + Math.sin(t * .7 + n * 2) * 9, sc = 1 - n * .15; c.fillStyle = `rgba(${40 * k | 0},${70 * k | 0},${130 * k | 0},.55)`; c.beginPath(); c.moveTo(x - 70 * sc, y); c.quadraticCurveTo(x, y + 60 * sc, x + 70 * sc, y); c.fill(); c.fillRect(x - 26 * sc, y - 34 * sc, 6 * sc, 34 * sc); c.fillRect(x + 20 * sc, y - 34 * sc, 6 * sc, 34 * sc); c.fillRect(x - 34 * sc, y - 40 * sc, 68 * sc, 7 * sc); }
+    c.strokeStyle = `rgba(255,255,255,${.28 * k})`; c.lineWidth = 2; for (let i = 0; i < 12; i++) { const x = ((i * 191 - t * (260 + i * 25)) % (WIDTH + 300) + WIDTH + 300) % (WIDTH + 300) - 150, y = 60 + (i * 41) % 380; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 90 + i * 6, y); c.stroke(); }
+    c.fillStyle = `rgba(255,248,200,${.7 * k})`; for (let i = 0; i < 24; i++) { const x = (i * 97 + Math.sin(t + i) * 20) % WIDTH, y = (i * 53 - t * (20 + i % 5 * 6)) % 480; c.fillRect(x, (y + 480) % 480, 3, 3); }
+  }
+  function k2Arena(c, K, k) {
+    const t = K.tm || 0, g = c.createRadialGradient(480, 440, 20, 480, 440, 430); g.addColorStop(0, `rgba(255,230,140,${(.45 + .12 * Math.sin(t * 3)) * k})`); g.addColorStop(1, "rgba(255,200,80,0)"); c.fillStyle = g; c.fillRect(40, 380, 880, 120);
+    c.strokeStyle = `rgba(255,214,90,${.55 * k})`; c.lineWidth = 3; c.beginPath(); c.ellipse(480, 446, 340 + Math.sin(t * 2) * 6, 22, 0, 0, 6.28); c.stroke(); for (let i = 0; i < 12; i++) { const a = i * .5236 + t * .6; c.fillStyle = `rgba(255,230,140,${.8 * k})`; c.fillRect(480 + Math.cos(a) * 340 - 3, 446 + Math.sin(a) * 22 - 3, 6, 6); }
+  }
   function k2dRender() {
     const K = k2, c = ctx, st = game.state; game.clickZones = [];
     if (!K || !K.p) { c.fillStyle = "#4894eb"; c.fillRect(0, 0, WIDTH, HEIGHT); return; }
@@ -2818,6 +2859,7 @@
     g.addColorStop(0, `rgb(${30 * k | 0},${102 * k | 0},${205 * k | 0})`); g.addColorStop(1, `rgb(${255 * k | 0},${238 * k | 0},${185 * k | 0})`);
     c.fillStyle = g; c.fillRect(-200, -200, WIDTH + 400, HEIGHT + 400);
     for (const cl of K.clouds) k2Cloud(cl.x, cl.y, cl.s, `rgba(255,255,255,${.75 * k + .15})`);
+    k2Epic(c, K, k);
     // retakan langit
     if (K.crack > 0) {
       const pts = []; for (let i = 0; i <= 16; i++) pts.push([900 - i * 60, 250 - (i / 16) * 130 + ((i * 7919) % 17) - 8]);
@@ -2847,6 +2889,7 @@
       c.fillStyle = "#cfe0f3"; c.beginPath(); c.ellipse(0, 14, 56, 14, 0, 0, 6.28); c.fill(); c.restore();
     }
     c.fillStyle = "#f4f9ff"; c.fillRect(90, 430, 780, 16 - Math.min(16, K.col * 40));
+    if (K.col < .05) k2Arena(c, K, k);
     // Aan Jawa (SATU pendamping, penonton)
     { const ay = 430 + (K.col > .3 ? Math.pow(K.col - .3, 2) * 700 : 0); c.save(); c.translate(52, ay);
       c.fillStyle = "#f4f4f4"; c.fillRect(-12, -62, 24, 40); c.fillStyle = "#d9a066"; c.beginPath(); c.arc(0, -74, 13, 0, 6.28); c.fill();
@@ -2878,7 +2921,8 @@
     c.fillText("◀▶ Gerak • ▲ Lompat • J/SERANG Pukul • K/TENDANG • S/TAHAN • Meter penuh + Tendang = JURUS", WIDTH / 2, HEIGHT - 12);
     if (st === "K2D_DUEL" && K.intro < 3.2) {
       c.fillStyle = "rgba(0,0,0,.45)"; c.fillRect(0, 190, WIDTH, 110); c.lineWidth = 6; c.strokeStyle = "#000"; c.textAlign = "center";
-      if (K.intro < 2.2) { c.font = "900 38px 'Fredoka',sans-serif"; c.strokeText("BAB 2 — DUEL KARATE DI ATAS AWAN", WIDTH / 2, 252); c.fillStyle = "#ffd020"; c.fillText("BAB 2 — DUEL KARATE DI ATAS AWAN", WIDTH / 2, 252); }
+      if (K.intro < 2.2) { c.font = "900 38px 'Fredoka',sans-serif"; c.strokeText("BAB 2 — DUEL KARATE DI ATAS AWAN", WIDTH / 2, 120); c.fillStyle = "#ffd020"; c.fillText("BAB 2 — DUEL KARATE DI ATAS AWAN", WIDTH / 2, 120); }
+      if (K.intro > .1 && !K.bi) { K.bi = 1; bossIntro("FIKRUL", "Judan Tanah Tasik — Penjaga Jalur Awan", "#18c06a"); }
       else { c.font = "900 64px 'Fredoka',sans-serif"; c.strokeText("FIGHT!", WIDTH / 2, 262); c.fillStyle = "#ff5a3c"; c.fillText("FIGHT!", WIDTH / 2, 262); }
     }
     if (st === "K2D_LOSE") {
@@ -2922,10 +2966,12 @@
   let nz = null;
   const NZ_SUBS = [
     [1.3, "Aan Jawa", "Arsyad! Pusarannya meledak... ombaknya terlalu besar!"],
+    [1.8, "Narasi", "Nazwa murka! Seluruh arus Cimindi ia lepaskan sekaligus..."],
+    [2.4, "Nazwa", "Beraninya kalian mengalahkanku! Biar Cimindi luluh lantak ditelan banjirku!"],
     [3.0, "Arsyad", "Pegangan, Aan!!"],
   ];
   function nzStart() {
-    game.state = "NZ_TSUNAMI"; game.cutscene_timer = 0; game.invuln = 0; game.punch_timer = 0;
+    csMusic("nazwa"); game.state = "NZ_TSUNAMI"; game.cutscene_timer = 0; game.invuln = 0; game.punch_timer = 0;
     nz = { t: 0, bub: [], f1: false, f2: false, flash: 0, lt: 0 }; game.shake_timer = 30;
   }
   function nzUpdate(dt) {
@@ -2936,8 +2982,8 @@
     const ne = game.entities[0]; if (ne && ne.kind === "nazwa") { ne.y = Math.min(320, t * 260); ne.z += 2.5; }
     if (!n.f1) { n.f1 = true; n.flash = 1; audio.playSFX("collapse"); spawnParticles(56, 40, 365, 50, [WATER_BLUE, CYAN_GLOW, WHITE], [4, 16], 9.0, 14); }
     if (!n.f2 && t > 1.2) { n.f2 = true; audio.playSFX("erupt"); game.shake_timer = 140; }
-    if (t > 1.2 && Math.random() < .03) { n.lt = 1; audio.playSFX("judan"); }
-    n.flash = Math.max(0, n.flash - dt * 2); n.lt = Math.max(0, n.lt - dt * 5);
+    if (t > 1.2 && n.lt <= 0 && (n.ltg = (n.ltg || 0) - dt) <= 0 && Math.random() < dt * .9) { n.lt = .55; n.ltg = 1.6; audio.playSFX("judan"); }
+    n.flash = Math.max(0, n.flash - dt * 3); n.lt = Math.max(0, n.lt - dt * 6);
     if (t > 3.4) for (let i = 0; i < 2; i++) n.bub.push({ x: Math.random() * WIDTH, y: HEIGHT + 10, vy: 60 + Math.random() * 160, r: 2 + Math.random() * 7 });
     for (const b of n.bub) b.y -= b.vy * dt; n.bub = n.bub.filter((b) => b.y > -20);
     if (t > 5.0) FADE.to = 1;
@@ -2967,7 +3013,7 @@
       for (let y = 0; y < HEIGHT; y += 8) c.drawImage(canvas, 0, y, WIDTH, 8, Math.sin(y * .05 + tm * 6) * 7, y, WIDTH, 8);
       c.fillStyle = "rgba(200,235,255,.6)"; for (const b of n.bub) { c.beginPath(); c.arc(b.x, b.y, b.r, 0, 6.28); c.fill(); }
     }
-    if (n.flash > 0 || n.lt > 0) { c.fillStyle = `rgba(255,255,255,${Math.min(1, Math.max(n.flash, n.lt * .6))})`; c.fillRect(0, 0, WIDTH, HEIGHT); }
+    if (n.flash > 0 || n.lt > 0) { c.fillStyle = `rgba(255,255,255,${Math.min(1, Math.max(n.flash, n.lt * .5))})`; c.fillRect(0, 0, WIDTH, HEIGHT); }
     const bar = Math.min(1, t * 2) * 40; c.fillStyle = "#000"; c.fillRect(0, 0, WIDTH, bar); c.fillRect(0, HEIGHT - bar, WIDTH, bar);
     csDraw(c, n);
     c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(WIDTH - 118, 50, 102, 32); c.fillStyle = "#fff"; c.font = "700 14px 'Plus Jakarta Sans',sans-serif"; c.textAlign = "center"; c.fillText("Lewati ▶▶", WIDTH - 67, 71);
@@ -3011,11 +3057,11 @@
     fpLabels(true);
   }
   function fpDuelStart() {
-    const F = fp; game.state = "FP_DUEL"; F.intro = 0; F.hp = F.dhp = 100;
+    const F = fp; game.state = "FP_DUEL"; F.intro = 0; F.drop = 0; F.landT = 0; F.hp = F.dhp = 100; bossIntro("REVI", "Legenda Anime Ciburial", "#ff9fd0");
     F.rv = { x: 9, y: 2.2, hp: 100, dhp: 100, atk: null, cd: 1.2, stun: 0, flash: 0, sit: false };
     audio.playSFX("entrance");
   }
-  function fpRetry() { const F = fp; F.px = 9; F.py = 5.5; F.hp = F.dhp = 100; F.inv = 0; F.parts = []; F.pops = []; fpDuelStart(); F.intro = 5.2; FADE.to = 0; }
+  function fpRetry() { const F = fp; F.px = 9; F.py = 5.5; F.hp = F.dhp = 100; F.inv = 0; F.parts = []; F.pops = []; fpDuelStart(); F.intro = 5.2; F.drop = 1; FADE.to = 0; }
   function fpPop(t, x, y, col, sz) { fp.pops.push({ t, x, y, life: .9, col, sz: sz || 28 }); }
   function fpBurst(x, y, n, cols, sp) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = (.3 + Math.random()) * sp; fp.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, life: .5 + Math.random() * .5, col: cols[i % cols.length], sz: 3 + Math.random() * 6 }); } }
   function fpFx(dt) {
@@ -3056,7 +3102,7 @@
     }
   }
   function fpDamageRevi(dmg, label) {
-    const F = fp, rv = F.rv; rv.hp = Math.max(0, rv.hp - dmg); rv.flash = .1; F.hs = Math.max(F.hs, dmg > 6 ? .1 : .05); F.shake = Math.max(F.shake, dmg > 6 ? 10 : 5);
+    const F = fp, rv = F.rv; rv.hp = Math.max(0, rv.hp - dOut(dmg)); rv.flash = .1; F.hs = Math.max(F.hs, dmg > 6 ? .1 : .05); F.shake = Math.max(F.shake, dmg > 6 ? 10 : 5);
     fpBurst(F.rsx, F.rsy, 14, ["#fff", "#ffb0d8", "#6ef5ff"], 320); fpPop(label, F.rsx, F.rsy - 80, "#ffd020"); audio.playSFX("hit");
     const d = Math.hypot(F.px - rv.x, F.py - rv.y) || 1; fpMove(rv, (rv.x - F.px) / d * .35, (rv.y - F.py) / d * .35);
   }
@@ -3067,7 +3113,7 @@
       if (F.guardT < .3) { rv.stun = 1.2; rv.atk = null; F.hs = .15; F.shake = 12; fpPop("PERFECT GUARD!", WIDTH / 2, 220, "#ffd020", 38); fpBurst(WIDTH / 2, 300, 24, ["#fff", "#ffd020"], 400); audio.playSFX("shield"); F.flash = .6; return; }
       dmg = Math.max(1, Math.round(dmg * .2)); fpPop("TAHAN", WIDTH / 2, 230, "#9ef", 30); audio.playSFX("shield");
     } else { F.dmgFlash = 1; F.shake = 14; audio.playSFX("hit"); fpPop("AUCH!", WIDTH / 2, 230, "#ff6a6a", 34); }
-    F.hp = Math.max(0, F.hp - dmg); F.hs = .08; F.inv = .6;
+    F.hp = Math.max(0, F.hp - dIn(dmg)); F.hs = .08; F.inv = .6;
   }
   function fpRevi(dt) {
     const F = fp, R = F.rv; R.flash -= dt;
@@ -3099,17 +3145,19 @@
   function fpUpdate(dt) {
     const F = fp, st = game.state; if (!F) { fpStart(); return; }
     F.tm += dt; for (const n in FPB) if (FPB[n] > 0) FPB[n] -= dt;
-    if (st === "FP_FADE") { F.t += dt; FADE.to = 1; if (FADE.a >= .99 && !F.init) { F.init = true; game.state = "FP_EXPLORE"; FADE.to = 0; audio.playSFX("entrance"); } return; }
+    if (st === "FP_FADE") { F.t += dt; FADE.to = 1; if (!F.init) gtGate(F, GT_CFG.fp, () => { F.init = true; game.state = "FP_EXPLORE"; FADE.to = 0; }); return; }
     fpFx(dt);
     if (st === "FP_EXPLORE") {
       F.tE += dt; fpControl(dt, false);
       if (F.tE > 1 && Math.hypot(F.px - 9, F.py - .5) < 4.4) fpDuelStart();
     } else if (st === "FP_DUEL") {
+      if (F.drop < 1 && !BI.on) { F.drop = Math.min(1, F.drop + dt / 2.6); if (F.drop >= 1) { F.shake = Math.max(F.shake, 24); F.landT = .9; F.flash = 1; audio.playSFX("erupt"); for (let i = 0; i < 26; i++) F.parts.push({ x: WIDTH / 2 + (Math.random() - .5) * 160, y: HEIGHT * .62, vx: (Math.random() - .5) * 420, vy: -Math.random() * 260, life: .8, sz: 6, col: i % 2 ? "#ffb0e0" : "#fff" }); } }
+      if (F.landT > 0) F.landT -= dt;
       if (F.hs > 0) { F.hs -= dt; return; }
       F.dhp = Math.max(F.hp, F.dhp - 30 * dt); F.rv.dhp = Math.max(F.rv.hp, F.rv.dhp - 30 * dt);
-      if (F.intro < 6.4) { const b = F.intro; F.intro += dt; if (b < 5.2 && F.intro >= 5.2) audio.playSFX("ascend"); const tg = Math.atan2(F.rv.y - F.py, F.rv.x - F.px); F.pa += fpNorm(tg - F.pa) * Math.min(1, dt * 6); }
+      if (F.intro < 6.4) { const b = F.intro; F.intro += BI.on ? 0 : dt; if (b < 5.2 && F.intro >= 5.2) audio.playSFX("ascend"); const tg = Math.atan2(F.rv.y - F.py, F.rv.x - F.px); F.pa += fpNorm(tg - F.pa) * Math.min(1, dt * 6); }
       else { fpControl(dt, true); fpRevi(dt); fpAssist(dt); }
-      if (F.rv.hp <= 0) { game.state = "FP_WIN"; F.w = { t: 0 }; F.rv.atk = null; F.hs = .4; F.flash = 1; }
+      if (F.rv.hp <= 0) { csMusic("revi"); game.state = "FP_WIN"; F.w = { t: 0 }; F.rv.atk = null; F.hs = .4; F.flash = 1; }
       else if (F.hp <= 0) { game.state = "FP_LOSE"; audio.playSFX("malu"); }
     } else if (st === "FP_WIN") fpWinUpdate(dt);
   }
@@ -3165,6 +3213,16 @@
     if (A && A.t < A.su) { const al = .5 + .5 * Math.sin(tm * 40); c.fillStyle = `rgba(255,40,40,${al})`; c.beginPath(); c.arc(0, -215, 20, 0, 6.28); c.fill(); c.fillStyle = "#fff"; c.font = "900 28px 'Fredoka',sans-serif"; c.textAlign = "center"; c.fillText("!", 0, -205); }
     c.restore();
   }
+  function fpEpic(c, F, st) {
+    const t = F.tm || 0; c.save();
+    if (st === "FP_DUEL") { c.strokeStyle = "rgba(255,255,255,.1)"; c.lineWidth = 2; for (let i = 0; i < 22; i++) { const a = i * .2856 + t * .05, r1 = 300 + (i % 3) * 40, r2 = 760; c.beginPath(); c.moveTo(WIDTH / 2 + Math.cos(a) * r1, HEIGHT / 2 + Math.sin(a) * r1 * .7); c.lineTo(WIDTH / 2 + Math.cos(a) * r2, HEIGHT / 2 + Math.sin(a) * r2 * .7); c.stroke(); } }
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 9; i++) { const x = (i * 131 + Math.sin(t * .5 + i) * 30) % WIDTH, y = 90 + (i * 67) % 300 + Math.sin(t * .8 + i * 2) * 14, r = 18 + (i % 4) * 14, g = c.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, "rgba(255,200,240,.35)"); g.addColorStop(1, "rgba(255,200,240,0)"); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+    for (let i = 0; i < 14; i++) { const x = (i * 211 + 40) % WIDTH, y = (i * 97 + 30) % 420, p = .5 + .5 * Math.sin(t * 3 + i * 1.7), sz = 4 + p * 9; c.fillStyle = `rgba(255,255,255,${.35 + p * .5})`; c.beginPath(); c.moveTo(x, y - sz); c.lineTo(x + sz * .25, y - sz * .25); c.lineTo(x + sz, y); c.lineTo(x + sz * .25, y + sz * .25); c.lineTo(x, y + sz); c.lineTo(x - sz * .25, y + sz * .25); c.lineTo(x - sz, y); c.lineTo(x - sz * .25, y - sz * .25); c.fill(); }
+    c.restore();
+    for (let i = 0; i < 46; i++) { const sp = 40 + (i % 6) * 22, x = ((i * 97 + t * sp * 1.6 + Math.sin(t + i) * 30) % (WIDTH + 80)) - 40, y = ((i * 53 + t * sp * .9) % (HEIGHT + 60)) - 30, a = t * 2 + i; c.save(); c.translate(x, y); c.rotate(a); c.scale(1, .55 + .45 * Math.sin(a * 1.3)); c.fillStyle = i % 4 ? `rgba(255,170,205,${.75})` : "rgba(255,230,240,.8)"; c.beginPath(); c.ellipse(0, 0, 8, 4.5, 0, 0, 6.28); c.fill(); c.restore(); }
+    const vg = c.createRadialGradient(WIDTH / 2, HEIGHT / 2, 250, WIDTH / 2, HEIGHT / 2, 660); vg.addColorStop(0, "rgba(255,120,190,0)"); vg.addColorStop(1, "rgba(120,30,90,.32)"); c.fillStyle = vg; c.fillRect(0, 0, WIDTH, HEIGHT);
+  }
   function fpRender() {
     const F = fp, c = ctx, st = game.state; game.clickZones = [];
     if (!F || st === "FP_FADE") { c.fillStyle = "#000"; c.fillRect(0, 0, WIDTH, HEIGHT); return; }
@@ -3199,7 +3257,10 @@
       const perp = dist * Math.cos(an);
       if (perp > .25 && Math.abs(an) < FPFOV) {
         const sx = WIDTH / 2 + Math.tan(an) * (WIDTH / 2) / Math.tan(FPFOV / 2), ci = Math.max(0, Math.min(FPN - 1, Math.floor(sx / cw)));
-        if (F.zb[ci] >= perp * .95) { const s = (HEIGHT * .62 / perp) / 200; const gy = hz + (HEIGHT * .38 / perp); F.rsx = sx; F.rsy = gy - 100 * s; c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(sx, gy, 40 * s, 10 * s, 0, 0, 6.28); c.fill(); fpDrawRevi(R, sx, gy, s); }
+        if (F.zb[ci] >= perp * .95) { const s = (HEIGHT * .62 / perp) / 200; const gy = hz + (HEIGHT * .38 / perp); const dr = F.drop === undefined ? 1 : F.drop, e = 1 - Math.pow(1 - dr, 3), lift = (1 - e) * HEIGHT * 1.2; F.rsx = sx; F.rsy = gy - 100 * s - lift; c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(sx, gy, 40 * s * (.4 + .6 * e), 10 * s * (.4 + .6 * e), 0, 0, 6.28); c.fill();
+          if (dr < 1) { const bg2 = c.createLinearGradient(sx - 60, 0, sx + 60, 0); bg2.addColorStop(0, "rgba(255,160,220,0)"); bg2.addColorStop(.5, `rgba(255,240,250,${.35 + .4 * dr})`); bg2.addColorStop(1, "rgba(255,160,220,0)"); c.fillStyle = bg2; c.fillRect(sx - 60, 0, 120, gy); for (let q = 0; q < 12; q++) { c.fillStyle = "rgba(255,255,255,.8)"; c.fillRect(sx + Math.sin(q * 7 + F.tm * 3) * 50, ((F.tm * 300 + q * 80) % gy), 3, 12); } }
+          fpDrawRevi(R, sx, gy - lift, s);
+          if (F.landT > 0) { const k2 = 1 - F.landT / .9; c.strokeStyle = `rgba(255,190,230,${1 - k2})`; c.lineWidth = 6 * (1 - k2) + 1; c.beginPath(); c.ellipse(sx, gy, 40 * s + k2 * 320 * s, 10 * s + k2 * 80 * s, 0, 0, 6.28); c.stroke(); } }
       }
       const A = R.atk;
       if (A && A.type === "slash" && A.t > A.su && A.t < A.su + A.ac + .2) {
@@ -3234,6 +3295,7 @@
       const bar = Math.min(1, F.w.t * 2) * 40; c.fillStyle = "#000"; c.fillRect(0, 0, WIDTH, bar); c.fillRect(0, HEIGHT - bar, WIDTH, bar); csDraw(c, F.w);
       c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(WIDTH - 118, 50, 102, 32); c.fillStyle = "#fff"; c.font = "700 14px 'Plus Jakarta Sans',sans-serif"; c.textAlign = "center"; c.fillText("Lewati ▶▶", WIDTH - 67, 71); return;
     }
+    fpEpic(c, F, st);
     const bar = (x, y, w, hp, dhp, col, right, name) => { c.fillStyle = "rgba(0,0,0,.6)"; c.fillRect(x - 3, y - 3, w + 6, 24); const fl = (v, cc) => { c.fillStyle = cc; const ww = w * v / 100; c.fillRect(right ? x + w - ww : x, y, ww, 18); }; fl(dhp, "#d62c2c"); fl(hp, col); c.fillStyle = "#fff"; c.font = "800 13px 'Plus Jakarta Sans',sans-serif"; c.textAlign = right ? "right" : "left"; c.fillText(name, right ? x + w : x, y + 36); };
     if (st === "FP_EXPLORE") {
       sub(FP_SUBS_EXPLORE, F.tE);
@@ -3280,7 +3342,7 @@
   // BAB 5 — KEHANCURAN REALITAS 3D & HANI ANTAPANI (Rhythm, sinkron audioCtx.currentTime)
   // State: RH_FADE -> RH_PLAY -> RH_BOSS -> RH_WIN -> RH_CHOICE -> RH_WARP -> Bab 6 | RH_LOSE
   // =====================================================================
-  const RH_INTRO_LINES = [["Aan Jawa", "Arsyad, layarnya berubah jadi game musik! Not berwarna turun dari atas!"], ["Arsyad", "Tekan lajur yang pas saat not menyentuh garis bawah. Keyboard: D F J K atau panah. Di HP: ketuk lajurnya."], ["Aan Jawa", "Makin tepat makin tinggi combo-nya. Awas MISS, nyawa kita berkurang!"]];
+  const RH_INTRO_LINES = [["Aan Jawa", "Syad... setelah gerbang Ciburial tertutup, dunia 3D-nya retak. Jalanan, langit, semuanya rontok jadi kepingan!"], ["Arsyad", "Raja Tanduk terpisah di balik retakan itu. Kita harus tembus, apa pun bentuk dunianya."], ["Aan Jawa", "Arsyad, layarnya berubah jadi game musik! Not berwarna turun dari atas!"], ["Arsyad", "Tekan lajur yang pas saat not menyentuh garis bawah. Keyboard: D F J K atau panah. Di HP: ketuk lajurnya."], ["Aan Jawa", "Makin tepat makin tinggi combo-nya. Awas MISS, nyawa kita berkurang!"]];
   const RH_STATES = ["RH_FADE", "RH_INTRO", "RH_PLAY", "RH_BOSS", "RH_WIN", "RH_CHOICE", "RH_WARP", "RH_LOSE"];
   function rhActive() { return RH_STATES.includes(game.state); }
   const RH_SPB_A = 60 / 128, RH_SPB_B = 60 / 120, RH_BEATS_A = 56, RH_BEATS_B = 192;
@@ -3305,17 +3367,32 @@
   }
   function rhSetup(ph) {
     const R = RH; audio.unlock(); const T = rhClock(); R.phase = ph; R.scratch = ph === "B"; R.idx = 0; R.nbA = 0; R.nbB = 0; R.dead = false;
-    R.hp = R.dhp = 100; R.combo = 0; R.pops = []; R.parts = []; R.rings = [];
+    R.hp = R.dhp = 100; R.said = 0; R.say = null; R.fev = R.fever = R.jurus = R.oops = 0; R.combo = 0; R.pops = []; R.parts = []; R.rings = [];
     if (!R.out && audio.ctx) { const c = audio.ctx; R.out = c.createGain(); const lim = c.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 12; R.out.connect(lim); lim.connect(c.destination);
       const len = c.sampleRate * .5, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; R.nbuf = buf; }
-    if (ph === "A") { R.t0 = T + 1.6; R.tAend = R.t0 + RH_BEATS_A * RH_SPB_A; R.tB0 = R.tAend + 5.6; R.notes = rhChart(R.t0, RH_SPB_A, RH_BEATS_A, 7, false).concat(rhChart(R.tB0, RH_SPB_B, RH_BEATS_B, 21, true)); R.hani.vis = false; R.hani.y = -140; R.hani.hp = R.hani.dhp = 100; }
-    else { R.tB0 = T + 1.8; R.tAend = -1; R.notes = rhChart(R.tB0, RH_SPB_B, RH_BEATS_B, 21, true); R.hani.vis = true; R.hani.y = 150; R.hani.hp = R.hani.dhp = 100; game.state = "RH_BOSS"; }
+    if (ph === "A") { R.t0 = T + 1.6; R.tAend = R.t0 + RH_BEATS_A * RH_SPB_A; R.tB0 = R.tAend + 5.6; R.notes = rhChart(R.t0, RH_SPB_A, RH_BEATS_A, 7, false).concat(rhHymnChart(R.tB0)); R.hani.vis = false; R.hani.y = -140; R.hani.hp = R.hani.dhp = 100; }
+    else { R.tB0 = T + 1.8; R.tAend = -1; R.notes = rhHymnChart(R.tB0); R.hani.vis = true; R.hani.y = 150; R.hani.hp = R.hani.dhp = 100; game.state = "RH_BOSS"; }
     if (R.sched) clearInterval(R.sched); R.sched = setInterval(rhSched, 70);
   }
   function rhTone(t, f, d, type, vol, to) { const c = audio.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(RH.out); o.start(t); o.stop(t + d + .03); }
   function rhNoise(t, d, vol, hp) { const c = audio.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = RH.nbuf; f.type = "highpass"; f.frequency.value = hp; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(f); f.connect(g); g.connect(RH.out); s.start(t); s.stop(t + d + .02); }
   const RH_BASS = [55, 55, 65.41, 49], RH_LEAD = [440, 523.25, 659.25, 523.25, 440, 587.33, 698.46, 587.33];
   const RH_HYMN = [261.63, 261.63, 329.63, 392, 392, 349.23, 329.63, 293.66, 329.63, 329.63, 392, 523.25, 493.88, 440, 392, 392];
+  const HY_C = [523.25, 392, 329.63], HY_AM = [440, 329.63, 261.63], HY_F = [587.33, 440, 349.23], HY_G = [392, 293.66, 246.94];
+  const HY_BASS = {}, HY_CH = {};
+  for (const o of [0, 16]) {
+    Object.assign(HY_BASS, { [o]: [130.81, 1], [o + 2]: [261.63, 2], [o + 4]: [110, 1], [o + 6]: [220, 2], [o + 8]: [146.83, 1.5], [o + 11]: [98, 2], [o + 13]: [98, .6], [o + 14]: [123.47, .6] });
+    Object.assign(HY_CH, { [o + 2]: [HY_C, 1.8], [o + 6]: [HY_AM, 1.8], [o + 10]: [HY_F, .9], [o + 11]: [HY_F, .9], [o + 13]: [HY_G, .9], [o + 15]: [HY_G, .9] });
+  }
+  // not permainan mengikuti irama partitur: [slot 1/8, lajur]
+  const HY_MAP = [[0, 0], [2, 2], [4, 1], [6, 3], [8, 0], [10, 2], [11, 3], [13, 1], [15, 1]];
+  function rhHymnChart(t0) {
+    const out = [], e = RH_SPB_B / 2;
+    for (let bar = 0; bar < RH_BEATS_B / 4; bar += 2) for (const [sl, lane] of HY_MAP) out.push({ t: t0 + (bar * 8 + sl) * e, lane: bar % 8 >= 4 ? 3 - lane : lane, done: false });
+    for (let bar = 2; bar < RH_BEATS_B / 4; bar += 2) out.push({ t: t0 + (bar * 8 + 12) * e, lane: (bar % 8 >= 4 ? 1 : 0) + (bar % 16 >= 8 ? 2 : 0), bad: true, done: false });
+    return out.sort((a, b) => a.t - b.t);
+  }
+  function rhPiano(t, f, d, vol) { rhTone(t, f, d, "triangle", vol); rhTone(t, f * 2, d * .5, "sine", vol * .35); rhTone(t, f * 3, d * .2, "sine", vol * .12); }
   function rhSched() {
     const R = RH; if (!R || !audio.ctx || R.dead) return; const c = audio.ctx, lim = c.currentTime + .35; R.out.gain.value = audio.muted ? 0 : .5;
     if (R.phase === "A") {
@@ -3330,8 +3407,10 @@
     } else {
       while (R.nbB < RH_BEATS_B * 2 && R.tB0 + R.nbB * RH_SPB_B / 2 < lim) {
         const k = R.nbB, t = R.tB0 + k * RH_SPB_B / 2, b = k >> 1, off = k & 1;
-        if (!off) { rhTone(t, 130, .18, "sine", .85, 45); if (b % 2 === 1) { rhNoise(t, .14, .4, 1800); } rhTone(t, RH_HYMN[b % 16], RH_SPB_B * .9, "sawtooth", .1); rhTone(t, RH_HYMN[b % 16] / 2, RH_SPB_B * .9, "square", .07); rhTone(t, RH_HYMN[b % 16] * 1.5, RH_SPB_B * .6, "triangle", .05); }
-        else { rhNoise(t, .05, .16, 5000); }
+        const sl = k % 32, e = RH_SPB_B / 2, bs = HY_BASS[sl], ch = HY_CH[sl];
+        if (bs) { rhPiano(t, bs[0], e * bs[1], .34); rhTone(t, 110, .14, "sine", .55, 45); }
+        if (ch) { for (const f of ch[0]) rhPiano(t, f, e * ch[1], .13); rhNoise(t, .09, .2, 2200); }
+        rhNoise(t, .03, off ? .05 : .09, 7500);
         R.nbB++;
       }
     }
@@ -3340,15 +3419,17 @@
   function rhBurst(x, y, n, col) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 80 + Math.random() * 280; RH.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 100, life: .5 + Math.random() * .4, col, sz: 3 + Math.random() * 5 }); } }
   function rhResult(n, kind) {
     const R = RH, x = RH_X0 + n.lane * RH_LW + RH_LW / 2; n.done = true;
+    if (n.bad) { if (kind !== "miss" && !(R.fever > 0)) { R.combo = 0; R.fev = 0; R.hp = Math.max(0, R.hp - dIn(8)); R.shake = 10; R.oops = R.tm + .6; rhPop("SUMBANG!", x, RH_HIT_Y - 70, "#ff5a5a"); } return; }
     if (kind === "miss") {
-      R.combo = 0; R.hp = Math.max(0, R.hp - (R.phase === "B" ? 6 : 5)); R.shake = 6; rhPop("MISS", x, RH_HIT_Y - 70, "#ff5a5a"); R.jtxt = null; return;
+      R.combo = 0; R.fev = 0; R.oops = R.tm + .6; if (!(R.fever > 0)) R.hp = Math.max(0, R.hp - dIn(R.phase === "B" ? 6 : 5)); R.shake = 6; rhPop("MISS", x, RH_HIT_Y - 70, "#ff5a5a"); R.jtxt = null; return;
     }
+    if (R.phase === "B" && !(R.fever > 0) && (R.fev = (R.fev || 0) + (kind === "p" ? 7 : kind === "g" ? 4 : 1)) >= 100) { R.fever = 7; R.fev = 0; R.flash = .8; rhPop("PELANGI ANTAPANI! DAMAGE x2", 480, 200, "#ffe04d", 34); audio.playSFX("entrance"); }
     R.combo++; R.maxCombo = Math.max(R.maxCombo, R.combo); const mul = Math.min(4, 1 + Math.floor(R.combo / 10));
     const sc = kind === "p" ? 300 : kind === "g" ? 200 : 100; R.score += sc * mul;
     rhPop(kind === "p" ? "PERFECT" : kind === "g" ? "GREAT" : "GOOD", x, RH_HIT_Y - 70, kind === "p" ? "#ffd020" : kind === "g" ? "#6ef5ff" : "#c9c9ff");
     rhBurst(x, RH_HIT_Y, kind === "p" ? 18 : 10, RH_COLS[n.lane]); R.rings.push({ x, y: RH_HIT_Y, r: 10, life: .3, col: RH_COLS[n.lane] });
     if (kind === "p") R.hp = Math.min(100, R.hp + .6);
-    if (R.phase === "B" && R.hani.hp > 0) { R.hani.hp = Math.max(0, R.hani.hp - (kind === "p" ? 2.2 : kind === "g" ? 1.5 : .8)); R.hani.flash = .1; R.shake = Math.max(R.shake, 3); if (R.combo % 10 === 0) rhPop("COMBO x" + R.combo + "!", 480, 260, "#ffd020", 36); }
+    if (R.phase === "B" && R.hani.hp > 0) { R.hani.hp = Math.max(0, R.hani.hp - (R.fever > 0 ? 2 : 1) * dOut(kind === "p" ? 2.2 : kind === "g" ? 1.5 : .8)); R.hani.flash = .1; R.shake = Math.max(R.shake, 3); if (R.combo % 10 === 0) rhPop("COMBO x" + R.combo + "!", 480, 260, "#ffd020", 36); }
     else if (R.combo > 0 && R.combo % 10 === 0) rhPop("COMBO x" + R.combo + "!", 480, 260, "#ffd020", 36);
   }
   function rhTap(lane) {
@@ -3359,8 +3440,9 @@
   function rhUpdate(dt) {
     const R = RH, st = game.state; if (!R) { rhStart(); return; }
     R.tm += dt;
-    if (st === "RH_FADE") { FADE.to = 1; if (FADE.a >= .99 && !R.init) { R.init = true; game.state = "RH_INTRO"; R.intro = 0; FADE.to = 0; } return; }
+    if (st === "RH_FADE") { FADE.to = 1; if (!R.init) gtGate(R, GT_CFG.rh, () => { R.init = true; game.state = "RH_INTRO"; R.intro = 0; FADE.to = 0; }); return; }
     if (R.hintT > 0) R.hintT -= dt;
+    if (R.fever > 0) R.fever -= dt;
     for (const q of R.parts) { q.life -= dt; q.vy += 600 * dt; q.x += q.vx * dt; q.y += q.vy * dt; } R.parts = R.parts.filter((q) => q.life > 0);
     for (const q of R.pops) { q.life -= dt; q.y -= 40 * dt; } R.pops = R.pops.filter((q) => q.life > 0);
     for (const r of R.rings) { r.life -= dt; r.r += 380 * dt; } R.rings = R.rings.filter((r) => r.life > 0);
@@ -3372,11 +3454,11 @@
       const T = rhClock();
       while (R.idx < R.notes.length && (R.notes[R.idx].done || T - R.notes[R.idx].t > .15)) { const n = R.notes[R.idx]; if (!n.done) rhResult(n, "miss"); R.idx++; }
       if (R.phase === "A" && T >= R.tAend) {
-        if (!R.scratch) { R.scratch = true; R.flash = 1; R.shake = 14; if (audio.ctx) { rhNoise(audio.ctx.currentTime, .6, .7, 400); rhTone(audio.ctx.currentTime, 900, .6, "sawtooth", .3, 70); } rhPop("— BEAT BERHENTI —", 480, 200, "#fff", 38); R.gapStart = T; }
+        if (!R.scratch) { R.scratch = true; bossIntro("HANI ANTAPANI", "Penguasa Hymne Antapani", "#ffd020"); R.flash = 1; R.shake = 14; if (audio.ctx) { rhNoise(audio.ctx.currentTime, .6, .7, 400); rhTone(audio.ctx.currentTime, 900, .6, "sawtooth", .3, 70); } rhPop("— BEAT BERHENTI —", 480, 200, "#fff", 38); R.gapStart = T; }
         R.hani.vis = true; R.hani.y += (150 - R.hani.y) * Math.min(1, dt * 3);
         if (T >= R.tB0) { R.phase = "B"; game.state = "RH_BOSS"; R.hintT = 5; audio.playSFX("entrance"); rhPop("♪ HYMNE ANTAPANI ♪", 480, 200, "#ffd020", 40); R.flash = .8; }
       }
-      if (R.hani.hp <= 0 && R.phase === "B") { R.phase = "end"; R.dead = true; clearInterval(R.sched); game.state = "RH_WIN"; R.w = { t: 0 }; R.flash = 1; audio.playSFX("judan"); }
+      if (R.hani.hp <= 0 && R.phase === "B") { R.phase = "end"; R.dead = true; clearInterval(R.sched); csMusic("hani"); game.state = "RH_WIN"; R.w = { t: 0 }; R.flash = 1; audio.playSFX("judan"); }
       else if (R.phase === "B" && R.idx >= R.notes.length) { R.hani.hp = 0; }
       if (R.hp <= 0) { R.dead = true; clearInterval(R.sched); game.state = "RH_LOSE"; audio.playSFX("malu"); }
     } else if (st === "RH_WIN") {
@@ -3393,6 +3475,41 @@
     vnStart();
   }
   function rhPick(n) { const R = RH; if (!R || game.state !== "RH_CHOICE" || R.choice) return; R.choice = n; R.w.c = 0; audio.playSFX("ui"); }
+  const HY_TALK = [[99, "Hani", "Hymne ini doa warga Antapani. Berani kau mainkan sembarangan?"], [66, "Aan Jawa", "Dengar iramanya, Syad... dia bukan marah. Dia sedang menjaga kotanya."], [33, "Hani", "Sudah lama tak ada yang mau mendengar lagu ini sampai habis..."]];
+  // jurus Hani bergilir tiap 4 birama + meter pelangi
+  function rhSkill(R, c) {
+    const j = Math.max(0, Math.floor((rhClock() - R.tB0) / 8)) % 4;
+    if (j !== R.jurus) { R.jurus = j; if (j % 2) rhPop(j === 1 ? "JURUS: KABUT ANTAPANI" : "JURUS: GOYANG FLYOVER", 480, 170, "#7ff0e6", 30); }
+    if (j === 1) { const g = c.createLinearGradient(0, 210, 0, 370); g.addColorStop(0, "rgba(190,230,240,0)"); g.addColorStop(.35, "rgba(190,230,240,.96)"); g.addColorStop(.65, "rgba(190,230,240,.96)"); g.addColorStop(1, "rgba(190,230,240,0)"); c.fillStyle = g; c.fillRect(RH_X0, 210, RH_LW * 4, 160); }
+    const v = R.fever > 0 ? R.fever / 7 : (R.fev || 0) / 100;
+    ["#ff4d6d", "#ff9f1c", "#ffe04d", "#5be37d", "#37c6ff", "#9b6bff"].forEach((col, i) => { c.fillStyle = col; const h = Math.min(Math.max(v * 6 - i, 0), 1) * 40; c.fillRect(22, 420 - i * 40 - h, 18, h); });
+    c.strokeStyle = "#fff"; c.lineWidth = 2; c.strokeRect(22, 180, 18, 240);
+    c.fillStyle = "#fff"; c.textAlign = "center"; c.font = "800 12px 'Plus Jakarta Sans',sans-serif"; c.fillText(R.fever > 0 ? "x2!" : "PELANGI", 34, 438);
+    if (R.hintT > 0) c.fillText("Not hitam X jangan ditekan • PERFECT mengisi meter Pelangi", WIDTH / 2, 100);
+  }
+  function rhTalk(R, c) {
+    const h = HY_TALK.find((x, i) => i === (R.said || 0) && R.hani.hp <= x[0]);
+    if (h && !(R.hintT > 0)) { R.said = (R.said || 0) + 1; R.say = h; R.sayEnd = R.tm + 3.2; }
+    if (!R.say || R.tm > R.sayEnd) return;
+    c.fillStyle = "rgba(0,0,0,.62)"; c.fillRect(110, 232, WIDTH - 220, 54); c.textAlign = "center";
+    c.fillStyle = R.say[1] === "Hani" ? "#7ff0e6" : "#6ef5ff"; c.font = "800 13px 'Plus Jakarta Sans',sans-serif"; c.fillText(R.say[1], WIDTH / 2, 252);
+    c.fillStyle = "#fff"; c.font = "700 16px 'Plus Jakarta Sans',sans-serif"; c.fillText(R.say[2], WIDTH / 2, 274);
+  }
+  // latar: Flyover Pelangi Antapani (fase boss) / kota retak + equalizer
+  function rhBackdrop(c, tm, pulse, boss) {
+    for (let i = 0; i < 24; i++) {
+      const x = i * 40, h = 50 + (i * 53 % 90);
+      c.fillStyle = boss ? "#10214a" : "#1c0b3c"; c.fillRect(x, 330 - h, 36, h);
+      c.fillStyle = "rgba(255,225,130,.7)"; for (let y = 338 - h; y < 320; y += 18) if ((i + y) % 3) c.fillRect(x + 7, y, 5, 7);
+      c.fillStyle = `hsla(${(i * 15 + tm * 60) % 360},95%,62%,.45)`; const eq = 8 + Math.abs(Math.sin(tm * 3 + i)) * 26 + pulse * 22; c.fillRect(x + 4, 330, 28, eq);
+    }
+    if (!boss) return;
+    c.lineWidth = 9; c.globalAlpha = .75 + pulse * .25;
+    ["#ff4d6d", "#ff9f1c", "#ffe04d", "#5be37d", "#37c6ff", "#9b6bff"].forEach((col, i) => { c.strokeStyle = col; c.beginPath(); c.ellipse(480, 330, 430 - i * 11, 230 - i * 11, 0, Math.PI, 6.2832); c.stroke(); });
+    c.globalAlpha = 1; c.fillStyle = "#3a4468"; c.fillRect(0, 322, WIDTH, 14);
+    c.font = "900 24px 'Fredoka',sans-serif"; c.textAlign = "center";
+    for (let i = 0; i < 8; i++) { const y = 300 - (tm * 45 + i * 47) % 260; c.fillStyle = `rgba(255,240,180,${y / 400})`; c.fillText(i % 2 ? "♪" : "♫", 70 + i * 118 + Math.sin(tm * 2 + i) * 16, y); }
+  }
   function rhRender() {
     const R = RH, c = ctx, st = game.state; game.clickZones = [];
     if (!R || st === "RH_FADE") { c.fillStyle = "#000"; c.fillRect(0, 0, WIDTH, HEIGHT); return; }
@@ -3402,11 +3519,13 @@
     const g = c.createLinearGradient(0, 0, 0, HEIGHT); if (boss) { g.addColorStop(0, "#0b2a6b"); g.addColorStop(1, "#4a3a10"); } else { g.addColorStop(0, "#14062e"); g.addColorStop(1, "#32105a"); }
     c.fillStyle = g; c.fillRect(-20, -20, WIDTH + 40, HEIGHT + 40);
     if (boss) { const rg = c.createRadialGradient(480, 170, 20, 480, 170, 420 + pulse * 40); rg.addColorStop(0, "rgba(255,220,100,.55)"); rg.addColorStop(1, "rgba(255,220,100,0)"); c.fillStyle = rg; c.fillRect(0, 0, WIDTH, HEIGHT); }
+    rhBackdrop(c, R.tm, pulse, boss);
     // pecahan poligon 3D
     for (const s of R.shards) { c.save(); c.translate(s.x, s.y); c.rotate(s.a); c.globalAlpha = .25 + .2 * s.z; c.fillStyle = boss ? "#ffd86b" : "#7a5cff"; c.beginPath(); c.moveTo(0, -s.r); c.lineTo(s.r * .9, s.r * .7); c.lineTo(-s.r * .8, s.r * .6); c.closePath(); c.fill(); c.strokeStyle = "#fff"; c.globalAlpha = .35; c.stroke(); c.restore(); }
     // lantai grid neon
     c.strokeStyle = boss ? "rgba(255,210,90,.25)" : "rgba(120,200,255,.22)"; c.lineWidth = 1; for (let i = 0; i < 9; i++) { const y = 330 + Math.pow((i + (bp % 1)) / 9, 2) * 230; c.beginPath(); c.moveTo(0, y); c.lineTo(WIDTH, y); c.stroke(); }
     // Hani
+    rhDuo(c, R, pulse);
     if (R.hani.vis) rhDrawHani(R, 480, R.hani.y + 20 + pulse * 6, st);
     // lajur
     for (let i = 0; i < 4; i++) {
@@ -3419,12 +3538,14 @@
     // not
     if (st === "RH_PLAY" || st === "RH_BOSS") {
       const speed = (RH_HIT_Y - 40) / RH_FALL;
-      for (let i = R.idx; i < R.notes.length; i++) { const n = R.notes[i], d = n.t - T; if (d > RH_FALL) break; if (n.done) continue; const y = RH_HIT_Y - d * speed, x = RH_X0 + n.lane * RH_LW + RH_LW / 2; c.shadowColor = RH_COLS[n.lane]; c.shadowBlur = 16; c.fillStyle = RH_COLS[n.lane]; c.beginPath(); c.roundRect ? c.roundRect(x - 80, y - 14, 160, 28, 12) : c.rect(x - 80, y - 14, 160, 28); c.fill(); c.shadowBlur = 0; c.fillStyle = "rgba(255,255,255,.55)"; c.fillRect(x - 70, y - 9, 140, 5); }
+      for (let i = R.idx; i < R.notes.length; i++) { const n = R.notes[i], d = n.t - T; if (d > RH_FALL) break; if (n.done) continue; const y = RH_HIT_Y - d * speed, x = RH_X0 + n.lane * RH_LW + RH_LW / 2 + (R.jurus === 3 ? Math.sin(d * 7) * Math.min(1, Math.max(0, d - .25) * 2) * 70 : 0);
+        if (n.bad) { c.fillStyle = "#14101f"; c.strokeStyle = "#ff3355"; c.lineWidth = 3; c.fillRect(x - 36, y - 12, 72, 24); c.strokeRect(x - 36, y - 12, 72, 24); c.beginPath(); c.moveTo(x - 8, y - 8); c.lineTo(x + 8, y + 8); c.moveTo(x + 8, y - 8); c.lineTo(x - 8, y + 8); c.stroke(); continue; }; c.globalAlpha = .22; c.fillStyle = RH_COLS[n.lane]; c.fillRect(x - 34, y - 70, 68, 60); c.globalAlpha = 1; c.shadowColor = RH_COLS[n.lane]; c.shadowBlur = 16; c.fillStyle = RH_COLS[n.lane]; c.beginPath(); c.roundRect ? c.roundRect(x - 80, y - 14, 160, 28, 12) : c.rect(x - 80, y - 14, 160, 28); c.fill(); c.shadowBlur = 0; c.fillStyle = "rgba(255,255,255,.55)"; c.fillRect(x - 70, y - 9, 140, 5); }
     }
     for (const r of R.rings) { c.strokeStyle = r.col; c.globalAlpha = Math.max(0, r.life * 2); c.lineWidth = 4; c.beginPath(); c.arc(r.x, r.y, r.r, 0, 6.28); c.stroke(); } c.globalAlpha = 1;
     for (const q of R.parts) { c.globalAlpha = Math.min(1, q.life * 2); c.fillStyle = q.col; c.fillRect(q.x, q.y, q.sz, q.sz); } c.globalAlpha = 1;
     for (const q of R.pops) { c.globalAlpha = Math.min(1, q.life * 2.5); c.font = `900 ${q.sz}px 'Fredoka',sans-serif`; c.textAlign = "center"; c.lineWidth = 5; c.strokeStyle = "#000"; c.strokeText(q.t, q.x, q.y); c.fillStyle = q.col; c.fillText(q.t, q.x, q.y); } c.globalAlpha = 1;
     c.restore();
+    if (st === "RH_BOSS") { rhSkill(R, c); rhTalk(R, c); }
     // HUD
     const bar = (x, y, w, hp, dhp, col, right, name) => { c.fillStyle = "rgba(0,0,0,.6)"; c.fillRect(x - 3, y - 3, w + 6, 22); const fl = (v, cc) => { c.fillStyle = cc; const ww = w * v / 100; c.fillRect(right ? x + w - ww : x, y, ww, 16); }; fl(dhp, "#d62c2c"); fl(hp, col); c.fillStyle = "#fff"; c.font = "800 12px 'Plus Jakarta Sans',sans-serif"; c.textAlign = right ? "right" : "left"; c.fillText(name, right ? x + w : x, y + 32); };
     bar(14, 14, 300, R.hp, R.dhp, "#37d67a", false, "ARSYAD & AAN JAWA");
@@ -3447,6 +3568,32 @@
     if (R.flash > 0) { c.fillStyle = `rgba(255,255,255,${Math.min(1, R.flash)})`; c.fillRect(0, 0, WIDTH, HEIGHT); }
     if (st === "RH_LOSE") { c.fillStyle = "rgba(0,0,0,.7)"; c.fillRect(0, 0, WIDTH, HEIGHT); c.textAlign = "center"; c.fillStyle = "#ff6a6a"; c.font = "900 54px 'Fredoka',sans-serif"; c.fillText("KALAH!", WIDTH / 2, 240); c.fillStyle = "#fff"; c.font = "700 20px 'Plus Jakarta Sans',sans-serif"; c.fillText("Tap layar / Enter untuk Ulangi " + (R.phase === "B" ? "Duel Hani" : "Bab 5"), WIDTH / 2, 290); }
   }
+  // Arsyad (kendang) & Aan (angklung) di panggung; bereaksi pada ketukan pemain
+  function rhMate(c, R, x, pulse, aan) {
+    const oops = R.oops > R.tm, hype = R.fever > 0, hitL = R.press[aan ? 2 : 0] > 0, hitR = R.press[aan ? 3 : 1] > 0;
+    const hop = hype ? Math.abs(Math.sin(R.tm * 9 + (aan ? 1.5 : 0))) * 26 : pulse * 9, sh = oops ? Math.sin(R.tm * 45) * 5 : 0;
+    const skin = "#d9a066", body = aan ? "#8a5a2a" : "#f4f4f4", band = aan ? "#e0b25a" : "#e0352b";
+    const g = c.createLinearGradient(x, 70, x, 335); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, hype ? "rgba(255,225,80,.4)" : aan ? "rgba(255,190,90,.22)" : "rgba(110,245,255,.22)");
+    c.fillStyle = g; c.beginPath(); c.moveTo(x - 20, 70); c.lineTo(x + 20, 70); c.lineTo(x + 90, 335); c.lineTo(x - 90, 335); c.fill();
+    c.fillStyle = "#2a1c52"; c.beginPath(); c.ellipse(x, 332, 80, 14, 0, 0, 6.29); c.fill();
+    c.save(); c.translate(x + sh, 330 - hop); c.scale(1.7, 1.7); c.lineCap = "round";
+    c.fillStyle = "#1c1c28"; c.fillRect(-13, -32, 10, 32); c.fillRect(3, -32, 10, 32);
+    c.fillStyle = body; c.fillRect(-15, -70, 30, 40); c.fillStyle = aan ? "#3a2410" : "#d62c2c"; c.fillRect(-15, -40, 30, 5);
+    const arm = (side, hit) => { const hx = side * (hype ? 30 : 26), hy = hype ? -92 : hit ? -34 : -52 - pulse * 8; c.strokeStyle = skin; c.lineWidth = 7; c.beginPath(); c.moveTo(side * 13, -64); c.lineTo(hx, hy); c.stroke(); return [hx, hy]; };
+    const hl = arm(-1, hitL), hr = arm(1, hitR);
+    c.fillStyle = skin; c.beginPath(); c.arc(0, -84, 15, 0, 6.29); c.fill();
+    c.fillStyle = "#17120f"; c.beginPath(); c.arc(0, -88, 15.5, 3.2, 6.2); c.fill(); c.fillStyle = band; c.fillRect(-15, -96, 30, 5);
+    c.strokeStyle = "#222"; c.lineWidth = 2;
+    for (const e of [-5, 5]) { c.beginPath(); if (oops) { c.moveTo(e - 3, -87); c.lineTo(e + 3, -81); c.moveTo(e + 3, -87); c.lineTo(e - 3, -81); } else if (hype) c.arc(e, -82, 3, 3.3, 6.1); else { c.moveTo(e, -86); c.lineTo(e, -82); } c.stroke(); }
+    c.beginPath(); if (oops) c.arc(0, -73, 3, 0, 6.29); else c.arc(0, -78, 5, .3, 2.8); c.stroke();
+    if (aan) { c.strokeStyle = "#d8b25a"; c.lineWidth = 4; for (const [hx, hy] of [hl, hr]) for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(hx + i * 6, hy - 4); c.lineTo(hx + i * 6, hy + 12 + i * 3); c.stroke(); } }
+    else { c.fillStyle = "#9a5a2c"; c.beginPath(); c.ellipse(0, -38, 24, 13, 0, 0, 6.29); c.fill(); c.fillStyle = "#f0dcb4"; for (const e of [-22, 22]) { c.beginPath(); c.ellipse(e, -38, 5, 12, 0, 0, 6.29); c.fill(); } }
+    c.restore();
+    c.textAlign = "center"; c.font = "900 15px 'Fredoka',sans-serif"; c.fillStyle = aan ? "#ffd98a" : "#6ef5ff"; c.fillText(aan ? "AAN" : "ARSYAD", x, 348);
+    if (hype || R.combo >= 10) { c.font = "900 24px sans-serif"; for (let i = 0; i < 3; i++) { const f = (R.tm * .8 + i / 3) % 1; c.globalAlpha = 1 - f; c.fillText(i % 2 ? "♪" : "♫", x + (i - 1) * 38, 170 - f * 70); } c.globalAlpha = 1; }
+    if (oops) { c.fillStyle = "#8fd8ff"; c.beginPath(); c.arc(x + 34, 178, 6, 0, 3.15); c.lineTo(x + 34, 164); c.fill(); }
+  }
+  function rhDuo(c, R, pulse) { rhMate(c, R, 215, pulse, false); rhMate(c, R, 745, pulse, true); }
   function rhDrawHani(R, x, y, st) {
     const c = ctx, W = R.hani.flash > 0, k = (a) => (W ? "#fff" : a), sway = Math.sin(R.tm * 4) * 6, lose = st === "RH_WIN" || st === "RH_CHOICE" || st === "RH_WARP";
     c.save(); c.translate(x + (lose ? Math.sin(R.tm * 9) * 8 : sway), y); c.scale(1.5, 1.5);
@@ -3540,6 +3687,8 @@
       vnSay("Revan", "R", "Koordinat menuju Fikrul sudah kami kunci di dalam kotak dialog ini. Kalian terjebak selamanya dalam percakapan tanpa akhir!", "songong"),
       vnSay("Aan Jawa", "L", "Arsyad... kata mereka kita bakal ngobrol terus sampai lebaran monyet.", "ngobrol"),
       vnSay("Arsyad", "L", "Tenang, Aan. Kita kan jago ngomong. Saatnya balas pakai logika.", "santai"),
+      vnSay("Raya", "R", "Logika? Kami sudah latihan debat tiga hari tiga malam di teras rumah!", "songong"),
+      vnSay("Aan Jawa", "L", "Syad, kalau mental kita jebol, koordinat Fikrul hilang. Pilih kata-katamu baik-baik.", "ngobrol"),
       { type: "round", n: 0 }];
     VN.i = -1; vnNext();
   }
@@ -3549,7 +3698,7 @@
       const r = VN_ROUNDS[n.n], serius = n.n >= 2; if (serius) V.exprL = "serius";
       V.q.splice(V.i + 1, 0, vnSay(r.who, "R", r.text, "songong"), { type: "choice", n: n.n }); vnNext(); return;
     }
-    if (n.type === "break") { V.mental = 0; game.state = "VN_BREAK"; V.w = { t: 0 }; V.flash = 1; audio.playSFX("collapse"); return; }
+    if (n.type === "break") { V.mental = 0; csMusic("raya"); game.state = "VN_BREAK"; V.w = { t: 0 }; V.flash = 1; audio.playSFX("collapse"); return; }
     V.cur = n; V.shown = 0; V.done = n.type === "choice";
     if (n.type === "say") { if (n.side === "L") V.exprL = n.face; else V.exprR = n.face; }
   }
@@ -3570,7 +3719,7 @@
   }
   function vnUpdate(dt) {
     const V = VN; if (!V) { vnStart(); return; } V.tm += dt; const st = game.state;
-    if (st === "VN_FADE") { FADE.to = 1; V.wait = (V.wait || 0) + dt; if (FADE.a >= .99 && !V.init && (vnReady() || V.wait > 8)) { V.init = true; game.state = "VN_PLAY"; FADE.to = 0; vnInitQ(); audio.playSFX("entrance"); } return; }
+    if (st === "VN_FADE") { FADE.to = 1; V.wait = (V.wait || 0) + dt; if (!V.init && (vnReady() || V.wait > 8)) gtGate(V, GT_CFG.vn, () => { V.init = true; game.state = "VN_PLAY"; FADE.to = 0; vnInitQ(); bossIntro("RAYA & REVAN", "Penjaga Kotak Dialog", "#ff8fc0"); }); return; }
     for (const p of V.pops) p.life -= dt; V.pops = V.pops.filter((p) => p.life > 0);
     V.shake *= Math.pow(.02, dt); V.flash = Math.max(0, V.flash - dt * 2); V.dm = Math.max(V.mental, V.dm - 40 * dt);
     if (st === "VN_PLAY" && V.cur && V.cur.type === "say" && V.shown < V.cur.text.length) { const b = Math.floor(V.shown); V.shown = Math.min(V.cur.text.length, V.shown + dt * 20); if (Math.floor(V.shown) !== b && Math.floor(V.shown) % 2 === 0) audio.playTone && audio.playTone(480 + (V.cur.side === "L" ? 0 : 140), .03, "square", .012, 0); }
@@ -3622,6 +3771,9 @@
     const sx = (Math.random() - .5) * V.shake, sy = (Math.random() - .5) * V.shake * .6; c.save(); c.translate(sx, sy);
     if (vnOk("bg")) { const im = VN_IMG.bg, s = Math.max(WIDTH / im.naturalWidth, HEIGHT / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s; c.drawImage(im, (WIDTH - w) / 2, (HEIGHT - h) / 2, w, h); }
     else { const g = c.createLinearGradient(0, 0, 0, HEIGHT); g.addColorStop(0, "#2a1458"); g.addColorStop(1, "#7a3aa0"); c.fillStyle = g; c.fillRect(-20, -20, WIDTH + 40, HEIGHT + 40); c.fillStyle = "rgba(255,255,255,.4)"; c.font = "600 14px sans-serif"; c.textAlign = "center"; c.fillText("assets/bg.jpeg", WIDTH / 2, 60); }
+    // latar: cahaya senja + kelopak beterbangan
+    const gl = c.createRadialGradient(480, 260, 60, 480, 260, 560); gl.addColorStop(0, "rgba(255,190,140,.18)"); gl.addColorStop(1, "rgba(20,0,40,.55)"); c.fillStyle = gl; c.fillRect(-20, -20, WIDTH + 40, HEIGHT + 40);
+    for (let i = 0; i < 28; i++) { const x = (i * 137 + V.tm * (18 + i % 5 * 7)) % (WIDTH + 40) - 20, y = (i * 89 + V.tm * (30 + i % 4 * 12)) % (HEIGHT + 20); c.fillStyle = i % 3 ? "rgba(255,160,200,.8)" : "rgba(255,225,130,.8)"; c.beginPath(); c.ellipse(x, y, 6, 3, V.tm * 2 + i, 0, 6.29); c.fill(); }
     const cur = V.cur, spL = st === "VN_PLAY" && cur && cur.type === "say" && cur.side === "L", spR = st === "VN_PLAY" && cur && ((cur.type === "say" && cur.side === "R") || cur.type === "choice");
     const brk = st === "VN_BREAK", jit = brk ? (Math.random() - .5) * 16 : 0;
     vnSprite(V.exprL, 250, 500, 430, spL || (st === "VN_PLAY" && cur && cur.type === "choice"), 0);
@@ -3675,8 +3827,8 @@
   const DS_TR_SUBS = [[.9, "Fikrul", "Siapa itu...? Oh, Fajar! Akhirnya kau datang!"], [2.2, "Fajar", "Aku Fajar, penjaga Padang Tandus. Mereka mengejarmu, Fikrul?"], [3.5, "Fikrul", "Benar! Gabungkan kekuatan kita sekarang!"], [4.7, "Fajar", "Siap! Aku jadi BADAI, kau jadi KERETA!"]];
   const DS_WIN_SUBS = [[1.7, "Fikrul & Fajar", "Mereka pikir mereka sudah menang... BAKAR PADANG PASIR INI!"], [3.8, "Aan Jawa", "Arsyad! Ada tornado api! KABUR!!"]];
   const DS_ESC_SUBS = [[.8, "Aan Jawa", "Apinya makin dekat!! Gimana nih, Arsyad?!"], [2.4, "Arsyad", "Domba! Tempel sayap dan roket darurat! Cepat!"], [4.45, "Aan Jawa", "Pegangan, Dombaaa... LEPAS LANDAAAS!"]];
-  const DS_TUT = [["Arsyad", "Ini pertarungan FPS! Geser layar (seret jari / mouse) atau tombol ◀ ▶ untuk membidik."], ["Aan Jawa", "Gerak pakai WASD atau tombol ⬆ ⬇. Tembakan OTOMATIS aktif saat bidikanmu mengarah ke Maglev!"], ["Arsyad", "Berlindung di balik batu dari tembakan Maglev dan badai pasir Fajar. Saat inti Maglev menyala merah, tembakan jadi CRITICAL!"]];
-  function dsTutNext() { if (!DS || DS.tut >= 3) return; DS.tut++; audio.playSFX("ui"); }
+  const DS_TUT = [["Arsyad", "Ini pertarungan FPS! Geser layar (seret jari / mouse) atau tombol ◀ ▶ untuk membidik."], ["Aan Jawa", "Gerak pakai WASD atau tombol ⬆ ⬇. Kalau Maglev di depanmu, bidikan mengunci sendiri. Tembak pakai Spasi / J / klik / tombol serang!"], ["Arsyad", "Berlindung di balik batu dari tembakan Maglev dan badai pasir Fajar. Saat inti Maglev menyala merah, tembakan jadi CRITICAL!"]];
+  function dsTutNext() { if (!DS || DS.tut >= 3) return; DS.tut++; audio.playSFX("ui"); if (DS.tut >= 3) bossIntro("MAGLEV FIKRUL & BADAI PASIR FAJAR", "Gabungan Terdahsyat Padang Tandus", "#ff9a2a"); }
   function dsActive() { return DS_STATES.includes(game.state); }
   const DSK = {}; let DS = null;
   const DSM = (() => {
@@ -3727,14 +3879,14 @@
     const vis = dsLOS(F.px, F.py, b.x, b.y);
     let hit = false; if (vis && b.hp > 0) { if (Math.abs(an) < .15) { F.pa += an * .4; hit = true; } else if (Math.abs(Math.sin(an) * dist) < 1.2 && Math.abs(an) < .6) hit = true; }
     const [d0] = dsCast(F, F.pa); F.tracers.push({ life: .12 });
-    if (hit) { const crit = b.st === "charge", dmg = crit ? 10 : 4; b.hp = Math.max(0, b.hp - dmg); b.flash = .08; DS.shake = 7; dsBurst(F.rsx, F.rsy, crit ? 18 : 8, ["#fff", "#ffd020", "#6ef5ff"], 300); dsPop(crit ? "CRITICAL! -" + dmg : "HIT!", F.rsx, F.rsy - 60, crit ? "#ff5a3c" : "#ffd020", crit ? 34 : 26); audio.playSFX("hit"); F.hs = .04; }
+    if (hit) { const crit = b.st === "charge", dmg = crit ? 10 : 4; b.hp = Math.max(0, b.hp - dOut(dmg)); b.flash = .08; DS.shake = 7; dsBurst(F.rsx, F.rsy, crit ? 18 : 8, ["#fff", "#ffd020", "#6ef5ff"], 300); dsPop(crit ? "CRITICAL! -" + dmg : "HIT!", F.rsx, F.rsy - 60, crit ? "#ff5a3c" : "#ffd020", crit ? 34 : 26); audio.playSFX("hit"); F.hs = .04; }
     else dsBurst(480 + (Math.random() - .5) * 20, 280, 4, ["#e8c27a", "#fff"], 160);
     if (F.mag <= 0) F.reload = 1.1;
   }
   function dsUpdate(dt) {
     if (!DS) { dsStart(); return; }
     const st = game.state, D = DS; D.tm += dt;
-    if (st === "DS_FADE") { FADE.to = 1; if (FADE.a >= .99 && !D.init) { D.init = true; dsBeginChase(); } return; }
+    if (st === "DS_FADE") { FADE.to = 1; if (!D.init) gtGate(D, GT_CFG.dsChase, () => { D.init = true; dsBeginChase(); }); return; }
     for (const q of D.parts) { q.life -= dt; q.vy += 500 * dt; q.x += q.vx * dt; q.y += q.vy * dt; } D.parts = D.parts.filter((q) => q.life > 0);
     for (const q of D.pops) { q.life -= dt; q.y -= 40 * dt; } D.pops = D.pops.filter((q) => q.life > 0);
     D.shake *= Math.pow(.02, dt); D.flash = Math.max(0, D.flash - dt * 2);
@@ -3744,9 +3896,9 @@
     const T = DS.tr; T.t += csStep(T, dt, DS_TR_SUBS); game.scroll_z += 6; game.fikrul_x += (-38 - game.fikrul_x) * .1;
     if (T.t > 4.4) game.shake_timer = Math.max(game.shake_timer || 0, 14);
     if (!T.e0 && T.t > .5) { T.e0 = true; audio.playSFX("entrance"); }
-    if (!T.e1 && T.t > 4.8) { T.e1 = true; audio.playSFX("judan"); DS.flash = .8; }
+    if (!T.e1 && T.t > 4.8) { T.e1 = true; audio.playSFX("judan"); DS.flash = .35; }
     if (T.t > 6.8) FADE.to = 1;
-    if (T.t > 7.6 && FADE.a > .98) { dsFpsInit(false); game.state = "DS_FPS"; FADE.to = 0; dsLabels("fps"); audio.playSFX("entrance"); }
+    if (T.t > 7.6 && FADE.a > .98) gtGate(T, GT_CFG.dsFps, () => { dsFpsInit(false); game.state = "DS_FPS"; FADE.to = 0; dsLabels("fps"); });
   }
   function dsFps(dt) {
     const F = DS.f, b = F.b; if (DS.tut < 3) return; if (F.hs > 0) { F.hs -= dt; return; }
@@ -3761,17 +3913,27 @@
     if (F.reload > 0) { F.reload -= dt; if (F.reload <= 0) F.mag = 12; }
     { const dx = b.x - F.px, dy = b.y - F.py, dist = Math.hypot(dx, dy), an = fpNorm(Math.atan2(dy, dx) - F.pa), los = b.hp > 0 && dsLOS(F.px, F.py, b.x, b.y);
       F.lock = los && Math.abs(an) < .13 && dist < 26;
-      if (los && Math.abs(an) < .3) F.pa += an * Math.min(1, dt * 2.5);
-      if (F.lock && F.cd <= 0 && F.reload <= 0) dsShoot(); }
+      if (los && Math.abs(an) < .5) F.pa += an * Math.min(1, dt * 6);
+      if (DSK.fire || DSK[" "] || DSK.j) dsShoot(); }
     if (DSK.r && F.reload <= 0 && F.mag < 12) { F.reload = 1.1; DSK.r = false; }
+    // Ketapel Aan: 6 tembakan kena = Maglev lumpuh
+    if (b.hp < (F.last || 100)) { F.hits = (F.hits || 0) + 1; if (F.hits >= 6 && !(F.stun > 0)) { F.hits = 0; F.stun = 2.5; b.st = "move"; b.shotT = 2; dsPop("KETAPEL AAN! MAGLEV LUMPUH", 480, 200, "#6ef5ff", 32); audio.playSFX("judan"); } }
+    F.last = b.hp; F.stun = Math.max(0, (F.stun || 0) - dt); const k = F.stun > 0 ? 0 : 1;
+    // Air oasis: muncul berkala, injak untuk pulih
+    if (!F.oa && (F.oaT = (F.oaT === undefined ? 10 : F.oaT) - dt) <= 0) for (let i = 0; i < 60; i++) { const x = 1.5 + Math.random() * 17, y = 1.5 + Math.random() * 17; if (!dsSolid(x, y) && dsLOS(F.px, F.py, x, y)) { F.oa = { x, y }; F.banner = "💧 Air oasis muncul! Dekati tetesan biru."; F.bannerT = 2; break; } }
+    if (F.oa && Math.hypot(F.oa.x - F.px, F.oa.y - F.py) < .8) { F.oa = null; F.oaT = 14; F.hp = Math.min(100, F.hp + 20); dsPop("+20 SEGAR!", 480, 300, "#6ef5ff", 30); audio.playSFX("ui"); }
+    // obrolan di tengah duel
+    const TALK = [[80, "Aan Jawa: Syad, rombongan dombanya nonton dari balik batu!"], [55, "Fikrul: Fajar, lebih kencang badainya! Mereka belum menyerah!"], [30, "Fajar: Magnetnya panas, Fikrul... kita kehabisan tenaga!"]][F.talk || 0];
+    if (TALK && b.hp <= TALK[0]) { F.talk = (F.talk || 0) + 1; F.say = TALK[1]; F.sayT = 3.5; }
+    F.sayT = (F.sayT || 0) - dt;
     // Maglev
-    b.x += b.dir * (b.st === "charge" ? 1.5 : 5) * dt; if (b.x > 16.5) b.dir = -1; if (b.x < 3) b.dir = 1;
-    b.t += dt; b.shotT -= dt;
+    b.x += k * b.dir * (b.st === "charge" ? 1.5 : 5) * dt; if (b.x > 16.5) b.dir = -1; if (b.x < 3) b.dir = 1;
+    b.t += k * dt; b.shotT -= k * dt;
     if (b.st === "move" && b.shotT <= 0) { b.st = "charge"; b.t = 0; F.banner = "⚠ MAGLEV MEMBIDIK! Berlindung di balik batu!"; F.bannerT = .9; audio.playSFX("lane"); }
     else if (b.st === "charge" && b.t > .9) {
       b.st = "move"; b.shotT = (b.hp < 50 ? 1.8 : 2.6) + Math.random() * 1.2; F.tracers.push({ life: .15, boss: true });
       const dist = Math.hypot(F.px - b.x, F.py - b.y);
-      if (dsLOS(b.x, b.y, F.px, F.py) && dist < 24) { F.hp = Math.max(0, F.hp - 12); DS.shake = 14; DS.flash = .35; dsPop("TERTEMBAK!", 480, 250, "#ff6a6a", 34); audio.playSFX("hit"); } else dsPop("TERTAHAN BATU!", 480, 250, "#9ef", 28);
+      if (dsLOS(b.x, b.y, F.px, F.py) && dist < 24) { F.hp = Math.max(0, F.hp - dIn(12)); DS.shake = 14; DS.flash = .35; dsPop("TERTEMBAK!", 480, 250, "#ff6a6a", 34); audio.playSFX("hit"); } else dsPop("TERTAHAN BATU!", 480, 250, "#9ef", 28);
     }
     // Badai pasir Fajar
     const S = F.storm; S.t -= dt;
@@ -3779,10 +3941,10 @@
     else if (S.ph === "warn" && S.t <= 0) { S.ph = "storm"; S.t = 4; S.tick = 0; }
     else if (S.ph === "storm") {
       S.tick -= dt; const [d0] = dsCast(F, S.dir); S.cover = d0 < 3;
-      if (S.tick <= 0) { S.tick = .5; if (!S.cover) { F.hp = Math.max(0, F.hp - 3.5); dsPop("PASIR!", 480, 300, "#e8c27a", 24); DS.shake = 5; } }
+      if (S.tick <= 0) { S.tick = .5; if (!S.cover) { F.hp = Math.max(0, F.hp - dIn(3.5)); dsPop("PASIR!", 480, 300, "#e8c27a", 24); DS.shake = 5; } }
       if (S.t <= 0) { S.ph = "calm"; S.t = 10 + Math.random() * 3; }
     }
-    if (b.hp <= 0) { game.state = "DS_WIN"; DS.w = { t: 0, e: {} }; DS.flash = 1; audio.playSFX("collapse"); dsLabels("none"); }
+    if (b.hp <= 0) { csMusic("maglev"); game.state = "DS_WIN"; DS.w = { t: 0, e: {} }; DS.flash = 1; audio.playSFX("collapse"); dsLabels("none"); }
     else if (F.hp <= 0) { game.state = "DS_LOSE"; audio.playSFX("malu"); }
   }
   function dsWin(dt) {
@@ -3815,6 +3977,10 @@
     const g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, "#ff9a4a"); g.addColorStop(1, "#ffe6b0"); c.fillStyle = g; c.fillRect(-20, -20, WIDTH + 40, hz + 20);
     const sd = fpNorm(-1.0 - F.pa), ssx = WIDTH / 2 + Math.tan(sd) * (WIDTH / 2) / Math.tan(FPFOV / 2); if (Math.abs(sd) < 1.2) { c.fillStyle = "#fff3c4"; c.beginPath(); c.arc(ssx, 110, 44, 0, 6.28); c.fill(); }
     const fg = c.createLinearGradient(0, hz, 0, HEIGHT); fg.addColorStop(0, "#f0d8a0"); fg.addColorStop(1, "#c9a15a"); c.fillStyle = fg; c.fillRect(-20, hz, WIDTH + 40, HEIGHT - hz + 20);
+    // gunung mesa + kaktus di cakrawala (ikut berputar)
+    for (let i = 0; i < 14; i++) { const a = fpNorm(i * .449 - F.pa); if (Math.abs(a) > 1.2) continue; const x = WIDTH / 2 + Math.tan(a) * (WIDTH / 2) / Math.tan(FPFOV / 2), h = 40 + i * 37 % 70;
+      c.fillStyle = "#c9784a"; c.beginPath(); c.moveTo(x - 90, hz); c.lineTo(x - 45, hz - h); c.lineTo(x + 40, hz - h); c.lineTo(x + 95, hz); c.fill();
+      if (i % 3 === 0) { c.fillStyle = "#4f7a45"; c.fillRect(x + 60, hz - 55, 10, 55); c.fillRect(x + 45, hz - 38, 15, 7); c.fillRect(x + 45, hz - 52, 7, 18); c.fillRect(x + 70, hz - 28, 15, 7); c.fillRect(x + 78, hz - 44, 7, 18); } }
     const cw = WIDTH / FPN;
     for (let i = 0; i < FPN; i++) {
       const ang = F.pa + Math.atan((i / FPN - .5) * 2 * Math.tan(FPFOV / 2)); const [d0, side, ch] = dsCast(F, ang), d = Math.max(.1, d0 * Math.cos(ang - F.pa)); F.zb[i] = d;
@@ -3847,6 +4013,11 @@
       if (rc > .6) { c.fillStyle = "#ffd020"; c.beginPath(); c.arc(700, 392, 24 * rc, 0, 6.28); c.fill(); } c.restore();
       c.strokeStyle = F.lock ? "#ff4d4d" : "#fff"; c.lineWidth = F.lock ? 3 : 2; c.beginPath(); c.moveTo(468, 280); c.lineTo(492, 280); c.moveTo(480, 268); c.lineTo(480, 292); c.stroke(); c.beginPath(); c.arc(480, 280, 14, 0, 6.28); c.stroke();
     }
+    if (F.oa) { const dx = F.oa.x - F.px, dy = F.oa.y - F.py, d = Math.max(.3, Math.hypot(dx, dy)), a = fpNorm(Math.atan2(dy, dx) - F.pa), x = WIDTH / 2 + Math.tan(a) * (WIDTH / 2) / Math.tan(FPFOV / 2);
+      if (Math.abs(a) < .7 && d < F.zb[Math.max(0, Math.min(FPN - 1, x / WIDTH * FPN | 0))]) { const z = Math.min(34, 90 / d), y = hz + HEIGHT * .25 / d + Math.sin(tm * 4) * 5; c.fillStyle = "#37c6ff"; c.beginPath(); c.arc(x, y, z, 0, 3.15); c.lineTo(x, y - z * 2); c.fill(); } }
+    c.fillStyle = "rgba(255,236,190,.55)"; for (let i = 0; i < 40; i++) c.fillRect((i * 131 + tm * (90 + i % 7 * 40)) % WIDTH, 120 + (i * 67) % 400 + Math.sin(tm * 3 + i) * 8, 6 + i % 9, 2);
+    if (F.stun > 0) { c.fillStyle = "#6ef5ff"; c.textAlign = "center"; c.font = "900 18px 'Fredoka',sans-serif"; c.fillText("⚡ MAGLEV LUMPUH — HAJAR! ⚡", 480, 130); }
+    if (F.sayT > 0 && !frozen) { c.fillStyle = "rgba(0,0,0,.65)"; c.fillRect(160, 172, 640, 34); c.fillStyle = "#fff"; c.textAlign = "center"; c.font = "700 15px 'Plus Jakarta Sans',sans-serif"; c.fillText(F.say, 480, 194); }
     for (const q of DS.pops) { c.globalAlpha = Math.min(1, q.life * 2); c.font = `900 ${q.sz}px 'Fredoka',sans-serif`; c.textAlign = "center"; c.lineWidth = 5; c.strokeStyle = "#000"; c.strokeText(q.t, q.x, q.y); c.fillStyle = q.col; c.fillText(q.t, q.x, q.y); } c.globalAlpha = 1;
     return { hz };
   }
@@ -3862,35 +4033,51 @@
       const x = x0 + i * 12 + 6, ph = i * 1.7, fh = h * (.5 + .5 * Math.abs(Math.sin(t * 5 + ph) * Math.sin(t * 3.1 + ph * .6))) * (.75 + .25 * Math.sin(i * .9)) * k, sw = Math.sin(t * 4 + ph) * 10 + Math.sin(t * 9 + i) * 4;
       dsTongue(c, x, by, 24, fh, sw, [210, 40, 10, .5]); dsTongue(c, x, by, 16, fh * .74, sw * .8, [255, 120, 20, .6]); dsTongue(c, x, by, 8, fh * .48, sw * .5, [255, 232, 160, .75]);
     }
-    const gl = c.createLinearGradient(0, by - h * k, 0, by + 30); gl.addColorStop(0, "rgba(255,90,20,0)"); gl.addColorStop(1, `rgba(255,120,30,${.45 * k})`); c.fillStyle = gl; c.fillRect(x0, by - h * k, x1 - x0, h * k + 30); c.restore();
-    c.save(); for (let i = 0; i < 9; i++) { const sx = x0 + ((i * 131) % Math.max(1, x1 - x0)), sy = by - h * k - ((t * 40 + i * 60) % 160), r = 24 + (i % 3) * 14, a = Math.max(0, .22 - ((t * 40 + i * 60) % 160) / 800); c.fillStyle = `rgba(30,24,24,${a})`; c.beginPath(); c.arc(sx + Math.sin(t + i) * 20, sy, r, 0, 6.28); c.fill(); } c.restore();
+    c.restore();
+    c.save(); for (let i = 0; i < 9; i++) { const sx = x0 + ((i * 131) % Math.max(1, x1 - x0)), sy = by - h * k - ((t * 40 + i * 60) % 160), r = 24 + (i % 3) * 14, a = Math.max(0, .22 - ((t * 40 + i * 60) % 160) / 800); const qx = sx + Math.sin(t + i) * 20, sg = c.createRadialGradient(qx, sy, 2, qx, sy, r * 1.6); sg.addColorStop(0, `rgba(30,24,24,${a})`); sg.addColorStop(1, "rgba(30,24,24,0)"); c.fillStyle = sg; c.fillRect(qx - r * 1.6, sy - r * 1.6, r * 3.2, r * 3.2); } c.restore();
   }
   function dsFireball(c, x, y, r, t, k) {
     c.save(); c.globalCompositeOperation = "lighter";
     for (let i = 0; i < 12; i++) { const a = i * 2.4 + t * .8, d = r * .35 * k, px = x + Math.cos(a) * d * (i % 3 + 1) * .5, py = y + Math.sin(a * 1.3) * d * .6 - i * 2, rr = r * (.45 + (i % 4) * .13) * k, g = c.createRadialGradient(px, py, rr * .1, px, py, rr); g.addColorStop(0, "rgba(255,250,200,.85)"); g.addColorStop(.35, "rgba(255,170,40,.6)"); g.addColorStop(.7, "rgba(220,60,10,.3)"); g.addColorStop(1, "rgba(120,10,0,0)"); c.fillStyle = g; c.fillRect(px - rr, py - rr, rr * 2, rr * 2); }
-    c.restore(); c.save(); for (let i = 0; i < 7; i++) { const a = i * .9 + t * .3, sx = x + Math.cos(a) * r * .8 * k, sy = y - r * (.5 + i * .12) * k - t * 14, rr = r * .5 * k; c.fillStyle = "rgba(25,20,20,.22)"; c.beginPath(); c.arc(sx, sy, rr, 0, 6.28); c.fill(); } c.restore();
+    c.restore(); c.save(); for (let i = 0; i < 7; i++) { const a = i * .9 + t * .3, sx = x + Math.cos(a) * r * .8 * k, sy = y - r * (.5 + i * .12) * k - t * 14, rr = r * .5 * k; const sg = c.createRadialGradient(sx, sy, 2, sx, sy, rr); sg.addColorStop(0, "rgba(25,20,20,.3)"); sg.addColorStop(1, "rgba(25,20,20,0)"); c.fillStyle = sg; c.fillRect(sx - rr, sy - rr, rr * 2, rr * 2); } c.restore();
   }
   function dsFireTornado(c, x, by, h, t, k) {
-    c.save(); c.globalCompositeOperation = "lighter";
-    for (let i = 0; i < 110; i++) { const f = i / 110, a = t * 7 - i * .55, rad = (10 + f * 85) * k, px = x + Math.cos(a) * rad + Math.sin(t * 2 + f * 3) * 14 * f, py = by - f * h * k, sz = (12 + f * 26) * k, g = c.createRadialGradient(px, py, 1, px, py, sz); g.addColorStop(0, `rgba(255,${230 - f * 120 | 0},${120 - f * 100 | 0},${.4 - f * .15})`); g.addColorStop(1, "rgba(200,40,0,0)"); c.fillStyle = g; c.fillRect(px - sz, py - sz, sz * 2, sz * 2); }
-    c.restore(); c.save(); for (let i = 0; i < 6; i++) { const f = i / 6; c.fillStyle = "rgba(25,20,22,.25)"; c.beginPath(); c.arc(x + Math.sin(t + i) * 40 * k, by - h * k - 10 - i * 8, (50 + i * 10) * k, 0, 6.28); c.fill(); } c.restore();
+    if (k <= 0) return;
+    const sway = (f) => x + Math.sin(t * 1.6 + f * 3.2) * 22 * f * k, rad = (f) => (16 + f * f * 70 + f * 25) * k;
+    const flames = [];
+    for (let i = 0; i < 240; i++) { const f = (i * .618 + t * .12) % 1, a = i * 2.399 + t * (6.5 - f * 2.5), z = Math.sin(a); flames.push({ f, a, z, x: sway(f) + Math.cos(a) * rad(f), y: by - f * h * k + z * rad(f) * .28 }); }
+    flames.sort((p, q) => p.z - q.z);
+    const draw = (front) => { for (const p of flames) { if ((p.z >= 0) !== front) continue; const d = .5 + (p.z + 1) * .35, fade = Math.min(1, p.f * 6, (1 - p.f) * 4), sz = (7 + p.f * 13) * k * d; c.fillStyle = `hsla(${8 + (1 - p.f) * 30 + d * 10},100%,${30 + d * 30}%,${fade * (front ? .6 : .35)})`; c.beginPath(); c.ellipse(p.x, p.y, sz * 1.8, sz * .6, Math.cos(p.a) * .35, 0, 6.28); c.fill(); } };
+    c.save(); c.globalCompositeOperation = "lighter"; draw(false);
+    for (let i = 0; i <= 24; i++) { const f = i / 24, px = sway(f), py = by - f * h * k, rr = rad(f); c.fillStyle = `hsla(${38 - f * 26},100%,52%,${.11 * (1 - f * .5)})`; c.beginPath(); c.ellipse(px, py, rr * .85, rr * .28, 0, 0, 6.28); c.fill(); }
+    draw(true);
+    const g = c.createRadialGradient(x, by, 4, x, by, 110 * k); g.addColorStop(0, "rgba(255,230,150,.55)"); g.addColorStop(1, "rgba(255,80,0,0)"); c.fillStyle = g; c.fillRect(x - 110 * k, by - 110 * k, 220 * k, 220 * k);
+    c.restore();
   }
   function dsEmbers(c, t, n, x0, x1, by) { c.save(); c.globalCompositeOperation = "lighter"; for (let i = 0; i < n; i++) { const f = ((t * .35 + i * .137) % 1), x = x0 + ((i * 197) % Math.max(1, x1 - x0)) + Math.sin(t * 2 + i) * 30, y = by - f * 420, a = 1 - f; c.fillStyle = `rgba(255,${150 + (i % 3) * 40},60,${a * .9})`; c.fillRect(x, y, 2 + (i % 3), 2 + (i % 3)); } c.restore(); }
   function dsOverlay(dt) {
     if (!DS) return; const c = ctx, st = game.state;
     const panel = (who, txt, col) => { c.fillStyle = "rgba(0,0,0,.72)"; c.fillRect(110, 86, WIDTH - 220, 60); c.textAlign = "center"; c.font = "800 13px 'Plus Jakarta Sans',sans-serif"; c.fillStyle = col; c.fillText(who, WIDTH / 2, 108); c.font = "700 18px 'Plus Jakarta Sans',sans-serif"; c.fillStyle = "#fff"; c.fillText(txt, WIDTH / 2, 134); };
-    if (st === "SHEEP_CHASE") { DS.ct += dt; if (DS.ct < 4.5) panel("Arsyad", "Fikrul kabur ke Padang Tandus! Kejar pakai domba — ◀▶ pindah lajur, ▲ lompat!", "#ffd020"); return; }
+    if (st === "SHEEP_CHASE") return;
     if (st !== "DS_TRANS") return;
     const t = DS.tr.t, m = Math.min(1, Math.max(0, (t - 4.6) / 2.4));
-    if (t > .4 && t < 4.6) {
-      const k = Math.min(1, (t - .4) / .5); c.fillStyle = `rgba(0,0,0,${.55 * k})`; c.fillRect(0, 0, WIDTH, HEIGHT);
-      const slide = (1 - Math.min(1, (t - .5) / .6)); dsFigure(250 - slide * 300, 500, 3.0, "#e6fff0", "#18c06a", "#2a1a0a", false);
-      c.save(); c.translate(690 + slide * 400, 500); c.scale(3.0, 3.0); c.fillStyle = "#c9a15a"; c.fillRect(-14, -70, 28, 42); c.fillRect(-12, -30, 10, 30); c.fillRect(2, -30, 10, 30); c.fillStyle = "#e0553a"; c.fillRect(-16, -78, 32, 9); c.fillRect(8, -78, 10, 30); c.fillStyle = "#d9a066"; c.beginPath(); c.arc(0, -84, 14, 0, 6.28); c.fill(); c.fillStyle = "#8a5a2a"; c.beginPath(); c.arc(0, -90, 16, 3.1, 6.3); c.fill(); c.fillRect(-16, -92, 32, 6); c.fillStyle = "#111"; c.fillRect(4, -85, 3, 3); c.restore();
-      if (t > 1.2) { c.fillStyle = "rgba(255,154,42,.95)"; c.fillRect(WIDTH - 430, 70, 400, 64); c.fillStyle = "#000"; c.textAlign = "center"; c.font = "900 22px 'Fredoka',sans-serif"; c.fillText("FAJAR — PENGEMBARA CIMAHI", WIDTH - 230, 100); c.font = "700 13px 'Plus Jakarta Sans',sans-serif"; c.fillText("Penjelajah Padang Tandus yang Terlupakan", WIDTH - 230, 122); }
-      if (t > 1.2) { c.fillStyle = "rgba(24,192,106,.95)"; c.fillRect(30, 70, 360, 64); c.fillStyle = "#000"; c.font = "900 20px 'Fredoka',sans-serif"; c.fillText("FIKRUL — JUDAN TANAH TASIK", 210, 100); c.font = "700 13px 'Plus Jakarta Sans',sans-serif"; c.fillText("Kini bersekutu dengan Fajar", 210, 122); }
+    const ez = (v) => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
+    const q = ez((t - 3.4) / 2.6), intro = ez((t - .4) / .8), tm = DS.tm;
+    if (t > .4) {
+      c.fillStyle = `rgba(0,0,0,${.55 * intro})`; c.fillRect(0, 0, WIDTH, HEIGHT);
+      c.fillStyle = `rgba(214,170,100,${q * .7})`; c.fillRect(0, 0, WIDTH, HEIGHT);
+      const orb = (x, y, col) => { const p = Math.sin(q * Math.PI); c.fillStyle = col; for (let i = 0; i < 70; i++) { const a = i * 2.4 + tm * 4, rd = (30 + (i % 9) * 16) * (1.3 - q); c.globalAlpha = p * .9; c.beginPath(); c.arc(x + Math.cos(a) * rd, y + Math.sin(a) * rd * .6, 2 + i % 3, 0, 6.28); c.fill(); } c.globalAlpha = 1; };
+      // Fikrul memanjang menjadi kereta maglev
+      const fx = 250 + q * 110;
+      if (q < .99) { c.save(); c.globalAlpha = intro * (1 - q); c.translate(fx, 380); c.scale(1 + q * 1.4, 1 - q * .7); c.translate(-250, -380); dsFigure(250 - (1 - intro) * 300, 500, 3.0, "#e6fff0", "#18c06a", "#2a1a0a", false); c.restore(); }
+      if (q > 0) { const w = 60 + q * 280, hy = 360 + Math.sin(tm * 4) * 5; c.save(); c.globalAlpha = q; c.shadowColor = "#6ef5ff"; c.shadowBlur = 30; c.fillStyle = "#cfd8e8"; c.beginPath(); c.moveTo(fx - w / 2, hy - 40); c.lineTo(fx + w * .25, hy - 40); c.quadraticCurveTo(fx + w * .55, hy - 30, fx + w / 2, hy + 24); c.lineTo(fx - w / 2, hy + 24); c.closePath(); c.fill(); c.shadowBlur = 0; c.fillStyle = "#1b2a44"; for (let i = 0; i < 5; i++) c.fillRect(fx - w * .42 + i * w * .14, hy - 24, w * .09, 18); c.fillStyle = "#6ef5ff"; c.fillRect(fx - w / 2, hy + 4, w * .96, 7); c.fillRect(fx - w * .45, hy + 34 + Math.sin(tm * 9) * 3, w * .85, 4); c.restore(); }
+      orb(fx, 370, "#6ef5ff");
+      // Fajar berputar menjadi badai pasir
+      if (q < .99) { c.save(); c.globalAlpha = intro * (1 - q); c.translate(690 + (1 - intro) * 400, 500); c.scale(3 * Math.max(.12, Math.abs(Math.cos(q * q * 14))), 3 * (1 + q * .4)); c.fillStyle = "#c9a15a"; c.fillRect(-14, -70, 28, 42); c.fillRect(-12, -30, 10, 30); c.fillRect(2, -30, 10, 30); c.fillStyle = "#e0553a"; c.fillRect(-16, -78, 32, 9); c.fillStyle = "#d9a066"; c.beginPath(); c.arc(0, -84, 14, 0, 6.28); c.fill(); c.fillStyle = "#8a5a2a"; c.fillRect(-16, -96, 32, 10); c.restore(); }
+      for (let i = 0; i < 260 * q; i++) { const f = (i % 52) / 52, a = tm * (5 - f * 2) + i * 1.9, rd = (18 + f * 130) * (.4 + q * .6); c.fillStyle = `rgba(${225 + i % 30},${180 + i % 40},110,${q * (Math.sin(a) > 0 ? .85 : .35)})`; c.beginPath(); c.ellipse(690 + Math.cos(a) * rd + Math.sin(tm * 2 + f * 4) * 16, 500 - f * 360 + Math.sin(a) * rd * .22, 4 + f * 8, 2 + f * 3, 0, 0, 6.28); c.fill(); }
+      const tag = ez((t - 1.2) / .5) * (1 - ez((t - 3.6) / .8));
+      if (tag > 0) { c.save(); c.globalAlpha = tag; c.textAlign = "center"; c.font = "900 20px 'Fredoka',sans-serif"; c.fillStyle = "rgba(24,192,106,.95)"; c.fillRect(30, 70, 360, 48); c.fillStyle = "rgba(255,154,42,.95)"; c.fillRect(WIDTH - 390, 70, 360, 48); c.fillStyle = "#000"; c.fillText("FIKRUL — JUDAN TANAH TASIK", 210, 101); c.fillText("FAJAR — PENGEMBARA CIMAHI", WIDTH - 210, 101); c.restore(); }
     }
-    if (t > 4.6) { c.fillStyle = `rgba(214,170,100,${m * .85})`; c.fillRect(0, 0, WIDTH, HEIGHT); c.strokeStyle = "rgba(255,240,200,.7)"; c.lineWidth = 3; for (let k = 0; k < 30; k++) { const a = k * .21 + DS.tm * 3, r = 60 + (k * 37 % 300) * m; c.beginPath(); c.arc(700, 220, r, a, a + 1.2); c.stroke(); }
-      const w = Math.min(1, (t - 4.6) / 1.6); c.save(); c.translate(400, 300); c.fillStyle = `rgba(207,216,232,${w})`; c.fillRect(-130 * w, -26, 260 * w, 52); c.fillStyle = "#6ef5ff"; c.fillRect(-110 * w, -6, 220 * w, 10); c.fillStyle = "#ff9a2a"; c.beginPath(); c.arc(130 * w, -4, 10 * w, 0, 6.28); c.fill(); c.restore(); }
     const bar = Math.min(1, t * 2) * 36; c.fillStyle = "#000"; c.fillRect(0, 0, WIDTH, bar); c.fillRect(0, HEIGHT - bar, WIDTH, bar);
     const sub = (who, txt, col) => { c.fillStyle = "rgba(0,0,0,.72)"; c.fillRect(110, HEIGHT - 120, WIDTH - 220, 58); c.textAlign = "center"; c.font = "800 13px 'Plus Jakarta Sans',sans-serif"; c.fillStyle = col; c.fillText(who, WIDTH / 2, HEIGHT - 100); c.font = "700 19px 'Plus Jakarta Sans',sans-serif"; c.fillStyle = "#fff"; c.fillText(txt, WIDTH / 2, HEIGHT - 76); };
     csDraw(c, DS.tr); if (t > 5.9 && !(DS.tr.cur && DS.tr.hold > 0)) { c.fillStyle = "#fff"; c.font = "900 30px 'Fredoka',sans-serif"; c.textAlign = "center"; c.lineWidth = 6; c.strokeStyle = "#000"; c.strokeText("MAGLEV FIKRUL & BADAI PASIR FAJAR", WIDTH / 2, 280); c.fillText("MAGLEV FIKRUL & BADAI PASIR FAJAR", WIDTH / 2, 280); }
@@ -3913,7 +4100,7 @@
       if (f.lock) { c.fillStyle = "#ff4d4d"; c.font = "900 16px 'Fredoka',sans-serif"; c.textAlign = "center"; c.fillText("◎ TERKUNCI — MENEMBAK OTOMATIS", WIDTH / 2, 330); }
       if (f.bannerT > 0) { c.fillStyle = "rgba(0,0,0,.65)"; c.fillRect(120, 70, WIDTH - 240, 40); c.fillStyle = "#ffd020"; c.font = "800 18px 'Plus Jakarta Sans',sans-serif"; c.fillText(f.banner, WIDTH / 2, 97); }
       if (f.storm.ph === "storm") { c.fillStyle = f.storm.cover ? "#6fff9f" : "#ff6a6a"; c.font = "900 20px 'Fredoka',sans-serif"; c.fillText(f.storm.cover ? "AMAN — terlindung batu" : "TERKENA PASIR! Cari batu!", WIDTH / 2, 150); }
-      if (DS.tm < 9 && f.hp > 90) { c.fillStyle = "rgba(255,255,255,.85)"; c.font = "600 12px 'Plus Jakarta Sans',sans-serif"; c.fillText("Geser layar / ◀▶ = bidik • WASD / ⬆⬇ = gerak • tembak OTOMATIS saat terkunci pada Maglev", WIDTH / 2, HEIGHT - 8); }
+      if (DS.tm < 9 && f.hp > 90) { c.fillStyle = "rgba(255,255,255,.85)"; c.font = "600 12px 'Plus Jakarta Sans',sans-serif"; c.fillText("Geser layar / ◀▶ = bidik • WASD / ⬆⬇ = gerak • bidikan otomatis mengunci • TEMBAK: Spasi / J / klik / tombol serang", WIDTH / 2, HEIGHT - 8); }
       if (DS.flash > 0 && st === "DS_FPS") { c.fillStyle = `rgba(255,0,0,${DS.flash * .4})`; c.fillRect(0, 0, WIDTH, HEIGHT); }
     }
     if (st === "DS_FPS" && DS.tut < 3) {
@@ -3926,7 +4113,7 @@
     if (st === "DS_WIN") {
       const t = DS.w.t, bar = Math.min(1, t * 2) * 36; c.fillStyle = "#000"; c.fillRect(0, 0, WIDTH, bar); c.fillRect(0, HEIGHT - bar, WIDTH, bar);
       if (t > 1.6) { const k = Math.min(1, (t - 1.6) / 2.2); c.fillStyle = `rgba(90,25,10,${k * .45})`; c.fillRect(0, 0, WIDTH, HEIGHT); dsFireball(c, 480, 300, 190, DS.tm, Math.min(1, (t - 1.6) / 1.2) * (t < 3.4 ? 1 : Math.max(.2, 1 - (t - 3.4) * .35))); c.strokeStyle = `rgba(255,220,160,${Math.max(0, .7 - (t - 1.6) * .3)})`; c.lineWidth = 6; c.beginPath(); c.arc(480, 300, (t - 1.6) * 380, 0, 6.28); c.stroke(); }
-      if (t > 3.4) { const k = Math.min(1, (t - 3.4) / 1.6); dsFireBand(c, 0, WIDTH, 560, 260, DS.tm, k * .9); dsFireTornado(c, 700, 470, 330, DS.tm, k); dsEmbers(c, DS.tm, 70, 0, WIDTH, 560); }
+      if (t > 3.4) { const k = Math.min(1, (t - 3.4) / 1.6); dsFireBand(c, 0, WIDTH, 505, 280, DS.tm, k * .9); dsFireTornado(c, 700, 480, 260, DS.tm, k * 1.5); dsEmbers(c, DS.tm, 70, 0, WIDTH, 560); }
       csDraw(c, DS.w);
       c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(WIDTH - 118, 50, 102, 32); c.fillStyle = "#fff"; c.font = "700 14px sans-serif"; c.textAlign = "center"; c.fillText("Lewati ▶▶", WIDTH - 67, 71);
     }
@@ -3963,15 +4150,15 @@
   window.addEventListener("keyup", (e) => { DSK[e.key.toLowerCase()] = false; });
   (function bindDS() {
     const press = (id, key, fn) => { const el = document.getElementById(id); if (!el) return; const on = (e) => { if (!dsActive()) return; e.preventDefault(); audio.unlock(); DSK[key] = true; if (fn) fn(); }; const off = () => { DSK[key] = false; }; el.addEventListener("touchstart", on, { passive: false }); el.addEventListener("mousedown", on); ["touchend", "touchcancel", "mouseup", "mouseleave"].forEach((n) => el.addEventListener(n, off)); };
-    press("btn-left", "arrowleft"); press("btn-right", "arrowright"); press("btn-jump", "back"); press("btn-fwd", "fwd");
+    press("btn-left", "arrowleft"); press("btn-right", "arrowright"); press("btn-jump", "back"); press("btn-fwd", "fwd"); press("btn-attack", "fire", () => dsShoot());
     let lastX = null;
     canvas.addEventListener("pointerdown", (e) => {
       if (!dsActive() || !DS) return; lastX = e.clientX; const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * WIDTH, y = (e.clientY - r.top) / r.height * HEIGHT;
       if (game.state === "DS_LOSE") dsRetry(); if (game.state === "DS_WIN" && x > WIDTH - 130 && y < 100) csSkip(DS.w, DS_WIN_SUBS, 5.6);
-      if (game.state === "DS_FPS" && DS.tut < 3) { dsTutNext(); lastX = null; }
+      if (game.state === "DS_FPS" && DS.tut < 3) { dsTutNext(); lastX = null; } else if (game.state === "DS_FPS" && e.pointerType === "mouse") { DSK.fire = true; dsShoot(); }
     });
     canvas.addEventListener("pointermove", (e) => { if (lastX === null || !dsActive() || !DS || game.state !== "DS_FPS") return; if (e.pointerType === "mouse" && e.buttons === 0) return; if (DS.tut < 3) return; DS.f.drag += (e.clientX - lastX) * .005; lastX = e.clientX; });
-    window.addEventListener("pointerup", () => { lastX = null; });
+    window.addEventListener("pointerup", () => { lastX = null; DSK.fire = false; });
   })();
 
   // =====================================================================
@@ -4029,6 +4216,7 @@
   }
   function tmUpdate(dt) {
     if (!TM) { tmStart(false); return; } const T = TM, st = game.state; T.tm += dt;
+    if (T.go) { gtGate(T, GT_CFG.tm, () => { T.go = 0; tmFightInit(); FADE.to = 0; bossIntro("ROBOT CINA", "Ciptaan Nicholas — BSD Continent", "#6fff9f"); }); return; }
     if (st === "TM_GLITCH") { T.t += dt * .45; if (Math.random() < .12) audio.playSFX("lane"); if (T.t > 2.6) { game.state = "TM_TERM"; T.t = 0; T.typed = 0; audio.playSFX("entrance"); } return; }
     if (st === "TM_TERM") { const total = TM_LINES.join("\n").length; T.typed = Math.min(total, T.typed + dt * 22); T.ready = T.typed >= total; if (Math.floor(T.typed) % 3 === 0 && !T.ready && audio.playTone) audio.playTone(900, .015, "square", .008, 0); return; }
     if (st === "TM_FIGHT") tmFight(dt); else if (st === "TM_WIN") tmWin(dt);
@@ -4042,15 +4230,29 @@
     F.inv -= dt; F.refCd -= dt; F.ref -= dt; F.dhp = Math.max(F.hp, F.dhp - 30 * dt); B.dhp = Math.max(B.hp, B.dhp - 30 * dt); B.flash -= dt; F.beam -= dt;
     // boss gerak & serang
     B.x += B.dir * (B.hp < 50 ? 150 : 100) * dt; if (B.x > 840) B.dir = -1; if (B.x < 120) B.dir = 1; B.atkT -= dt; if (B.atkT <= 0) tmAttack();
+    // tangkap paket F-I-X = EMP hapus semua serangan + pulih
+    F.pk = F.pk || { t: 4, n: 0, p: null };
+    const P = F.pk;
+    if (!P.p && (P.t -= dt) <= 0) P.p = { x: 90 + Math.random() * 780, y: 200 };
+    if (P.p) { P.p.y += 170 * dt;
+      if (Math.hypot(P.p.x - F.x, P.p.y - 497) < 46) { tmPop("PAKET " + "FIX"[P.n], F.x, 455, "#33ff66", 24); P.n++; P.p = null; P.t = 3; audio.playSFX("ui");
+        if (P.n >= 3) { P.n = 0; F.bullets = []; F.lasers = []; B.atkT = 3; F.hp = Math.min(100, F.hp + 20); F.emp = .6; B.hp = Math.max(0, B.hp - dOut(10)); tmPop("sudo FIX: EMP!", 480, 330, "#33ff66", 40); audio.playSFX("judan"); } }
+      else if (P.p.y > HEIGHT) { P.p = null; P.t = 3; } }
+    F.emp = Math.max(0, (F.emp || 0) - dt);
+    // nyaris kena = energi super beam
+    for (const b of F.bullets) if (!b.grz && !b.refl && F.inv <= 0) { const d = Math.hypot(b.x - F.x, b.y - 497); if (d < b.r + 30 && d > b.r + 9 && b.y > 497) { b.grz = 1; F.meter = Math.min(100, F.meter + 3); F.sc += 20; tmPop("NYARIS!", F.x, 540, "#6ef5ff", 14); } }
+    const TALK = [[120, "NICHOLAS: Kernel BSD-ku stabil. Kamu cuma bug kecil!"], [75, "ARSYAD: Kalau aku bug, kenapa kamu belum bisa hapus aku?"], [35, "NICHOLAS: Tidak! Segmentation fault... Robot, overclock!"]][F.talk || 0];
+    if (TALK && B.hp <= TALK[0]) { F.talk = (F.talk || 0) + 1; F.say = TALK[1]; F.sayT = 3.2; }
+    F.sayT = (F.sayT || 0) - dt;
     // tembak otomatis
     F.shotT -= dt; if (F.shotT <= 0) { F.shotT = .2; F.shots.push({ x: F.x - 28, y: 494, vy: -720, dmg: .5 }, { x: F.x + 28, y: 494, vy: -720, dmg: .5 }); }
-    for (const s of F.shots) { s.y += s.vy * dt; if (!s.dead && s.y < 220 && s.y > 100 && Math.abs(s.x - B.x) < 70) { B.hp = Math.max(0, B.hp - s.dmg); B.flash = .05; s.dead = true; tmBurst(s.x, 210, 2, ["#6ef5ff"], 120); } if (s.y < 0) s.dead = true; }
+    for (const s of F.shots) { s.y += s.vy * dt; if (!s.dead && s.y < 220 && s.y > 100 && Math.abs(s.x - B.x) < 70) { B.hp = Math.max(0, B.hp - dOut(s.dmg)); B.flash = .05; s.dead = true; tmBurst(s.x, 210, 2, ["#6ef5ff"], 120); } if (s.y < 0) s.dead = true; }
     F.shots = F.shots.filter((s) => !s.dead);
     // peluru
     for (const b of F.bullets) {
       b.x += b.vx * dt; b.y += b.vy * dt;
       if (F.ref > 0 && b.vy > 0 && Math.hypot(b.x - F.x, b.y - 497) < 95) { b.vy = -540; b.vx *= .2; b.refl = true; F.meter = Math.min(100, F.meter + 4); F.sc += 50; tmPop("PANTUL!", b.x, b.y - 10, "#ffd020", 20); }
-      if (b.refl) { if (b.y < 225 && Math.abs(b.x - B.x) < 75) { B.hp = Math.max(0, B.hp - 3); B.flash = .1; b.dead = true; TM.shake = 4; tmBurst(b.x, 210, 8, ["#ffd020", "#fff"], 200); audio.playSFX("hit"); } }
+      if (b.refl) { if (b.y < 225 && Math.abs(b.x - B.x) < 75) { B.hp = Math.max(0, B.hp - dOut(3)); B.flash = .1; b.dead = true; TM.shake = 4; tmBurst(b.x, 210, 8, ["#ffd020", "#fff"], 200); audio.playSFX("hit"); } }
       else if (!b.dead && F.inv <= 0 && Math.hypot(b.x - F.x, b.y - 497) < b.r + 7) { b.dead = true; tmHit(10); }
       if (b.y > HEIGHT + 20 || b.y < -20 || b.x < -20 || b.x > WIDTH + 20) b.dead = true;
     }
@@ -4059,13 +4261,13 @@
     F.lasers = F.lasers.filter((L) => L.t < L.tele + L.on);
     for (const q of F.parts) { q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; } F.parts = F.parts.filter((q) => q.life > 0);
     for (const q of F.pops) { q.life -= dt; q.y -= 30 * dt; } F.pops = F.pops.filter((q) => q.life > 0);
-    if (B.hp <= 0) { game.state = "TM_WIN"; TM.w = { t: 0, e: {} }; TM.flash = 1; F.bullets = []; F.lasers = []; audio.playSFX("collapse"); }
+    if (B.hp <= 0) { csMusic("robot"); game.state = "TM_WIN"; TM.w = { t: 0, e: {} }; TM.flash = 1; F.bullets = []; F.lasers = []; audio.playSFX("collapse"); }
     else if (F.hp <= 0) { game.state = "TM_LOSE"; audio.playSFX("malu"); }
   }
-  function tmHit(d) { const F = TM.f; F.hp = Math.max(0, F.hp - d); F.inv = 1; TM.shake = 12; TM.flash = .3; audio.playSFX("hit"); tmPop("-" + d, F.x, 470, "#ff5a5a", 26); tmBurst(F.x, 497, 14, ["#ff5a5a", "#fff"], 260); }
+  function tmHit(d) { const F = TM.f; F.hp = Math.max(0, F.hp - dIn(d)); F.inv = 1; TM.shake = 12; TM.flash = .3; audio.playSFX("hit"); tmPop("-" + d, F.x, 470, "#ff5a5a", 26); tmBurst(F.x, 497, 14, ["#ff5a5a", "#fff"], 260); }
   function tmReflect() {
     const F = TM && TM.f; if (!F || game.state !== "TM_FIGHT" || F.refCd > 0) return; F.ref = .28; F.refCd = 1; audio.playSFX("shield");
-    if (F.meter >= 100) { F.meter = 0; F.beam = .35; const B = F.boss; if (Math.abs(F.x - B.x) < 90) { B.hp = Math.max(0, B.hp - 20); B.flash = .2; TM.shake = 14; tmPop("SUPER BEAM! -20", B.x, 200, "#ffd020", 32); } else tmPop("SUPER BEAM!", F.x, 300, "#ffd020", 28); audio.playSFX("judan"); }
+    if (F.meter >= 100) { F.meter = 0; F.beam = .35; const B = F.boss; if (Math.abs(F.x - B.x) < 90) { B.hp = Math.max(0, B.hp - dOut(20)); B.flash = .2; TM.shake = 14; tmPop("SUPER BEAM! -20", B.x, 200, "#ffd020", 32); } else tmPop("SUPER BEAM!", F.x, 300, "#ffd020", 28); audio.playSFX("judan"); }
   }
   function tmWin(dt) {
     const W = TM.w, B = TM.f.boss; W.t += csStep(W, dt, TM_WIN_SUBS); const t = W.t;
@@ -4135,12 +4337,27 @@
     const T = TM, F = T.f, B = F.boss, tm = T.tm;
     c.fillStyle = "#020a06"; c.fillRect(0, 0, WIDTH, HEIGHT); c.strokeStyle = "rgba(51,255,102,.12)"; c.lineWidth = 1;
     for (let x = 0; x <= WIDTH; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, HEIGHT); c.stroke(); } for (let y = (tm * 40) % 40; y <= HEIGHT; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(WIDTH, y); c.stroke(); }
-    c.strokeStyle = "#33ff66"; c.lineWidth = 2; c.strokeRect(30, 20, WIDTH - 60, HEIGHT - 40);
+    // hujan kode + pesan error
+    c.font = `14px ${TM_MONO}`; c.textAlign = "center";
+    for (let i = 0; i < 32; i++) for (let j = 0; j < 8; j++) { c.fillStyle = `rgba(51,255,102,${.3 - j * .035})`; c.fillText("01$#{}<>/;"[(i * 7 + j * 3 + (tm * 6 | 0)) % 10], 15 + i * 30, (tm * (60 + i * 37 % 90) + i * 97) % 700 - j * 17); }
+    c.fillStyle = B.hp < 50 ? "rgba(255,70,70,.5)" : "rgba(255,200,60,.28)";
+    for (let i = 0; i < 4; i++) c.fillText(["ERR 0x8F: segfault", "kernel panic", "rm -rf /harapan: denied", "404 koordinat"][i], 150 + i * 220, 60 + (tm * 14 + i * 130) % 480);
+    c.strokeStyle = B.hp < 50 ? "#ff4d4d" : "#33ff66"; c.lineWidth = 2; c.strokeRect(30, 20, WIDTH - 60, HEIGHT - 40);
     if (st !== "TM_WIN" || T.w.t < .6) tmRobot(c, B.x, 150, 1, B.flash > 0, tm);
     for (const L of F.lasers) { if (L.t < 0) continue; if (L.t < L.tele) { c.strokeStyle = `rgba(255,60,60,${.4 + .4 * Math.sin(tm * 40)})`; c.lineWidth = 2; c.beginPath(); c.moveTo(L.x, 215); c.lineTo(L.x, HEIGHT - 20); c.stroke(); } else { c.fillStyle = "rgba(255,80,80,.9)"; c.fillRect(L.x - 32, 215, 64, HEIGHT - 235); c.fillStyle = "#fff"; c.fillRect(L.x - 10, 215, 20, HEIGHT - 235); } }
     c.shadowColor = "#ff5a5a"; c.shadowBlur = 10; for (const b of F.bullets) { c.fillStyle = b.refl ? "#ffd020" : "#ff5a5a"; if (b.refl) c.shadowColor = "#ffd020"; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 6.28); c.fill(); } c.shadowBlur = 0;
     c.fillStyle = "#6ef5ff"; for (const s of F.shots) c.fillRect(s.x - 2, s.y - 10, 4, 18);
     if (F.beam > 0) { c.fillStyle = `rgba(255,230,120,${F.beam * 2.5})`; c.fillRect(F.x - 60, 150, 120, 360); }
+    const P = F.pk;
+    if (P && st === "TM_FIGHT") {
+      c.textAlign = "center"; c.font = `900 18px ${TM_MONO}`;
+      if (P.p) { c.fillStyle = "#33ff66"; c.fillRect(P.p.x - 18, P.p.y - 16, 36, 32); c.fillStyle = "#02140a"; c.fillText("FIX"[P.n], P.p.x, P.p.y + 6); }
+      for (let i = 0; i < 3; i++) { c.fillStyle = i < P.n ? "#33ff66" : "rgba(255,255,255,.25)"; c.fillText("FIX"[i], 450 + i * 30, 570); }
+      if (F.t < 7) { c.fillStyle = "#fff"; c.fillText("Tangkap kotak hijau F-I-X untuk EMP!", 480, 330); }
+      if (F.sayT > 0) { c.fillStyle = "rgba(0,0,0,.8)"; c.fillRect(170, 240, 620, 32); c.fillStyle = "#b8ffcc"; c.font = `700 14px ${TM_MONO}`; c.fillText(F.say, 480, 261); }
+      if (F.emp > 0) { c.strokeStyle = `rgba(51,255,102,${F.emp * 1.6})`; c.lineWidth = 14; c.beginPath(); c.arc(F.x, 497, (.6 - F.emp) * 1500, 0, 6.29); c.stroke(); }
+    }
+    c.fillStyle = "rgba(0,0,0,.18)"; for (let y = 0; y < HEIGHT; y += 4) c.fillRect(0, y, WIDTH, 1);
     if (st !== "TM_WIN") {
       c.save(); if (F.inv > 0 && Math.floor(F.inv * 16) % 2) c.globalAlpha = .4; c.shadowColor = "#6ef5ff"; c.shadowBlur = 16;
       c.fillStyle = "#6ef5ff"; c.fillRect(F.x - 56, 495, 50, 6); c.shadowColor = "#ffd020"; c.fillStyle = "#ffd020"; c.fillRect(F.x + 6, 495, 50, 6); c.shadowBlur = 0; c.fillStyle = "#fff"; c.beginPath(); c.arc(F.x, 497, 6, 0, 6.28); c.fill();
@@ -4165,7 +4382,7 @@
   window.addEventListener("keydown", (e) => {
     if (!tmActive()) return; audio.unlock(); const k = e.key.toLowerCase(); TMK[k] = true;
     if (["arrowleft", "arrowright", "arrowup", "arrowdown", " "].includes(k)) e.preventDefault();
-    if (game.state === "TM_TERM" && (k === "enter" || k === " ")) { if (TM.ready) tmFightInit(); else TM.typed = 99999; }
+    if (game.state === "TM_TERM" && (k === "enter" || k === " ")) { if (TM.ready) TM.go = 1; else TM.typed = 99999; }
     else if (game.state === "TM_FIGHT" && k === " ") tmReflect();
     else if (game.state === "TM_LOSE" && k === "enter") tmRetry();
     else if (game.state === "TM_WIN" && k === "enter" && TM.w.t < 4.5) csSkip(TM.w, TM_WIN_SUBS, 4.6);
@@ -4177,7 +4394,7 @@
     let drag = false;
     canvas.addEventListener("pointerdown", (e) => {
       if (!tmActive() || !TM) return; const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * WIDTH, y = (e.clientY - r.top) / r.height * HEIGHT;
-      if (game.state === "TM_TERM") { if (TM.ready) tmFightInit(); else TM.typed = 99999; }
+      if (game.state === "TM_TERM") { if (TM.ready) TM.go = 1; else TM.typed = 99999; }
       else if (game.state === "TM_LOSE") tmRetry();
       else if (game.state === "TM_WIN" && x > WIDTH - 130 && y < 100) csSkip(TM.w, TM_WIN_SUBS, 4.6);
       else if (game.state === "TM_FIGHT") { drag = true; TM.f.tx = x; }
@@ -4203,8 +4420,8 @@
     lunge: { su: .55, ac: .30, rc: .45, dmg: 12, reach: 95, kb: 320, hs: .10, pose: "fly" },
     aan: { su: .05, ac: .20, rc: .3, dmg: 3, reach: 90, kb: 120, hs: .04, pose: "jab" },
   };
-  const KF_WIN_SUBS = [[1.6, "Sobana The Grand Master", "Kalian memang kuat dalam raga, tapi bagaimana jika kalian harus melawan bayangan saudara sendiri?!"], [3.0, "Sobana", "TERIMALAH SABUK HITAM TERKUTUK INI!"], [4.7, "Arsyad", "Aan...?! Aan Jawa! Sadarlah!"]];
-  const KF_TUT = [["Arsyad", "Sobana The Grand Master! Ini duel 2 lawan 1. Aan Jawa bertarung di sisiku!"], ["Aan Jawa", "◀▶ gerak, ▲ lompat. Tombol RINGAN beruntun = combo 4 hit, BERAT = tendangan kuat, TAHAN = guard. Ketuk ◀◀ / ▶▶ = DASH."], ["Arsyad", "Isi gauge dari serangan. Gauge 50% = ASSIST Aan, 100% = DUO SUPER! Waspada kilatan merah sebelum jurus Sobana!"]];
+  const KF_WIN_SUBS = [[1.6, "Sobana The Grand Master", "Kalian memang kuat dalam raga, tapi bagaimana jika kalian harus melawan bayangan saudara sendiri?!"], [3.0, "Sobana", "TERIMALAH SABUK HITAM TERKUTUK INI!"], [4.7, "Arsyad", "Aan?! Sadar, sobat! Itu bukan dirimu yang sebenarnya!"]];
+  const KF_TUT = [["Arsyad", "Sobana The Grand Master! Ini duel 2 lawan 1. Aan Jawa satu tim denganku!"], ["Aan Jawa", "◀▶ gerak, ▲ lompat. Tombol RINGAN beruntun = combo 4 hit, BERAT = tendangan kuat, TAHAN = guard. Ketuk ◀◀ / ▶▶ = DASH."], ["Arsyad", "Isi gauge dari serangan. Gauge 50% = ASSIST Aan, 100% = DUO SUPER! Waspada kilatan merah sebelum jurus Sobana!"]];
   function kfFighter(x, face) { return { x, y: 0, vy: 0, vx: 0, mv: 0, face, act: null, stun: 0, inv: 0, flash: 0, blk: false, dash: 0, pose: null, aura: false, ko: false }; }
   function kfLabels(on) {
     const set = (id, h) => { const e = document.getElementById(id); if (e) e.innerHTML = h; };
@@ -4216,15 +4433,16 @@
     KF = { init: false, tm: 0, tut: 0, intro: 0, p: kfFighter(300, 1), a: kfFighter(210, 1), s: kfFighter(700, -1), hp: 100, dhp: 100, gauge: 0, combo: 0, comboT: 0, chain: 0, chainT: 0, shotCd: 0, aiCd: 1.5, aiA: 1.5, proj: [], parts: [], pops: [], rings: [], shake: 0, hs: 0, flash: 0, zoom: 1, fx: 480, w: null, dark: 0, last: 0 };
     KF.s.hp = 220; KF.s.dhp = 220; kfLabels(true);
   }
-  function kfReset(skipTut) { const K = KF; K.p = kfFighter(300, 1); K.a = kfFighter(210, 1); const hp = 220; K.s = kfFighter(700, -1); K.s.hp = hp; K.s.dhp = hp; K.hp = K.dhp = 100; K.gauge = 0; K.proj = []; K.parts = []; K.pops = []; K.rings = []; K.intro = skipTut ? 2.2 : 0; K.tut = skipTut ? 3 : 0; K.combo = 0; K.chain = 0; K.aiCd = 1.5; K.aiA = 1.5; game.state = "KF_FIGHT"; kfLabels(true); }
+  function kfReset(skipTut) { const K = KF; K.p = kfFighter(300, 1); K.a = kfFighter(210, 1); const hp = 220; K.s = kfFighter(700, -1); K.s.hp = hp; K.s.dhp = hp; K.hp = K.dhp = 100; K.gauge = 0; K.proj = []; K.parts = []; K.pops = []; K.rings = []; K.intro = skipTut ? 2.2 : 0; K.tut = skipTut ? 3 : 0; K.combo = 0; K.chain = 0; K.talk = 0; K.sayT = 0; K.aiCd = 1.5; K.aiA = 1.5; game.state = "KF_FIGHT"; kfLabels(true); }
   function kfPop(t, x, y, col, sz) { KF.pops.push({ t, x, y, life: .8, col, sz: sz || 26 }); }
   function kfBurst(x, y, n, cols, sp) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = (.3 + Math.random()) * sp; KF.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 70, life: .5 + Math.random() * .4, col: cols[i % cols.length], sz: 3 + Math.random() * 5 }); } }
   function kfAct(f, key) { const b = KF_ACT[key]; f.act = Object.assign({ key, type: b.pose, t: 0, hit: false }, b); f.blk = false; }
   function kfStrike(a, d, A, side) {
     const K = KF; let dmg = A.dmg, blocked = false;
     if (d.blk && !d.act && d.face === -a.face) { blocked = true; dmg = Math.max(1, Math.round(dmg * .2)); }
-    if (side === "p") { K.s.hp = Math.max(0, K.s.hp - dmg); } else { K.hp = Math.max(0, K.hp - dmg); }
+    if (side === "p") { K.s.hp = Math.max(0, K.s.hp - dOut(dmg)); } else { K.hp = Math.max(0, K.hp - dIn(dmg)); }
     K.hs = Math.max(K.hs, blocked ? .04 : A.hs); K.shake = Math.max(K.shake, blocked ? 3 : A.dmg > 10 ? 10 : 5);
+    if (side !== "p" && blocked && d === K.p && K.tm - d.blkAt < .22) { K.hp = Math.min(100, K.hp + dIn(dmg)); a.stun = 1.2; a.act = null; K.gauge = Math.min(100, K.gauge + 25); K.hs = .18; K.flash = .35; kfPop("TANGKISAN SEMPURNA!", d.x, 210, "#ffe04d", 34); audio.playSFX("judan"); return; }
     const hx = d.x, hy = 430 - d.y - 90; d.vx = a.face * A.kb * (blocked ? .4 : 1);
     if (!blocked) { d.stun = A.key === "light" || A.key === "sjab" || A.key === "aan" ? .2 : .4; d.act = null; d.flash = .08; d.blk = false; d.inv = side === "p" ? .1 : .7; }
     kfBurst(hx, hy, blocked ? 6 : 14, blocked ? ["#9ef", "#fff"] : ["#fff", "#ffd020", "#ff7a3c"], 260); K.rings.push({ x: hx, y: hy, r: 8, life: .3 }); audio.playSFX(blocked ? "shield" : "hit");
@@ -4254,7 +4472,7 @@
   }
   function kfSpecial() {
     const K = KF, s = K.s, a = K.a;
-    if (K.gauge >= 100) { K.gauge = 0; K.hs = .35; K.zoom = 1.25; K.fx = (K.p.x + s.x) / 2; s.hp = Math.max(0, s.hp - 30); s.flash = .3; s.stun = .8; s.act = null; K.shake = 22; K.flash = .6; audio.playSFX("judan"); kfPop("DUO SUPER!", 480, 200, "#6ef5ff", 46); K.rings.push({ x: s.x, y: 340, r: 10, life: .6 }); kfBurst(s.x, 340, 40, ["#fff", "#6ef5ff", "#ffd020"], 480); K.combo += 5; K.comboT = 1.5; K.p.face = s.x > K.p.x ? 1 : -1; a.x = s.x - 90; a.face = 1; K.zoomT = .6; }
+    if (K.gauge >= 100) { K.gauge = 0; K.hs = .35; K.zoom = 1.25; K.fx = (K.p.x + s.x) / 2; s.hp = Math.max(0, s.hp - dOut(30)); s.flash = .3; s.stun = .8; s.act = null; K.shake = 22; K.flash = .6; audio.playSFX("judan"); kfPop("DUO SUPER!", 480, 200, "#6ef5ff", 46); K.rings.push({ x: s.x, y: 340, r: 10, life: .6 }); kfBurst(s.x, 340, 40, ["#fff", "#6ef5ff", "#ffd020"], 480); K.combo += 5; K.comboT = 1.5; K.p.face = s.x > K.p.x ? 1 : -1; a.x = s.x - 90; a.face = 1; K.zoomT = .6; }
     else if (K.gauge >= 50) { K.gauge -= 50; a.x = s.x - s.face * -90 * -1; a.x = s.x - 90; a.face = 1; kfAct(a, "aan"); a.act.dmg = 14; a.act.su = .01; s.flash = .1; kfPop("AAN: KERIS!", a.x, 280, "#6ef5ff", 30); audio.playSFX("keris"); }
     else kfPop("Gauge kurang!", K.p.x, 280, "#c9c9ff", 22);
   }
@@ -4283,7 +4501,7 @@
   function kfPhys(f, dt) { f.vy -= 1900 * dt; f.y += f.vy * dt; if (f.y <= 0) { f.y = 0; f.vy = 0; } f.x += (f.vx + f.mv) * dt; f.vx *= Math.pow(f.dash > 0 ? .9 : .02, dt); f.mv = 0; f.x = Math.max(80, Math.min(880, f.x)); if (f.flash > 0) f.flash -= dt; if (f.inv > 0) f.inv -= dt; }
   function kfUpdate(dt) {
     if (!KF) { kfStart(); return; } const K = KF, st = game.state; K.tm += dt;
-    if (st === "KF_FADE") { FADE.to = 1; if (FADE.a >= .99 && !K.init) { K.init = true; game.state = "KF_FIGHT"; FADE.to = 0; audio.playSFX("entrance"); } return; }
+    if (st === "KF_FADE") { FADE.to = 1; if (!K.init) gtGate(K, GT_CFG.kf, () => { K.init = true; game.state = "KF_FIGHT"; FADE.to = 0; }); return; }
     for (const q of K.parts) { q.life -= dt; q.vy += 500 * dt; q.x += q.vx * dt; q.y += q.vy * dt; } K.parts = K.parts.filter((q) => q.life > 0);
     for (const q of K.pops) { q.life -= dt; q.y -= 40 * dt; } K.pops = K.pops.filter((q) => q.life > 0);
     for (const r of K.rings) { r.life -= dt; r.r += 520 * dt; } K.rings = K.rings.filter((r) => r.life > 0);
@@ -4292,13 +4510,16 @@
     if (st === "KF_FIGHT") {
       if (K.hs > 0) { K.hs -= dt; return; } K.dhp = Math.max(K.hp, K.dhp - 30 * dt); K.s.dhp = Math.max(K.s.hp, K.s.dhp - 30 * dt);
       if (K.comboT > 0) { K.comboT -= dt; if (K.comboT <= 0) K.combo = 0; }
-      if (K.tut < 3) return;
-      if (K.intro < 3.2) K.intro += dt; else { kfPlayer(dt); kfAanAI(dt); kfBoss(dt); }
-      for (const pr of K.proj) { pr.x += pr.vx * dt; pr.life -= dt; for (const d of [K.p, K.a]) if (!pr.dead && d.inv <= 0 && Math.abs(d.x - pr.x) < 34 && d.y < 50) { pr.dead = true; let dm = 10; if (d.blk && d.face === -Math.sign(pr.vx)) dm = 2; K.hp = Math.max(0, K.hp - dm); d.stun = dm > 2 ? .3 : 0; d.inv = .6; d.flash = .08; K.shake = 8; kfBurst(pr.x, 400, 12, ["#c9a0ff", "#fff"], 240); audio.playSFX("hit"); kfPop(dm > 2 ? "AUCH!" : "DITAHAN!", pr.x, 330, "#ff6a6a"); } if (pr.x < 40 || pr.x > 920) pr.dead = true; }
+      if (K.tut < 3) return; if (!K.bi) { K.bi = 1; bossIntro("SOBANA", "The Grand Master — Kota Bogor", "#d4a017"); }
+      if (K.intro < 3.2) { if (!BI.on) K.intro += dt; } else { const was = K.p.blk; kfPlayer(dt); if (K.p.blk && !was) K.p.blkAt = K.tm; kfAanAI(dt); kfBoss(dt); }
+      const TALK = [[175, "Sobana: Dua lawan satu pun tak cukup, Nak. Tunjukkan napasmu!"], [110, "Aan Jawa: Auranya berubah, Syad! Tangkis pas dia mau mukul!"], [55, "Sobana: Hujan Bogor ini saksi... baru kali ini lututku gemetar."]][K.talk || 0];
+      if (TALK && K.s.hp <= TALK[0]) { K.talk = (K.talk || 0) + 1; K.say = TALK[1]; K.sayT = 3.2; }
+      K.sayT = (K.sayT || 0) - dt;
+      for (const pr of K.proj) { pr.x += pr.vx * dt; pr.life -= dt; for (const d of [K.p, K.a]) if (!pr.dead && d.inv <= 0 && Math.abs(d.x - pr.x) < 34 && d.y < 50) { pr.dead = true; let dm = 10; if (d.blk && d.face === -Math.sign(pr.vx)) dm = 2; K.hp = Math.max(0, K.hp - dIn(dm)); d.stun = dm > 2 ? .3 : 0; d.inv = .6; d.flash = .08; K.shake = 8; kfBurst(pr.x, 400, 12, ["#c9a0ff", "#fff"], 240); audio.playSFX("hit"); kfPop(dm > 2 ? "AUCH!" : "DITAHAN!", pr.x, 330, "#ff6a6a"); } if (pr.x < 40 || pr.x > 920) pr.dead = true; }
       K.proj = K.proj.filter((pr) => !pr.dead && pr.life > 0);
       for (const f of [K.p, K.a, K.s]) kfPhys(f, dt); if (K.p.stun > 0 && K.p.inv < .1) K.p.inv = .1;
       const gap = Math.abs(K.p.x - K.s.x); if (gap < 40 && K.p.y === 0 && K.s.y === 0) { const push = (40 - gap) / 2, dir = Math.sign(K.s.x - K.p.x || 1); K.p.x -= dir * push; K.s.x += dir * push; }
-      if (K.s.hp <= 0) { game.state = "KF_WIN"; K.w = { t: 0, e: {} }; K.hs = .4; K.flash = 1; kfLabels(false); K.s.act = null; audio.playSFX("collapse"); }
+      if (K.s.hp <= 0) { csMusic("sobana"); game.state = "KF_WIN"; K.w = { t: 0, e: {} }; K.hs = .4; K.flash = 1; kfLabels(false); K.s.act = null; audio.playSFX("collapse"); }
       else if (K.hp <= 0) { game.state = "KF_LOSE"; audio.playSFX("malu"); }
     } else if (st === "KF_WIN") kfWin(dt);
   }
@@ -4331,7 +4552,11 @@
     const k = 1 - K.dark, g = c.createLinearGradient(0, 0, 0, 430); g.addColorStop(0, `rgb(${11 * k | 0},${18 * k | 0},${48 * k | 0})`); g.addColorStop(1, `rgb(${50 * k | 0},${58 * k | 0},${90 * k | 0})`); c.fillStyle = g; c.fillRect(-200, -100, WIDTH + 400, 600);
     c.fillStyle = `rgb(${16 * k | 0},${20 * k | 0},${40 * k | 0})`; for (let i = 0; i < 16; i++) { const h = 110 + (i * 53) % 170; c.fillRect(-60 + i * 72, 430 - h, 62, h); }
     c.fillStyle = "#ffd98a"; for (let i = 0; i < 70; i++) { if ((i * 7) % 5 === 0) continue; c.globalAlpha = .75 * k; c.fillRect(-40 + (i * 61) % 1050, 300 + (i * 37) % 120, 6, 8); } c.globalAlpha = 1;
+    c.fillStyle = `rgb(${120 * k | 0},${128 * k | 0},${150 * k | 0})`; c.fillRect(630, 190, 22, 240); c.fillRect(612, 405, 58, 25);
+    c.fillStyle = `rgb(${225 * k | 0},${190 * k | 0},${80 * k | 0})`; c.beginPath(); c.moveTo(636, 190); c.quadraticCurveTo(600, 130, 660, 92); c.quadraticCurveTo(640, 135, 668, 150); c.lineTo(648, 190); c.fill();
+    c.fillStyle = `rgb(${14 * k | 0},${48 * k | 0},${34 * k | 0})`; for (let i = 0; i < 18; i++) { c.beginPath(); c.arc(-80 + i * 66, 420, 30 + i * 17 % 22, 0, 6.29); c.fill(); }
     for (const lx of [150, 480, 810]) { c.fillStyle = "#222a40"; c.fillRect(lx, 280, 6, 150); const lg = c.createRadialGradient(lx + 3, 276, 4, lx + 3, 276, 90); lg.addColorStop(0, `rgba(255,220,140,${.8 * k})`); lg.addColorStop(1, "rgba(255,220,140,0)"); c.fillStyle = lg; c.fillRect(lx - 90, 190, 190, 190); }
+    for (let i = 0; i < 3; i++) { const x = (K.tm * 120 + i * 430) % 1300 - 180; c.fillStyle = `rgb(${40 * k | 0},${150 * k | 0},${80 * k | 0})`; c.fillRect(x, 392, 96, 30); c.fillRect(x + 14, 374, 62, 20); c.fillStyle = "#ffe9a8"; c.fillRect(x + 20, 379, 22, 13); c.fillRect(x + 47, 379, 22, 13); c.fillStyle = "#0a0a10"; for (const w of [20, 74]) { c.beginPath(); c.arc(x + w, 423, 8, 0, 6.29); c.fill(); } }
     c.fillStyle = "#1a1e2c"; c.fillRect(-200, 430, WIDTH + 400, 200); c.fillStyle = "rgba(120,160,255,.12)"; c.fillRect(-200, 436, WIDTH + 400, 6);
     c.fillStyle = "rgba(255,255,255,.55)"; c.font = "800 12px 'Plus Jakarta Sans',sans-serif"; c.textAlign = "center"; c.fillText("KOTA BOGOR", 480, 505);
     const p = K.p, a = K.a, s = K.s;
@@ -4349,6 +4574,7 @@
     if (K.dark > 0) { c.strokeStyle = "rgba(200,140,255,.85)"; c.lineWidth = 3; if (Math.random() < .12) { let x = Math.random() * WIDTH, y = 0; c.beginPath(); c.moveTo(x, y); for (let i = 0; i < 6; i++) { x += (Math.random() - .5) * 80; y += 70; c.lineTo(x, y); } c.stroke(); } }
     c.strokeStyle = "rgba(190,210,255,.4)"; c.lineWidth = 1; for (let i = 0; i < 90; i++) { const x = (i * 131 + K.tm * 200) % (WIDTH + 100), y = (i * 59 + K.tm * 1100) % HEIGHT; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 5, y + 18); c.stroke(); }
     c.restore();
+    if (K.sayT > 0 && st === "KF_FIGHT") { c.fillStyle = "rgba(0,0,0,.7)"; c.fillRect(160, 112, 640, 34); c.fillStyle = "#fff"; c.textAlign = "center"; c.font = "700 15px 'Plus Jakarta Sans',sans-serif"; c.fillText(K.say, 480, 134); }
     if (K.flash > 0) { c.fillStyle = `rgba(255,255,255,${Math.min(1, K.flash)})`; c.fillRect(0, 0, WIDTH, HEIGHT); }
     const bar = (x, y, w, hp, dhp, mx, col, right, name) => { c.fillStyle = "rgba(0,0,0,.65)"; c.fillRect(x - 3, y - 3, w + 6, 24); const fl = (v, cc) => { c.fillStyle = cc; const ww = w * v / mx; c.fillRect(right ? x + w - ww : x, y, ww, 18); }; fl(dhp, "#d62c2c"); fl(hp, col); c.fillStyle = "#fff"; c.font = "800 13px 'Plus Jakarta Sans',sans-serif"; c.textAlign = right ? "right" : "left"; c.fillText(name, right ? x + w : x, y + 36); };
     if (win) {
@@ -4398,13 +4624,13 @@
   // BAB 10 (FINAL) — ARSYAD vs AAN JAWA "KERIS GUEDHI POL" (Soul-Clash / Bullet-Hell) + Ending + Credit Scene
   // State: FN_FADE -> FN_INTRO -> FN_FIGHT -> (FN_LOSE) | FN_WIN -> FN_CREDITS -> Menu
   // =====================================================================
-  const FN_STATES = ["FN_FADE", "FN_INTRO", "FN_FIGHT", "FN_LOSE", "FN_WIN", "FN_CREDITS"];
+  const FN_STATES = ["FN_FADE", "FN_INTRO", "FN_FIGHT", "FN_LOSE", "FN_WIN", "FN_CREDITS", "FN_EPI"];
   function fnActive() { return FN_STATES.includes(game.state); }
   const FNK = {}; let FN = null, fnMus = null;
   const FNA = { x: 200, y: 190, w: 560, h: 310 };
-  const FN_WIN_SUBS = [[1.5, "Narasi", "Sabuk Hitam itu retak... lalu hancur jadi debu cahaya."], [4.4, "Aan Jawa", "Maaf, Arsyad... aku nyaris menyakitimu."], [6.2, "Arsyad", "Yang penting kamu kembali, Aan. Ayo pulang ke Garut."]];
-  const FN_ORBS = [["Cimahi", "Berlari mengejar domba bersama di jalanan Cimahi."], ["Cimindi", "Berselancar di atas banjir Cimindi tanpa melepas genggaman."], ["Ciburial", "Bertarung berdampingan di dunia anime yang cerah."], ["Bogor", "Saling menjaga di bawah hujan Kota Bogor."]];
-  const FN_TUT = [["Arsyad", "Aan... sabuk itu mengendalikanmu! Aku tidak mau, dan tidak bisa, menyakitimu!"], ["Narasi", "Gerakkan HATI dengan WASD / panah, atau geser jari di layar. Hanya titik inti hati yang kecil bisa tertabrak."], ["Narasi", "Ambil MEMORY ORB ✦ untuk mengingat kenangan. Saat tombol PANGGIL NAMA AAN menyala, tekan untuk menenangkannya!"]];
+  const FN_WIN_SUBS = [[1.5, "Narasi", "Sabuk Hitam itu retak... lalu hancur jadi debu cahaya."], [4.4, "Aan Jawa", "Maaf, kawan... tadi aku tidak sadar. Terima kasih sudah menyadarkanku."], [6.2, "Arsyad", "Namanya juga sahabat. Ayo kita pulang ke Garut bareng-bareng!"]];
+  const FN_ORBS = [["Cimahi", "Berlari mengejar domba bersama di jalanan Cimahi."], ["Cimindi", "Berselancar di atas banjir Cimindi sambil teriak heboh bareng."], ["Ciburial", "Satu tim melawan bos di dunia anime."], ["Bogor", "Saling bantu menembus hujan di Kota Bogor."]];
+  const FN_TUT = [["Arsyad", "Aan, sadarlah! Sabuk itu mengendalikanmu. Aku tidak mau melawan sahabatku sendiri!"], ["Narasi", "Gerakkan HATI dengan WASD / panah, atau geser jari di layar. Hanya titik inti hati yang kecil bisa tertabrak."], ["Narasi", "Ambil MEMORY ORB ✦ untuk mengingat kenangan. Saat tombol PANGGIL NAMA AAN menyala, tekan untuk menenangkannya!"]];
   const FN_CREDITS = [["h", "RAF-HANS"], ["s", "ARSYAD 3D: DOMBA, DUEL & PETUALANGAN NUSANTARA"], ["g", ""], ["t", "CAST & CHARACTERS"], ["n", "Arsyad Garud"], ["n", "Aan Jawa"], ["n", "Fikrul Ciamis"], ["n", "Nazwa Cimindi"], ["n", "Revi Ciburial"], ["n", "Hani Antapani"], ["n", "Raya Bekasi / Jombang"], ["n", "Revan Well Cimahi"], ["n", "Fajar Cimahi"], ["n", "Nicho BSD"], ["n", "Sobana Cigomgom"], ["g", ""], ["s", "Tidak ada domba yang dirugikan dalam pembuatan game ini*"], ["s", "*kecuali yang dipasangi roket."], ["g", ""], ["h", "TERIMA KASIH SUDAH BERMAIN!"]];
   function fnMusic(mode) {
     if (fnMus) { clearInterval(fnMus); fnMus = null; } if (!mode) return; let i = 0;
@@ -4429,7 +4655,9 @@
     audio.playSFX("lane");
   }
   function fnDist(px, py, x1, y1, x2, y2) { const dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy))); return Math.hypot(px - (x1 + dx * t), py - (y1 + dy * t)); }
-  function fnHurt(d) { const F = FN; if (F.inv > 0) return; F.hp = Math.max(0, F.hp - d); F.inv = 1; F.shake = 10; F.flash = .3; audio.playSFX("hit"); fnBurst(F.x, F.y, 12, ["#ff5a5a", "#fff"], 220); fnPop("-" + d, F.x, F.y - 20, "#ff5a5a"); }
+  function fnHurt(d) { const F = FN; if (F.inv > 0) return;
+    if (F.shield > 0) { F.shield--; F.inv = 1; fnPop("MBEEK! Domba menahan!", F.x, F.y - 24, "#fff", 22); fnBurst(F.x, F.y, 14, ["#fff", "#ffd9a0"], 200); audio.playSFX("sheep"); return; }
+    F.hp = Math.max(0, F.hp - dIn(d)); F.inv = 1; F.shake = 10; F.flash = .3; audio.playSFX("hit"); fnBurst(F.x, F.y, 12, ["#ff5a5a", "#fff"], 220); fnPop("-" + d, F.x, F.y - 20, "#ff5a5a"); }
   function fnCall() {
     const F = FN; if (game.state !== "FN_FIGHT" || F.intro < 3.2 || F.charges <= 0) return;
     F.charges--; F.calls++; F.rings.push({ x: 480, y: 150, r: 10, life: .9, col: "#ffd9a0" }, { x: F.x, y: F.y, r: 10, life: .7, col: "#fff" }); F.bullets = []; F.slashes = []; F.boss.stun = 1.8; F.boss.spT = 0; F.boss.flash = .5; F.flash = .5; F.shake = 8; audio.playSFX("judan");
@@ -4440,16 +4668,16 @@
   function fnWin() { const F = FN; game.state = "FN_WIN"; F.w = { t: 0, e: {} }; F.flash = 1; F.bullets = []; F.slashes = []; fnMusic(null); audio.playSFX("collapse"); fnLabels(false); }
   function fnUpdate(dt) {
     if (!FN) { fnStart(); return; } const F = FN, st = game.state; F.tm += dt;
-    if (st === "FN_FADE") { FADE.to = 1; if (FADE.a >= .99 && !F.init) { F.init = true; game.state = "FN_INTRO"; FADE.to = 0; fnMusic("sad"); } return; }
+    if (st === "FN_FADE") { FADE.to = 1; if (!F.init) gtGate(F, GT_CFG.fn, () => { F.init = true; game.state = "FN_INTRO"; FADE.to = 0; fnMusic("sad"); }); return; }
     for (const q of F.parts) { q.life -= dt; q.vy += 120 * dt; q.x += q.vx * dt; q.y += q.vy * dt; } F.parts = F.parts.filter((q) => q.life > 0);
     for (const q of F.pops) { q.life -= dt; q.y -= 35 * dt; } F.pops = F.pops.filter((q) => q.life > 0);
     for (const r of F.rings) { r.life -= dt; r.r += 520 * dt; } F.rings = F.rings.filter((r) => r.life > 0);
     F.shake *= Math.pow(.02, dt); F.flash = Math.max(0, F.flash - dt * 2); F.capT -= dt;
-    if (st === "FN_FIGHT") fnFight(dt); else if (st === "FN_WIN") fnWinUpdate(dt); else if (st === "FN_CREDITS") { F.cr += dt; }
+    if (st === "FN_FIGHT") fnFight(dt); else if (st === "FN_WIN") fnWinUpdate(dt); else if (st === "FN_CREDITS") { F.cr += dt; } else if (st === "FN_EPI") fnEpiUpdate(dt);
   }
   function fnFight(dt) {
     const F = FN, B = F.boss; F.hb += dt; F.dhp = Math.max(F.hp, F.dhp - 30 * dt);
-    if (F.tut < 3) return; if (F.intro < 3.2) { F.intro += dt; return; }
+    if (F.tut < 3) return; if (!F.bi) { F.bi = 1; bossIntro("KERIS GUEDHI POL", "Aan Jawa yang Dikuasai Sabuk Hitam", "#c070ff"); } if (F.intro < 3.2) { if (!BI.on) F.intro += dt; return; }
     let dx = ((FNK.arrowright || FNK.d) ? 1 : 0) - ((FNK.arrowleft || FNK.a) ? 1 : 0), dy = ((FNK.arrowdown || FNK.s) ? 1 : 0) - ((FNK.arrowup || FNK.w) ? 1 : 0);
     if (F.joy) { dx += F.joy.vx; dy += F.joy.vy; } const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } const sp = (FNK.shift ? 110 : 235);
     F.x = Math.max(FNA.x + 8, Math.min(FNA.x + FNA.w - 8, F.x + dx * sp * dt)); F.y = Math.max(FNA.y + 8, Math.min(FNA.y + FNA.h - 8, F.y + dy * sp * dt)); F.inv -= dt;
@@ -4459,11 +4687,13 @@
     for (const b of F.bullets) { b.x += b.vx * dt; b.y += b.vy * dt; if (Math.hypot(b.x - F.x, b.y - F.y) < b.r + 4) { b.dead = true; fnHurt(8); } if (b.x < FNA.x - 40 || b.x > FNA.x + FNA.w + 40 || b.y > FNA.y + FNA.h + 40 || b.y < 60) b.dead = true; } F.bullets = F.bullets.filter((b) => !b.dead);
     for (const s of F.slashes) { s.t += dt; if (s.fall) { if (s.t > s.tele) { s.y += 560 * dt; if (!s.hit && Math.abs(F.x - s.kx) < 14 && Math.abs(F.y - s.y) < 40) { s.hit = true; fnHurt(10); } } } else if (s.t > s.tele && s.t < s.tele + s.on && !s.hit && fnDist(F.x, F.y, s.x1, s.y1, s.x2, s.y2) < 20) { s.hit = true; fnHurt(14); } }
     F.slashes = F.slashes.filter((s) => s.fall ? s.y < FNA.y + FNA.h + 60 : s.t < s.tele + s.on);
+    const VOICE = [[20, "...Syad? Suaramu... kayak pernah aku dengar."], [40, "Dombanya... udah ketemu semua belum, Syad?"], [60, "Sakit, Syad. Sabuknya nggak mau lepas. Jangan berhenti manggil aku!"]][F.voice || 0];
+    if (VOICE && F.calm >= VOICE[0] && F.capT <= 0) { F.voice = (F.voice || 0) + 1; F.cap = ["Aan (dari dalam)", VOICE[1]]; F.capT = 4; }
     // orb kenangan
     if (F.spawned < 4 && F.orbs.length === 0 && !F.final) { F.orbT -= dt; if (F.orbT <= 0) { F.orbs.push({ x: FNA.x + 40 + Math.random() * (FNA.w - 80), y: FNA.y + 80 + Math.random() * (FNA.h - 110), i: F.spawned }); F.spawned++; F.orbT = 3; audio.playSFX("collect"); } }
-    for (const o of F.orbs) if (Math.hypot(o.x - F.x, o.y - F.y) < 24) { o.dead = true; F.charges++; F.orbsGot++; F.hp = Math.min(100, F.hp + 8); F.cap = FN_ORBS[o.i]; F.capT = 4; audio.playSFX("shield"); F.rings.push({ x: o.x, y: o.y, r: 6, life: .5, col: "#ffd020" }); fnBurst(o.x, o.y, 18, ["#ffd020", "#fff"], 200); }
+    for (const o of F.orbs) if (Math.hypot(o.x - F.x, o.y - F.y) < 24) { o.dead = true; F.charges++; F.orbsGot++; F.shield = (F.shield || 0) + 1; F.hp = Math.min(100, F.hp + 8); F.cap = FN_ORBS[o.i]; F.capT = 4; audio.playSFX("shield"); F.rings.push({ x: o.x, y: o.y, r: 6, life: .5, col: "#ffd020" }); fnBurst(o.x, o.y, 18, ["#ffd020", "#fff"], 200); }
     F.orbs = F.orbs.filter((o) => !o.dead);
-    if (F.finalT > 0) { F.finalT -= dt; if (F.finalT <= 0) { F.final = true; F.charges = 1; F.cap = ["Aan", "Panggil namanya dengan segenap hati — sekarang!"]; F.capT = 6; } }
+    if (F.finalT > 0) { F.finalT -= dt; if (F.finalT <= 0) { F.final = true; F.charges = 1; F.cap = ["Aan", "Panggil namanya sebagai sahabat — sekarang!"]; F.capT = 6; } }
     if (F.hp <= 0) { game.state = "FN_LOSE"; fnMusic(null); audio.playSFX("malu"); }
   }
   function fnWinUpdate(dt) {
@@ -4484,11 +4714,17 @@
   function fnRender() {
     const F = FN, c = ctx, st = game.state; game.clickZones = [];
     if (!F || st === "FN_FADE") { c.fillStyle = "#000"; c.fillRect(0, 0, WIDTH, HEIGHT); return; }
+    if (st === "FN_EPI") { fnEpiRender(c); return; }
     if (st === "FN_CREDITS") { fnRenderCredits(c, F); return; }
     if (st === "FN_WIN") { fnRenderWin(c, F); return; }
     c.save(); c.translate((Math.random() - .5) * F.shake, (Math.random() - .5) * F.shake * .7);
     c.fillStyle = "#06020e"; c.fillRect(-20, -20, WIDTH + 40, HEIGHT + 40); const sg = c.createRadialGradient(480, 150, 20, 480, 150, 520); sg.addColorStop(0, `rgba(120,30,180,${.35 - F.calm * .002})`); sg.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = sg; c.fillRect(0, 0, WIDTH, HEIGHT);
     if (F.calm > 0) { c.fillStyle = `rgba(255,200,120,${F.calm * .0016})`; c.fillRect(0, 0, WIDTH, HEIGHT); }
+    // lentera kenangan naik (makin banyak saat Aan tenang)
+    for (let i = 0; i < 8 + F.calm / 2; i++) { const x = (i * 173) % WIDTH + Math.sin(F.tm + i) * 14, y = HEIGHT - (F.tm * (18 + i % 5 * 6) + i * 91) % (HEIGHT + 30); c.fillStyle = i % 2 ? "rgba(255,190,100,.5)" : "rgba(255,225,150,.35)"; c.fillRect(x, y, 7, 10); }
+    // cahaya meretakkan sabuk
+    c.strokeStyle = `rgba(255,220,140,${.25 + F.calm * .006})`; c.lineWidth = 2;
+    for (let i = 0; i < F.calm / 7; i++) { const a = i * 2.4; c.beginPath(); c.moveTo(480, 165); for (let j = 1; j <= 3; j++) c.lineTo(480 + Math.cos(a + (j % 2 ? .18 : -.12)) * j * 30, 165 + Math.sin(a + (j % 2 ? .18 : -.12)) * j * 22); c.stroke(); }
     // boss Aan "Keris Guedhi Pol"
     const B = F.boss, bob = Math.sin(F.tm * 2) * 6, bf = B.flash > 0;
     c.save(); c.translate(480, 170 + bob); c.shadowColor = F.calm > 50 ? "#ffd9a0" : "#a020f0"; c.shadowBlur = 40; dsFigure(0, 30, 1.7, bf ? "#fff" : "#2a1a3a", "#ff3df0", "#10001a", bf);
@@ -4509,6 +4745,7 @@
     for (const q of F.pops) { c.globalAlpha = Math.min(1, q.life * 2); c.font = `900 ${q.sz}px 'Fredoka',sans-serif`; c.textAlign = "center"; c.lineWidth = 5; c.strokeStyle = "#000"; c.strokeText(q.t, q.x, q.y); c.fillStyle = q.col; c.fillText(q.t, q.x, q.y); } c.globalAlpha = 1;
     c.restore();
     // HUD
+    for (let i = 0; i < (F.shield || 0); i++) { const a = F.tm * 2.5 + i * 6.28 / F.shield, x = F.x + Math.cos(a) * 30, y = F.y + Math.sin(a) * 30; c.fillStyle = "#fff"; for (const [ox, oy] of [[-5, 0], [3, -3], [3, 3]]) { c.beginPath(); c.arc(x + ox, y + oy, 6, 0, 6.29); c.fill(); } c.fillStyle = "#3a2a20"; c.beginPath(); c.arc(x + 9, y, 4, 0, 6.29); c.fill(); }
     c.fillStyle = "rgba(0,0,0,.65)"; c.fillRect(37, 17, 266, 22); c.fillStyle = "#d62c2c"; c.fillRect(40, 20, 260 * F.dhp / 100, 16); c.fillStyle = "#37d67a"; c.fillRect(40, 20, 260 * F.hp / 100, 16); c.fillStyle = "#fff"; c.font = "800 12px 'Plus Jakarta Sans',sans-serif"; c.textAlign = "left"; c.fillText("JIWA ARSYAD", 40, 54);
     c.fillStyle = "rgba(0,0,0,.65)"; c.fillRect(WIDTH - 303, 17, 266, 22); c.fillStyle = "#ffd9a0"; c.fillRect(WIDTH - 300 + 260 * (1 - F.calm / 100), 20, 260 * F.calm / 100, 16); c.textAlign = "right"; c.fillStyle = "#fff"; c.fillText("KETENANGAN AAN " + Math.round(F.calm) + "%", WIDTH - 40, 54);
     for (let i = 0; i < 4; i++) { c.fillStyle = i < F.orbsGot ? "#ffd020" : "rgba(255,255,255,.2)"; c.beginPath(); c.arc(60 + i * 26, 76, 8, 0, 6.28); c.fill(); } c.textAlign = "left"; c.fillStyle = "#fff"; c.font = "700 11px 'Plus Jakarta Sans',sans-serif"; c.fillText("MEMORY ORB", 168, 80);
@@ -4535,11 +4772,52 @@
     c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(WIDTH - 118, 50, 102, 30); c.fillStyle = "#fff"; c.font = "700 13px sans-serif"; c.textAlign = "center"; c.fillText("Lewati ▶▶", WIDTH - 67, 70);
     if (F.flash > 0) { c.fillStyle = `rgba(255,255,255,${Math.min(1, F.flash)})`; c.fillRect(0, 0, WIDTH, HEIGHT); }
   }
+
+  // ---- EPILOG: retakan terminal (setelah kredit) -> Sinkronisasi ----
+  const EP_LOG = ["> SESI #7731 .......... MASIH BERJALAN", "> SUBJEK: ARSYAD G. & AAN J.", "> STATUS: TERTIDUR (HALUSINASI AKTIF)", "> DEV: NICHOLAS BSD  |  PENGAWAS: SOBANA THE GRAND MASTER", "> PERINGATAN: SUBJEK MULAI SADAR. KUNCI RETAK."];
+  const EP_D1 = [["Arsyad", "Aan... kamu dengar dengung itu? Langitnya tadi retak kayak layar."], ["Aan", "Dengar, Syad. Jangan-jangan semua petualangan ini cuma halusinasi."], ["Nicholas BSD", "Subjek bangun lebih awal! Sobana, aktifkan firewall!"], ["Sobana", "Tidurlah lagi, dua bocah. Dunia indah kalian itu hasil kerja kami."], ["Sobana", "Kekalahanku di Bogor? Skenario. Errornya Nicholas? Umpan. Supaya kalian merasa menang, lalu tidur tenang."], ["Aan", "Jadi Sabuk Hitam yang nguasain aku... itu juga kalian?"], ["Nicholas BSD", "Fitur, bukan bug. Kalian cocok sekali jadi bahan uji."], ["Arsyad", "Ceritanya boleh buatan kalian. Tapi Aan yang jawab panggilanku itu asli."], ["Arsyad", "Kami gak mau tidur lagi! Aan, kita sinkron bareng, hancurkan kuncinya!"], ["Aan", "Siap! Awas, Sobana bakal nyelipin cincin MERAH palsu. Yang itu jangan ditekan!"]];
+  const EP_D2 = [["Arsyad", "Aan... ini kapsul? Kita beneran bangun di dunia nyata?"], ["Aan", "Kepalaku pusing, tapi kita berhasil, Syad. Teman-teman kita tadi... mungkin juga nyata."], ["Nicholas BSD", "Mustahil! Kuncinya jebol. Sobana, matikan semuanya!"], ["Sobana", "Tenang. Mereka cuma terbangun di lapisan yang lebih dalam. Permainan belum selesai."], ["Arsyad", "Kalau begitu kita yang tutup server kalian. Ayo, Aan!"]];
+  function fnEpiStart() { fnMusic("sad"); FN.ep = { ph: "crack", t: 0, di: 0, beats: [], hits: 0, miss: 0, nb: 0, bt: 0, cr: Array.from({ length: 14 }, (_, i) => { const a = i * .45 + Math.random() * .3; return [a, 160 + Math.random() * 360, Math.random() * .8 - .4]; }), msg: "" }; game.state = "FN_EPI"; FADE.to = 0; }
+  function fnEpiPress() {
+    const E = FN.ep; if (!E) return; audio.playSFX("ui");
+    if (E.ph === "dlg1" || E.ph === "dlg2") { const L = E.ph === "dlg1" ? EP_D1 : EP_D2; if (++E.di >= L.length) { E.di = 0; if (E.ph === "dlg1") { E.ph = "sync"; E.t = 0; E.bt = 0; } else { E.ph = "end"; E.t = 0; } } }
+    else if (E.ph === "end" && E.t > 3) fnToMenu();
+    else if (E.ph === "sync") { const b = E.beats.find((q) => !q.done); if (b && b.fake && b.p > .6) { b.done = true; epMiss(E, null); E.msg = "TERTIPU SOBANA!"; }
+      else if (b && !b.fake && Math.abs(b.p - 1) < .16) { b.done = true; E.hits++; audio.playTone(660 + E.hits * 70, .15, "triangle", .08, 0); E.msg = "SINKRON!"; if (E.hits >= 8) { E.ph = "flash"; E.t = 0; audio.playSFX("erupt"); fnMusic(null); } } else epMiss(E, b); }
+  }
+  function epMiss(E, b) { if (b && !b.done && b.p > .6) b.done = true; E.miss++; E.msg = "FIREWALL MENAHAN!"; audio.playSFX("hit"); if (E.miss >= 4) { E.hits = 0; E.miss = 0; E.msg = "KUNCI MENUTUP LAGI — ULANGI"; } }
+  function fnEpiUpdate(dt) {
+    const E = FN.ep; E.t += dt;
+    if (E.ph === "crack" && E.t > 5.5) { E.ph = "log"; E.t = 0; audio.playSFX("erupt"); }
+    else if (E.ph === "log" && E.t > EP_LOG.length * 1.2 + 1.2) { E.ph = "dlg1"; E.t = 0; }
+    else if (E.ph === "sync") { E.bt += dt; if (E.bt > .95) { E.bt = 0; E.beats.push({ p: 0, x: E.nb % 2 ? 640 : 320, done: false, fake: E.nb > 1 && Math.random() < .3 }); E.nb++; } for (const b of E.beats) { b.p += dt / 1.2; if (!b.done && b.p > 1.2) { b.done = true; if (!b.fake) epMiss(E, null); } } E.beats = E.beats.filter((b) => b.p < 1.5); }
+    else if (E.ph === "flash" && E.t > 2.2) { E.ph = "dlg2"; E.t = 0; fnMusic("warm"); }
+  }
+  function fnEpiRender(c) {
+    const E = FN.ep, t = E.t, ph = E.ph, M = "'Courier New',monospace";
+    c.fillStyle = ph === "dlg2" || ph === "end" ? "#dff4ff" : "#02060a"; c.fillRect(0, 0, WIDTH, HEIGHT); c.textAlign = "center";
+    if (ph === "dlg2" || ph === "end") { c.fillStyle = "#b8d8ea"; for (let i = 0; i < 3; i++) { const x = 170 + i * 310; c.fillRect(x, 150, 150, 260); c.fillStyle = i === 1 ? "rgba(255,70,70,.45)" : "rgba(110,245,255,.5)"; c.fillRect(x + 12, 165, 126, 220); c.fillStyle = "#b8d8ea"; } c.fillStyle = "rgba(255,255,255,.4)"; c.fillRect(0, 410, WIDTH, 150); }
+    if (ph === "crack") { const k = Math.min(1, t / 3.5); c.fillStyle = `rgba(255,255,255,${Math.min(1, t / 1.2) * (1 - Math.min(1, t / 2.5)) * .9})`; c.font = "900 54px 'Fredoka',sans-serif"; c.fillText("TAMAT", WIDTH / 2, 290); c.strokeStyle = "rgba(160,240,255,.9)"; c.lineWidth = 2; for (const [a, l, w] of E.cr) { c.beginPath(); let x = WIDTH / 2, y = 280; c.moveTo(x, y); for (let i = 1; i <= 8 * k; i++) { x += Math.cos(a + w * (i % 2 ? 1 : -1)) * l / 8; y += Math.sin(a + w * (i % 2 ? 1 : -1)) * l / 8; c.lineTo(x, y); } c.stroke(); } if (t > 3.5) { c.fillStyle = `rgba(255,255,255,${(t % .3) < .08 ? .25 : 0})`; c.fillRect(0, 0, WIDTH, HEIGHT); } }
+    if (ph === "log" || ph === "dlg1" || ph === "sync" || ph === "flash") { c.fillStyle = "rgba(51,255,102,.07)"; for (let y = 0; y < HEIGHT; y += 4) c.fillRect(0, y, WIDTH, 1); }
+    if (ph === "log" || ph === "dlg1") { c.textAlign = "left"; c.font = "700 17px " + M; EP_LOG.forEach((ln, i) => { const n = Math.floor((t - i * 1.2) * 38); if (ph === "dlg1" || n > 0) { c.fillStyle = i === 4 ? "#ff5a5a" : "#33ff66"; c.fillText(ph === "dlg1" ? ln : ln.slice(0, n), 60, 90 + i * 34); } }); c.textAlign = "center"; }
+    if (ph === "sync") {
+      c.fillStyle = "#33ff66"; c.font = "800 18px " + M; c.fillText("PROTOKOL BANGUN — tekan Spasi / ketuk saat cincin pas!", WIDTH / 2, 70);
+      for (const x of [320, 640]) { c.strokeStyle = x === 320 ? "rgba(110,245,255,.8)" : "rgba(255,208,32,.8)"; c.lineWidth = 3; c.beginPath(); c.arc(x, 290, 50, 0, 6.28); c.stroke(); c.fillStyle = c.strokeStyle; c.font = "700 14px " + M; c.fillText(x === 320 ? "ARSYAD" : "AAN", x, 370); }
+      for (const b of E.beats) { if (b.done) continue; const r = 50 + 170 * (1 - Math.min(1, b.p)); c.strokeStyle = b.fake ? "#ff3355" : Math.abs(b.p - 1) < .16 ? "#fff" : (b.x === 320 ? "#6ef5ff" : "#ffd020"); c.lineWidth = 5; c.setLineDash(b.fake ? [14, 10] : []); c.beginPath(); c.arc(b.x, 290, r, 0, 6.28); c.stroke(); c.setLineDash([]); if (b.fake) { c.fillStyle = "#ff3355"; c.fillText("PALSU", b.x, 295); } }
+      c.strokeStyle = "#33ff66"; c.lineWidth = 2; c.strokeRect(180, 430, 600, 26); c.fillStyle = "#33ff66"; c.fillRect(182, 432, 596 * E.hits / 8, 22); c.fillStyle = "#fff"; c.font = "700 14px " + M; c.fillText("KUNCI: " + E.hits + "/8   |   FIREWALL: " + "■".repeat(E.miss) + "□".repeat(4 - E.miss), WIDTH / 2, 480); if (E.msg) { c.fillStyle = "#ffd020"; c.fillText(E.msg, WIDTH / 2, 110); }
+    }
+    if (ph === "flash") { c.fillStyle = `rgba(255,255,255,${Math.min(1, t / 1.4)})`; c.fillRect(0, 0, WIDTH, HEIGHT); }
+    const FIG = { "Arsyad": ["#f4f4f4", "#d62c2c", "#1b1b1b"], "Aan": ["#5b3a1e", "#c9a15a", "#111111"], "Nicholas BSD": ["#20304a", "#ff9a2a", "#222222"], "Sobana": ["#2a2a35", "#d4a017", "#dddddd"] };
+    if (ph === "dlg2") [["Arsyad", 245], ["Aan", 865]].forEach(([n, x]) => { dsFigure(x, 375, 1.6, ...FIG[n], false); c.strokeStyle = "#5fb8d8"; c.lineWidth = 4; c.strokeRect(x - 75, 150, 150, 260); });
+    if (ph === "dlg1" || ph === "dlg2") { const L = (ph === "dlg1" ? EP_D1 : EP_D2)[E.di], who = L[0];
+      if (ph === "dlg1" || who === "Sobana" || who === "Nicholas BSD") { const x = ph === "dlg1" ? 800 : 555; c.fillStyle = "rgba(10,20,30,.9)"; c.fillRect(x - 70, 205, 140, 200); c.strokeStyle = who === "Sobana" || who === "Nicholas BSD" ? "#ff5a5a" : "#6ef5ff"; c.lineWidth = 3; c.strokeRect(x - 70, 205, 140, 200); dsFigure(x + (Math.random() < .06 ? 6 : 0), 398, 1.65, ...FIG[who], false); } c.fillStyle = "rgba(0,0,0,.82)"; c.fillRect(80, 410, WIDTH - 160, 120); c.strokeStyle = who === "Sobana" ? "#ff5a5a" : who === "Nicholas BSD" ? "#ff9a2a" : who === "Aan" ? "#ffd020" : "#6ef5ff"; c.lineWidth = 3; c.strokeRect(80, 410, WIDTH - 160, 120); c.textAlign = "left"; c.fillStyle = c.strokeStyle; c.font = "900 18px 'Fredoka',sans-serif"; c.fillText(who, 104, 440); c.fillStyle = "#fff"; c.font = "600 19px 'Plus Jakarta Sans',sans-serif"; vnWrap(c, L[1], 104, 474, WIDTH - 210, 27); c.textAlign = "right"; c.fillStyle = "#ffd020"; c.font = "700 13px sans-serif"; c.fillText("Ketuk / Spasi ▶", WIDTH - 100, 518); }
+    if (ph === "end") { c.fillStyle = `rgba(0,0,20,${Math.min(.88, t / 2)})`; c.fillRect(0, 0, WIDTH, HEIGHT); if (t > 1) { c.globalAlpha = Math.min(1, t - 1); c.fillStyle = "#fff"; c.font = "900 40px 'Fredoka',sans-serif"; c.fillText("BERSAMBUNG...", WIDTH / 2, 250); c.font = "600 18px 'Plus Jakarta Sans',sans-serif"; c.fillStyle = "#ffd020"; c.fillText("atau ini halusinasi lagi?", WIDTH / 2, 292); if (t > 3) { c.fillStyle = "#fff"; c.fillText("Ketuk / Enter untuk kembali ke Menu Utama", WIDTH / 2, 480); } c.globalAlpha = 1; } }
+  }
   function fnRenderCredits(c, F) {
     fnSky(c, 1); const tm = F.cr; for (let i = 0; i < 40; i++) { const x = (i * 97 + tm * 12 * (1 + i % 3)) % WIDTH, y = HEIGHT - ((i * 53 + tm * 25) % (HEIGHT + 20)); c.fillStyle = `rgba(255,255,255,${.25 + (i % 4) * .12})`; c.beginPath(); c.arc(x, y, 2 + i % 3, 0, 6.28); c.fill(); }
     c.fillStyle = "rgba(0,0,0,.28)"; c.fillRect(180, 0, WIDTH - 360, HEIGHT); let y = HEIGHT + 40 - tm * 46, last = 0; c.textAlign = "center";
     for (const [ty, tx] of FN_CREDITS) { const sz = ty === "h" ? 54 : ty === "t" ? 30 : ty === "s" ? 18 : ty === "n" ? 26 : 20; y += ty === "h" ? 70 : ty === "t" ? 56 : ty === "g" ? 40 : 40; last = y; if (y < -60 || y > HEIGHT + 60) continue; c.font = ty === "n" ? `700 ${sz}px 'Plus Jakarta Sans',sans-serif` : `900 ${sz}px 'Fredoka',sans-serif`; c.lineWidth = 5; c.strokeStyle = "rgba(20,10,40,.8)"; c.strokeText(tx, WIDTH / 2, y); c.fillStyle = ty === "h" ? "#ffd020" : ty === "t" ? "#ffb0e0" : "#fff"; c.fillText(tx, WIDTH / 2, y); }
-    F.credEnd = last < 120; if (F.credEnd) { c.fillStyle = "#fff"; c.font = "800 18px 'Plus Jakarta Sans',sans-serif"; c.fillText("Ketuk / Enter untuk kembali ke Menu Utama", WIDTH / 2, HEIGHT - 26); }
+    F.credEnd = last < 120; if (F.credEnd) { c.fillStyle = "#fff"; c.font = "800 18px 'Plus Jakarta Sans',sans-serif"; c.fillText("Ketuk / Enter untuk lanjut...", WIDTH / 2, HEIGHT - 26); }
     c.fillStyle = "rgba(0,0,0,.5)"; c.fillRect(WIDTH - 118, 14, 102, 30); c.fillStyle = "#fff"; c.font = "700 13px sans-serif"; c.fillText("Lewati ▶▶", WIDTH - 67, 34);
   }
   window.addEventListener("keydown", (e) => {
@@ -4549,7 +4827,8 @@
     else if (game.state === "FN_FIGHT" && (k === " " || k === "enter" || k === "z")) fnCall();
     else if (game.state === "FN_LOSE" && k === "enter") fnReset();
     else if (game.state === "FN_WIN" && k === "enter" && FN.w.t < 8) csSkip(FN.w, FN_WIN_SUBS, 8.1);
-    else if (game.state === "FN_CREDITS" && (k === "enter" || k === " ")) { if (FN.credEnd) fnToMenu(); else FN.cr += 40; }
+    else if (game.state === "FN_CREDITS" && (k === "enter" || k === " ")) { if (FN.credEnd) fnEpiStart(); else FN.cr += 40; }
+    else if (game.state === "FN_EPI" && (k === " " || k === "enter" || k === "z")) fnEpiPress();
   });
   window.addEventListener("keyup", (e) => { FNK[e.key.toLowerCase()] = false; });
   (function bindFN() {
@@ -4558,12 +4837,140 @@
       if (!fnActive() || !FN) return; const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * WIDTH, y = (e.clientY - r.top) / r.height * HEIGHT, st = game.state;
       if (st === "FN_INTRO" && FN.tut < 3) { FN.tut++; audio.playSFX("ui"); if (FN.tut >= 3) game.state = "FN_FIGHT"; }
       else if (st === "FN_LOSE") fnReset(); else if (st === "FN_WIN" && x > WIDTH - 130 && y < 100) csSkip(FN.w, FN_WIN_SUBS, 8.1);
-      else if (st === "FN_CREDITS") { if (FN.credEnd || (x > WIDTH - 130 && y < 60)) { if (FN.credEnd) fnToMenu(); else FN.cr += 40; } }
+      else if (st === "FN_CREDITS") { if (FN.credEnd || (x > WIDTH - 130 && y < 60)) { if (FN.credEnd) fnEpiStart(); else FN.cr += 40; } }
+      else if (st === "FN_EPI") fnEpiPress();
       else if (st === "FN_FIGHT" && y >= 505 && x > WIDTH / 2 - 150 && x < WIDTH / 2 + 150) fnCall();
       else if (st === "FN_FIGHT" && y < 505) FN.joy = { ox: e.clientX, oy: e.clientY, vx: 0, vy: 0 };
     });
     canvas.addEventListener("pointermove", (e) => { if (!fnActive() || !FN || !FN.joy) return; const r = canvas.getBoundingClientRect(), s = r.width / WIDTH, dx = (e.clientX - FN.joy.ox) / (46 * s), dy = (e.clientY - FN.joy.oy) / (46 * s), m = Math.hypot(dx, dy) || 1; FN.joy.vx = dx * Math.min(1, m) / m; FN.joy.vy = dy * Math.min(1, m) / m; });
     window.addEventListener("pointerup", () => { if (FN) FN.joy = null; });
+  })();
+
+  // =====================================================================
+  // SISTEM GLOBAL: Kesulitan • Transisi Genre + Dialog Kebingungan • Efek Boss Epik • Musik Cutscene • Menu Jeda Universal
+  // =====================================================================
+  const DIFF_NAMES = ["MUDAH", "SEDANG", "SULIT", "INI GILA"], DIFF_IN = [.6, 1, 1.4, 2.3], DIFF_EH = [.8, 1, 1.25, 1.7], DIFF_LIVES = [5, 3, 2, 1];
+  const DIFF_DESC = ["Musuh lebih lemah, nyawa lebih banyak. Santai menikmati cerita.", "Keseimbangan standar. Cocok untuk pemain biasa.", "Musuh lebih kuat dan tangguh, nyawa lebih sedikit.", "Satu nyawa. Musuh brutal. Hanya untuk yang berani!"];
+  const DIFF = { i: 1 }; try { const v = parseInt(localStorage.getItem("arsyad_diff")); if (v >= 0 && v <= 3) DIFF.i = v; } catch (e) { }
+  function dIn(d) { return d * DIFF_IN[DIFF.i]; } function dOut(d) { return d / DIFF_EH[DIFF.i]; }
+  function setDiff(i) { DIFF.i = i; try { localStorage.setItem("arsyad_diff", String(i)); } catch (e) { } }
+  // ---- transisi genre ----
+  const GT = { on: false, t: 0, done: false, cfg: null, li: 0, hold: 0, gap: 0, cur: null };
+  const GT_CFG = {
+    k2: { ch: "BAB 2", title: "GENRE BARU: DUEL KARATE 2D", sub: "Tampilan samping — gerak, lompat, pukul, tendang", style: 0, lines: [["Arsyad", "Eh? Kok tiba-tiba kita ada di arena karate 2D? Aku cuma bisa bergerak ke kiri dan kanan?"], ["Aan Jawa", "Tenang, kawan. Anggap saja kita berlatih di dojo langit. Kita hadapi bersama!"]] },
+    fp: { ch: "BAB 4", title: "GENRE BARU: PETUALANGAN FIRST-PERSON 3D", sub: "Dunia kini dilihat langsung dari mata Arsyad", style: 3, lines: [["Arsyad", "Tunggu... kenapa semuanya kelihatan dari mataku sendiri? Ini dunia apa lagi?!"], ["Aan Jawa", "Aku juga bingung! Tapi lihat langitnya, keren kayak lukisan. Ayo kita jelajahi."]] },
+    rh: { ch: "BAB 5", title: "GENRE BARU: RHYTHM GAME", sub: "Tekan lajur tepat pada ketukan lagu", style: 2, lines: [["Arsyad", "Lho, pijakan kita berubah jadi lajur musik? Kita sebenarnya sedang main apa sekarang?"], ["Aan Jawa", "Kelihatannya kita harus mengikuti irama. Ayo kita coba sama-sama, kawan!"]] },
+    vn: { ch: "BAB 6", title: "GENRE BARU: VISUAL NOVEL", sub: "Menang lewat kata-kata, bukan pukulan", style: 3, lines: [["Arsyad", "Hah? Kita malah jadi tokoh di dalam buku cerita bergambar?! Tinjuku mana?"], ["Aan Jawa", "Di sini kita menang lewat ucapan. Siapkan jawaban cerdasmu, Arsyad!"]] },
+    dsChase: { ch: "BAB 7", title: "KEMBALI MENGEJAR FIKRUL!", sub: "Padang Tandus Cimahi — kejar dengan domba", style: 0, lines: [["Arsyad", "Akhirnya kita bisa kembali mengejar Fikrul lagi!"], ["Aan Jawa", "Kali ini jangan sampai dia lolos. Gas terus, bro, aku jaga belakang!"]] },
+    dsFps: { ch: "BAB 7", title: "GENRE BARU: FPS", sub: "Bidikan mengunci otomatis, tembak secara manual", style: 1, lines: [["Arsyad", "Dari lari-larian jadi memegang senjata dan melihat dari mata sendiri? Dunia ini suka sekali berubah!"], ["Aan Jawa", "Yang penting kita saling bantu. Bidik pelan-pelan, aku jaga sisi kirimu."]] },
+    tm: { ch: "BAB 8", title: "GENRE BARU: 1D SPACE DODGER", sub: "Kita hanyalah garis bercahaya di layar", style: 2, lines: [["Arsyad", "Kenapa kita cuma jadi garis bercahaya?! Badanku mana?"], ["Aan Jawa", "Tinggal geser kiri-kanan saja. Pasti ada cara menang dengan bentuk begini!"]] },
+    kf: { ch: "BAB 9", title: "GENRE BARU: DUEL ARCADE ALA KOF", sub: "Dua lawan satu di jalanan Kota Bogor", style: 3, lines: [["Arsyad", "Jalanan Bogor tiba-tiba jadi arena arcade? Sekarang aku harus pukul dan tendang?"], ["Aan Jawa", "Kali ini kita berdua lawan satu. Kita saling bantu ya, kawan!"]] },
+    fn: { ch: "BAB 10", title: "GENRE BARU: SOUL-CLASH", sub: "Gerakkan hati kecilmu — jangan menyerang sahabat", style: 1, lines: [["Arsyad", "Aku tidak bisa memukulnya... yang bisa kugerakkan cuma sebuah hati kecil?"], ["Narasi", "Sahabat sejati tidak menang dengan pukulan, tetapi dengan kenangan yang dipanggil kembali."]] },
+  };
+  function gtStart(cfg) { GT.on = true; GT.done = false; GT.t = 0; GT.cfg = cfg; GT.li = 0; GT.hold = 0; GT.gap = 0; GT.cur = null; audio.playSFX("entrance"); }
+  function gtGate(o, cfg, proceed) { FADE.to = 1; if (FADE.a < .99) return; if (!o.gt) { o.gt = true; gtStart(cfg); } else if (GT.done) { GT.done = false; proceed(); } }
+  function gtSkip() { if (!GT.on) return; if (GT.t < 2.6) GT.t = 2.6; else if (GT.cur) { GT.hold = 0; GT.cur = null; GT.gap = .3; } }
+  function gtOverlay(dt) {
+    if (!GT.on) return; const c = ctx, G = GT, cf = G.cfg, t = G.t += dt;
+    c.fillStyle = "#000"; c.fillRect(0, 0, WIDTH, HEIGHT); const cx = WIDTH / 2, cy = HEIGHT / 2 - 40;
+    if (cf.style === 0) { c.save(); c.translate(cx, cy); for (let i = 0; i < 90; i++) { const a = i * .0698 + t * .15, r0 = 40 + ((t * 420 + i * 53) % 520), r1 = r0 + 60 + (i % 5) * 30; c.strokeStyle = `rgba(255,${200 + (i % 3) * 20},120,${.18 + (i % 4) * .1})`; c.lineWidth = 2 + (i % 3); c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); c.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); c.stroke(); } c.restore(); }
+    else if (cf.style === 1) { for (let i = 0; i < 26; i++) { const y = (i * 71 + t * 600) % HEIGHT, h = 6 + (i % 5) * 10, off = (Math.sin(t * 20 + i) * 80); c.fillStyle = ["rgba(255,0,80,.35)", "rgba(0,255,200,.35)", "rgba(60,120,255,.35)"][i % 3]; c.fillRect(off, y, WIDTH, h); } c.fillStyle = "rgba(255,255,255,.07)"; for (let y = 0; y < HEIGHT; y += 4) c.fillRect(0, y, WIDTH, 1); }
+    else if (cf.style === 2) { const cols = 24, rows = 14, sw = WIDTH / cols, sh = HEIGHT / rows; for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) { const v = .5 + .5 * Math.sin(t * 3 + q * .5 + r * .7); if (v > .55) { c.fillStyle = `rgba(110,245,255,${(v - .55) * .9})`; c.fillRect(q * sw + 2, r * sh + 2, sw - 4, sh - 4); } } }
+    else { for (let i = 0; i < 6; i++) { const r = ((t * 260 + i * 90) % 640); c.strokeStyle = `rgba(255,${180 + i * 12},120,${Math.max(0, .6 - r / 700)})`; c.lineWidth = 5; c.beginPath(); c.arc(cx, cy, r, 0, 6.28); c.stroke(); } for (let i = 0; i < 60; i++) { const a = i * 2.4 + t, r = 80 + ((i * 47 + t * 200) % 380); c.fillStyle = `rgba(255,240,${150 + i % 100},.7)`; c.fillRect(cx + Math.cos(a) * r, cy + Math.sin(a) * r * .7, 3, 3); } }
+    const k = Math.min(1, Math.max(0, (t - .4) / .6)); c.globalAlpha = k; c.textAlign = "center"; c.fillStyle = "#ffd020"; c.font = "800 18px 'Plus Jakarta Sans',sans-serif"; c.fillText(cf.ch, cx, cy - 36);
+    c.save(); c.shadowColor = "#000"; c.shadowBlur = 14; c.lineWidth = 8; c.strokeStyle = "#000"; c.font = "900 38px 'Fredoka',sans-serif"; c.strokeText(cf.title, cx, cy + 12); c.fillStyle = "#fff"; c.fillText(cf.title, cx, cy + 12); c.restore();
+    c.font = "700 17px 'Plus Jakarta Sans',sans-serif"; c.fillStyle = "#cfefff"; c.fillText(cf.sub, cx, cy + 46); c.globalAlpha = 1;
+    if (t > 2.6) {
+      if (!G.cur && G.gap <= 0 && G.li < cf.lines.length) { G.cur = cf.lines[G.li++]; G.hold = csDur(G.cur[1]); }
+      else if (G.cur) { G.hold -= dt; if (G.hold <= 0) { G.cur = null; G.gap = .9; } }
+      else if (G.gap > 0) G.gap -= dt;
+      if (!G.cur && G.gap <= 0 && G.li >= cf.lines.length) { G.on = false; G.done = true; return; }
+      if (G.cur) { c.fillStyle = "rgba(0,0,0,.82)"; c.fillRect(90, HEIGHT - 150, WIDTH - 180, 92); c.strokeStyle = "#ffd020"; c.lineWidth = 2; c.strokeRect(90, HEIGHT - 150, WIDTH - 180, 92); c.textAlign = "left"; c.font = "800 14px 'Plus Jakarta Sans',sans-serif"; c.fillStyle = csCol(G.cur[0]); c.fillText(G.cur[0], 112, HEIGHT - 124); c.font = "700 19px 'Plus Jakarta Sans',sans-serif"; c.fillStyle = "#fff"; vnWrap(c, G.cur[1], 112, HEIGHT - 98, WIDTH - 230, 26); c.fillStyle = "#ffd020"; c.textAlign = "right"; c.font = "700 12px 'Plus Jakarta Sans',sans-serif"; c.fillText("Ketuk / Spasi = lanjut ▶", WIDTH - 108, HEIGHT - 66); }
+    }
+  }
+  window.addEventListener("keydown", (e) => { if (GT.on && (e.key === " " || e.key === "Enter")) { gtSkip(); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  window.addEventListener("pointerdown", (e) => { if (GT.on && e.target === canvas) { gtSkip(); e.stopImmediatePropagation(); } }, true);
+  // ---- efek boss epik ----
+  const BI = { on: false, fz: 0, t: 0, name: "", sub: "", col: "#ffd020" };
+  function bossIntro(name, sub, col) { BI.on = true; BI.t = 0; BI.fz = 0; BI.name = name; BI.sub = sub; BI.col = col || "#ffd020"; audio.playSFX("erupt"); setTimeout(() => audio.playSFX("judan"), 350); }
+  function biOverlay(dt) {
+    if (!BI.on) return; const c = ctx, t = BI.t += dt; if (t > 3.2) { BI.on = false; return; } const a = t < .5 ? t / .5 : t > 2.6 ? Math.max(0, (3.2 - t) / .6) : 1;
+    if (t < .18) { c.fillStyle = `rgba(255,255,255,${1 - t / .18})`; c.fillRect(0, 0, WIDTH, HEIGHT); }
+    const bar = 46 * a; c.fillStyle = "#000"; c.fillRect(0, 0, WIDTH, bar); c.fillRect(0, HEIGHT - bar, WIDTH, bar);
+    const vg = c.createRadialGradient(WIDTH / 2, HEIGHT / 2, 160, WIDTH / 2, HEIGHT / 2, 560); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, `rgba(0,0,0,${.55 * a})`); c.fillStyle = vg; c.fillRect(0, 0, WIDTH, HEIGHT);
+    c.save(); c.globalAlpha = a * .8; c.strokeStyle = BI.col; for (let i = 0; i < 36; i++) { const an = i * .1745 + t * .3, r0 = 150 + (i % 4) * 20, r1 = r0 + 260 + (i % 3) * 120; c.lineWidth = 1 + (i % 3); c.beginPath(); c.moveTo(WIDTH / 2 + Math.cos(an) * r0, HEIGHT / 2 + Math.sin(an) * r0 * .6); c.lineTo(WIDTH / 2 + Math.cos(an) * r1, HEIGHT / 2 + Math.sin(an) * r1 * .6); c.stroke(); } c.restore();
+    c.strokeStyle = BI.col; c.lineWidth = 6; c.globalAlpha = Math.max(0, .8 - t * .5); c.beginPath(); c.arc(WIDTH / 2, HEIGHT / 2, t * 520, 0, 6.28); c.stroke(); c.globalAlpha = 1;
+    if (Math.random() < .12 && t < 2.4) { c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = 3; let x = Math.random() * WIDTH, y = 0; c.beginPath(); c.moveTo(x, y); for (let i = 0; i < 7; i++) { x += (Math.random() - .5) * 90; y += HEIGHT / 7; c.lineTo(x, y); } c.stroke(); }
+    const sc = t < .35 ? 2.6 - (t / .35) * 1.6 : 1, jx = t < .5 ? (Math.random() - .5) * 8 : 0; c.save(); c.globalAlpha = a; c.translate(WIDTH / 2 + jx, HEIGHT / 2 - 6); c.scale(sc, sc); c.textAlign = "center";
+    c.font = "800 18px 'Plus Jakarta Sans',sans-serif"; c.fillStyle = BI.col; c.fillText("— BOSS —", 0, -64); c.shadowColor = BI.col; c.shadowBlur = 34; c.lineWidth = 12; c.strokeStyle = "#000"; c.font = "900 " + (BI.name.length > 18 ? 46 : 70) + "px 'Fredoka',sans-serif"; c.strokeText(BI.name, 0, 0); c.fillStyle = "#fff"; c.fillText(BI.name, 0, 0); c.shadowBlur = 0;
+    c.font = "700 20px 'Plus Jakarta Sans',sans-serif"; c.fillStyle = "#e8eefc"; c.fillText(BI.sub, 0, 44); c.restore();
+  }
+  // ---- musik cutscene kemenangan per bos ----
+  let csMus = null, csMusKey = "";
+  const CS_MUS_STATES = ["K2D_WIN", "NZ_TSUNAMI", "FP_WIN", "RH_WIN", "RH_CHOICE", "RH_WARP", "VN_BREAK", "VN_SHATTER", "DS_WIN", "DS_ESCAPE", "TM_WIN", "TM_SHATTER", "KF_WIN"];
+  const CS_THEMES = {
+    fikrul: { ch: [[261.6, 329.6, 392, 523.3], [196, 246.9, 293.7, 392], [220, 261.6, 329.6, 440], [174.6, 220, 261.6, 349.2]], w: "triangle", ms: 430 },
+    nazwa: { ch: [[220, 261.6, 329.6, 440], [174.6, 220, 261.6, 349.2], [196, 246.9, 293.7, 392]], w: "sine", ms: 560 },
+    revi: { ch: [[523.3, 659.3, 784, 1046.5], [587.3, 740, 880, 1174.7], [440, 554.4, 659.3, 880]], w: "square", ms: 330, vol: .035 },
+    hani: { ch: [[261.6, 329.6, 392, 523.3], [293.7, 370, 440, 587.3], [329.6, 415.3, 493.9, 659.3]], w: "sawtooth", ms: 380, kick: 1, vol: .05 },
+    raya: { ch: [[329.6, 392, 440, 392], [261.6, 329.6, 392, 329.6], [293.7, 349.2, 440, 349.2]], w: "square", ms: 300, vol: .04 },
+    maglev: { ch: [[110, 130.8, 164.8, 220], [98, 123.5, 146.8, 196], [87.3, 110, 130.8, 174.6]], w: "sawtooth", ms: 500, kick: 1, vol: .06 },
+    robot: { ch: [[440, 523.3, 659.3, 880], [392, 493.9, 587.3, 784], [349.2, 440, 523.3, 698.5]], w: "square", ms: 230, vol: .03 },
+    sobana: { ch: [[146.8, 174.6, 220, 293.7], [130.8, 155.6, 196, 261.6], [116.5, 146.8, 174.6, 233.1]], w: "sawtooth", ms: 520, kick: 1, vol: .05 },
+  };
+  function csMusic(key) {
+    if (csMus) { clearInterval(csMus); csMus = null; } csMusKey = key || ""; if (!key || !CS_THEMES[key]) return; const th = CS_THEMES[key]; let i = 0;
+    csMus = setInterval(() => { const ch = th.ch[Math.floor(i / 4) % th.ch.length]; audio.playTone(ch[i % 4], .8, th.w, th.vol || .07, 0); if (i % 4 === 0) audio.playTone(ch[0] / 2, 1.4, "sine", .07, 0); if (th.kick && i % 2 === 0) audio.playTone(70, .12, "sine", .22, 0); i++; }, th.ms);
+  }
+  // ---- efek muncul & backsound kalah untuk bos mode lari ----
+  const BOSS_FX = {
+    BOSS_AAN: ["AAN JAWA", "Pendekar dari Tanah Jawi", "#c070ff", "triangle", [294, 370, 440, 587, 440, 587, 740]],
+    BOSS_NAZWA: [null, null, null, "sine", [330, 392, 494, 659, 587, 659, 988]],
+    BOSS_RAYA_REVANDA: ["RAYA & REVANDA", "Duet Penguasa Cimahi", "#ff7a50", "square", [392, 392, 523, 659, 523, 659, 784]],
+    BOSS_HANI: ["HANI ANTAPANI", "Penguasa Hymne Antapani", "#ffd020", "sawtooth", [523, 659, 784, 659, 880, 784, 1047]],
+    ALIF_BOSS: ["ALIF", "Sang Penantang", "#50e0c0", "square", [262, 330, 392, 523, 494, 523, 659]],
+    MAGLEV_BOSS: ["MAGLEV FIKRUL", "Kecepatan Tanpa Rel", "#ff4060", "sawtooth", [147, 220, 294, 370, 440, 587, 880]],
+  };
+  let bfPrev = "", bfGame = null;
+  function bossWatch() {
+    const st = game.state;
+    if (game !== bfGame) { bfGame = game; bfPrev = ""; }
+    if (st === "PAUSED" || st === bfPrev) return;
+    const was = BOSS_FX[bfPrev], now = BOSS_FX[st];
+    if (was && !["GAME_OVER", "MAIN_MENU", "DIFFICULTY", "CHAPTER_SELECT"].includes(st)) was[4].forEach((f, i) => setTimeout(() => { audio.playTone(f, i === 6 ? 1.4 : .3, was[3], .09, 0); if (i === 6) audio.playTone(f / 2, 1.4, "sine", .12, 0); }, i * 170));
+    if (now && now[0]) bossIntro(now[0], now[1], now[2]);
+    bfPrev = st;
+  }
+  // ---- menu jeda universal untuk semua genre baru ----
+  const NP = { on: false, sel: 0 }, NP_OPTS = ["LANJUTKAN", "ULANGI BAB INI", "KEMBALI KE MENU"];
+  function anyModule() { return k2dActive() || fpActive() || rhActive() || vnActive() || dsActive() || tmActive() || kfActive() || fnActive(); }
+  function npState() { return ["K2D_DUEL", "FP_EXPLORE", "FP_DUEL", "RH_PLAY", "RH_BOSS", "VN_PLAY", "DS_FPS", "TM_FIGHT", "KF_FIGHT", "FN_FIGHT", "DS_CHASE", "DS_ESCAPE", "RH_INTRO", "TM_TERM", "FN_INTRO"].includes(game.state); }
+  function npKey() { return k2dActive() ? "KARATE" : fpActive() ? "CIBURIAL" : rhActive() ? "N_RHYTHM" : vnActive() ? "N_VN" : dsActive() ? "N_DESERT" : tmActive() ? "N_TERMINAL" : kfActive() ? "N_BOGOR" : "N_FINAL"; }
+  function npCleanup() { if (RH && RH.sched) clearInterval(RH.sched); fnMusic(null); csMusic(null); k2 = null; fp = null; RH = null; VN = null; DS = null; TM = null; KF = null; FN = null; GT.on = false; BI.on = false; FADE.a = 0; FADE.to = 0; }
+  function npToggle() { if (NP.on) { NP.on = false; try { audio.ctx && audio.ctx.resume(); } catch (e) { } return; } if (!npState()) return; NP.on = true; NP.sel = 0; try { audio.ctx && audio.ctx.suspend(); } catch (e) { } }
+  function npChoose(i) {
+    if (i === 0) { npToggle(); return; } NP.on = false; try { audio.ctx && audio.ctx.resume(); } catch (e) { }
+    if (i === 1) { const key = npKey(); npCleanup(); startChapter(key); } else { npCleanup(); game = buildInitialState("GARUT"); game.state = "MAIN_MENU"; }
+  }
+  function npOverlay() {
+    if (!NP.on) return; const c = ctx; c.fillStyle = "rgba(0,0,0,.68)"; c.fillRect(0, 0, WIDTH, HEIGHT); c.textAlign = "center"; c.fillStyle = "#ffd020"; c.font = "900 40px 'Fredoka',sans-serif"; c.fillText("⏸ JEDA", WIDTH / 2, 150);
+    NP_OPTS.forEach((o, i) => { const x = WIDTH / 2 - 150, y = 190 + i * 70, sel = i === NP.sel; c.fillStyle = sel ? "#ffd020" : "rgba(38,48,70,.95)"; c.fillRect(x, y, 300, 52); c.strokeStyle = sel ? "#fff" : "#ffd020"; c.lineWidth = 2; c.strokeRect(x, y, 300, 52); c.fillStyle = sel ? "#000" : "#fff"; c.font = "800 20px 'Plus Jakarta Sans',sans-serif"; c.fillText(o, WIDTH / 2, y + 33); });
+    c.fillStyle = "rgba(255,255,255,.7)"; c.font = "600 13px 'Plus Jakarta Sans',sans-serif"; c.fillText("[P / Esc] lanjut • ↑↓ pilih • Enter konfirmasi", WIDTH / 2, 430);
+  }
+  window.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if (NP.on) { e.stopImmediatePropagation(); e.preventDefault(); if (k === "escape" || k === "p") npToggle(); else if (k === "arrowup" || k === "w") NP.sel = (NP.sel + 2) % 3; else if (k === "arrowdown" || k === "s") NP.sel = (NP.sel + 1) % 3; else if (k === "enter" || k === " ") npChoose(NP.sel); return; }
+    if ((k === "escape" || k === "p") && npState()) { e.stopImmediatePropagation(); e.preventDefault(); npToggle(); }
+  }, true);
+  window.addEventListener("pointerdown", (e) => {
+    if (!NP.on) return; e.stopImmediatePropagation(); e.preventDefault(); if (e.target !== canvas) return; const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * WIDTH, y = (e.clientY - r.top) / r.height * HEIGHT;
+    for (let i = 0; i < 3; i++) if (x > WIDTH / 2 - 150 && x < WIDTH / 2 + 150 && y > 190 + i * 70 && y < 242 + i * 70) { audio.playSFX("ui"); npChoose(i); return; }
+  }, true);
+  for (const evn of ["touchstart", "mousedown"]) window.addEventListener(evn, (e) => { if (!NP.on) return; if (e.target && e.target.closest && e.target.closest("#btn-pause")) return; if (e.target !== canvas) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  (function bindNP() {
+    const b = document.getElementById("btn-pause"); if (!b) return; let last = 0;
+    const h = (e) => { if (!(npState() || NP.on)) return; const n = performance.now(); if (n - last < 350) { e.stopImmediatePropagation(); e.preventDefault(); return; } last = n; e.stopImmediatePropagation(); e.preventDefault(); npToggle(); };
+    for (const evn of ["touchstart", "mousedown", "click"]) b.addEventListener(evn, h, true);
   })();
 
   function update(dt, ticks) {
@@ -4585,7 +4992,9 @@
     }
 
     // Sinkronisasi BGM sesuai latar & boss
-    if (["MAIN_MENU", "CHAPTER_SELECT", "GALLERY", "PLAYING", "STORY_ALLY", "STORY_HANI", "STORY_HANI_ALLY", "BOSS_HANI", "STORY_ALIF_RECRUIT", "RETURN_GARUT_CUTSCENE", "ENDLESS_GARUT"].includes(st)) {
+    if (CS_MUS_STATES.includes(st)) {
+      audio.playTrack("rh_silent");
+    } else if (["MAIN_MENU", "DIFFICULTY", "CHAPTER_SELECT", "GALLERY", "PLAYING", "STORY_ALLY", "STORY_HANI", "STORY_HANI_ALLY", "BOSS_HANI", "STORY_ALIF_RECRUIT", "RETURN_GARUT_CUTSCENE", "ENDLESS_GARUT"].includes(st)) {
       audio.playTrack("bgm_garut");
     } else if (["STORY_AAN", "BOSS_AAN", "STORY_NAZWA", "STORY_NAZWA_ALLY", "BOSS_NAZWA"].includes(st)) {
       audio.playTrack("bgm_boss_aan");
@@ -4595,7 +5004,7 @@
       audio.playTrack("bgm_cimahi");
     } else if (["STORY_BITE_FAJAR", "BOSS_RAYA_REVANDA", "FUSION_CUTSCENE", "MAGLEV_BOSS", "FP_DUEL", "FP_LOSE", "DS_FPS", "DS_LOSE", "DS_WIN", "KF_FADE", "KF_FIGHT", "KF_LOSE", "KF_WIN"].includes(st)) {
       audio.playTrack("bgm_boss_maglev");
-    } else if (["TM_GLITCH", "TM_TERM", "TM_WIN", "TM_SHATTER", "FN_FADE", "FN_INTRO", "FN_FIGHT", "FN_LOSE", "FN_WIN", "FN_CREDITS"].includes(st)) {
+    } else if (["TM_GLITCH", "TM_TERM", "TM_WIN", "TM_SHATTER", "FN_FADE", "FN_INTRO", "FN_FIGHT", "FN_LOSE", "FN_WIN", "FN_CREDITS", "FN_EPI"].includes(st)) {
       audio.playTrack("rh_silent");
     } else if (["GIANT_HAND_CUTSCENE", "STORY_ALIF", "ALIF_BOSS", "TM_FIGHT", "TM_LOSE"].includes(st)) {
       audio.playTrack("bgm_china_alif");
@@ -4634,7 +5043,7 @@
       const on = st === "DS_FPS" || st === "DS_LOSE", fps = on;
       mobileControlsEl.classList.toggle("hidden", !on); btnPauseEl.classList.add("hidden");
       const sh = (id, v) => { const e = document.getElementById(id); if (e) e.classList.toggle("hidden", !v); };
-      sh("btn-attack", false); sh("btn-block", false); sh("btn-fwd", fps); sh("btn-kick", false);
+      sh("btn-attack", fps); sh("btn-block", false); sh("btn-fwd", fps); sh("btn-kick", false);
       dsUpdate(dt);
       return;
     }
@@ -4667,7 +5076,7 @@
       k2dUpdate(dt);
       return;
     }
-    if (st === "MAIN_MENU") {
+    if (st === "MAIN_MENU" || st === "DIFFICULTY") {
       game.scroll_z += 6.5;
     } else if (st === "FOTBAR_CUTSCENE") {
       game.cutscene_timer += dt;
@@ -4718,7 +5127,7 @@
             { kind: "domba_raja", x: 68.0, y: 0.0, z: 620.0 },
             { kind: "aan_jawa", x: 0.0, y: 0.0, z: 780.0, ally: false },
           ];
-          spawnEntranceEffect(68.0, 620.0, "SI RAJA TANDUK DITEMUKAN!", "Domba Agung Bertanduk Emas Negeri Garut", GOLD, EMERALD_GLOW);
+          spawnEntranceEffect(68.0, 620.0, "RAJA TANDUK DITEMUKAN!", "Domba Agung Bertanduk Emas Negeri Garut", GOLD, EMERALD_GLOW);
           break;
         }
 
@@ -4798,7 +5207,7 @@
         ];
         triggerFotbar(
           "FOTBAR #1: GARUT & TANAH JAWI BERSATU!",
-          "Arsyad, Aan Jawa & Si Raja Tanduk berpose setelah Ujian Keris!",
+          "Arsyad, Aan Jawa & Raja Tanduk berpose setelah Ujian Keris!",
           "POST_AAN",
           "BOSS_1"
         );
@@ -4983,7 +5392,7 @@
         if (ent.kind === "nz_shot") {
           ent.z += 38.0;
           if (ent.z >= game.nazwa_z - 30 && Math.abs(ent.x - game.nazwa_x) < 62) {
-            game.nazwa_hp = Math.max(0, game.nazwa_hp - 8);
+            game.nazwa_hp = Math.max(0, game.nazwa_hp - dOut(8));
             game.score += 100; game.shake_timer = 6; audio.playSFX("hit");
             game.popups.push(["HIT! -8", game.nazwa_x, 95, game.nazwa_z, 38]);
             spawnParticles(game.nazwa_x, 45, game.nazwa_z, 12, [WATER_BLUE, CYAN_GLOW, WHITE], [4, 11], 4.0, 10);
@@ -4997,7 +5406,7 @@
         if (Math.abs(ent.z - PLAYER_Z) < 42 && Math.abs(ent.x - game.player_x) < 48) {
           if (ent.kind === "stabilizer") {
             const dmg = 20;
-            game.nazwa_hp = Math.max(0, game.nazwa_hp - dmg);
+            game.nazwa_hp = Math.max(0, game.nazwa_hp - dOut(dmg));
             game.score += 350; game.shake_timer = 10; audio.playSFX("shield");
             game.popups.push([`ORB ENERGI! -${dmg} HP Nazwa!`, game.nazwa_x, 90, game.nazwa_z, 42]);
             spawnParticles(game.nazwa_x, 45, game.nazwa_z, 16, [WATER_BLUE, CYAN_GLOW, GOLD], [4, 11], 4.0, 11);
@@ -5710,7 +6119,68 @@
     ctx.fillText(str, x, y);
   }
 
+
+  // ---- PROLOG EPIK BAB 1 (GARUT) + atmosfer sinematik ----
+  const PG_LINES = [[0.3, "Narasi", "Garut. Gunung Guntur menggeliat di balik lautan kabut..."], [4.6, "Narasi", "Konon, Raja Tanduk — domba bertanduk emas — menjaga keseimbangan tanah Pasundan."], [9.2, "Arsyad", "Tiga hari aku mencarinya. Kalau domba itu hilang, sahabatku Aan dan kampung ini kehilangan harapan."], [14, "Narasi", "Namun di balik retakan langit yang tak terlihat, sesuatu diam-diam mengawasi..."], [18, "Arsyad", "Itu dia! Tunggu, Raja Tanduk!"]];
+  const PG_END = 24;
+  let PG = null;
+  function pgBegin() { PG = { t0: null, off: 0 }; game.state = "PROLOG"; }
+  function pgSkip() { if (!PG) return; const t = PG.cur || 0, nx = PG_LINES.find((l) => l[0] > t + .2); PG.off += nx ? nx[0] - t : PG_END - t; audio.playSFX("ui"); }
+  window.addEventListener("keydown", (e) => { if (game.state === "PROLOG" && [" ", "enter", "z"].includes(e.key.toLowerCase())) { e.preventDefault(); pgSkip(); } });
+  canvas.addEventListener("pointerdown", () => { if (game.state === "PROLOG") pgSkip(); });
+  function pgRidge(c, base, amp, seed, col, dx) { c.fillStyle = col; c.beginPath(); c.moveTo(0, HEIGHT); for (let x = 0; x <= WIDTH; x += 12) { const u = x + dx; c.lineTo(x, base - amp * (.55 + .3 * Math.sin(u * .008 + seed) + .15 * Math.sin(u * .021 + seed * 2.3) + .08 * Math.sin(u * .05 + seed))); } c.lineTo(WIDTH, HEIGHT); c.fill(); }
+  function pgSky(c, t, hz) {
+    const u = Math.min(1, t / 14), g = c.createLinearGradient(0, 0, 0, hz);
+    g.addColorStop(0, `rgb(${18 + u * 40},${14 + u * 60},${50 + u * 90})`); g.addColorStop(.55, `rgb(${120 + u * 110},${60 + u * 90},${110 - u * 20})`); g.addColorStop(1, `rgb(255,${150 + u * 70},${90 + u * 50})`); c.fillStyle = g; c.fillRect(0, 0, WIDTH, hz + 2);
+    c.fillStyle = "rgba(255,255,255,.8)"; for (let i = 0; i < 60; i++) { c.globalAlpha = (1 - u) * .8 * (.5 + .5 * Math.sin(t * 2 + i)); c.fillRect((i * 173) % WIDTH, (i * 61) % (hz * .6), 2, 2); } c.globalAlpha = 1;
+    const sy = hz + 50 - u * 150, sg = c.createRadialGradient(WIDTH * .62, sy, 10, WIDTH * .62, sy, 320); sg.addColorStop(0, "rgba(255,240,180,.95)"); sg.addColorStop(.25, "rgba(255,190,100,.5)"); sg.addColorStop(1, "rgba(255,120,60,0)"); c.fillStyle = sg; c.fillRect(0, 0, WIDTH, hz + 2); c.fillStyle = "#fff6cf"; c.beginPath(); c.arc(WIDTH * .62, sy, 34, 0, 6.28); c.fill();
+  }
+  function pgRender(ticks) {
+    const c = ctx; if (!PG.t0) PG.t0 = ticks; const t = (ticks - PG.t0) / 1000 + PG.off; PG.cur = t; if (t >= PG_END) { game.state = "PLAYING"; PG = null; return; }
+    const hz = 350, z = 1 + t * .0045; c.save(); c.translate(WIDTH / 2, HEIGHT / 2); c.scale(z, z); c.translate(-WIDTH / 2, -HEIGHT / 2);
+    pgSky(c, t, hz);
+    // Gunung Guntur: kerucut gelap, lava menyala, asap
+    const vx = WIDTH * .3; c.fillStyle = "#3a2650"; c.beginPath(); c.moveTo(vx - 330, hz + 20); c.lineTo(vx - 40, hz - 190); c.lineTo(vx + 40, hz - 190); c.lineTo(vx + 330, hz + 20); c.fill();
+    const lv = c.createLinearGradient(0, hz - 200, 0, hz - 110); lv.addColorStop(0, `rgba(255,120,30,${.8 + .2 * Math.sin(t * 5)})`); lv.addColorStop(1, "rgba(255,60,0,0)"); c.fillStyle = lv; c.fillRect(vx - 44, hz - 196, 88, 90);
+    for (let i = 0; i < 16; i++) { const f = (i / 16 + t * .06) % 1; c.fillStyle = `rgba(60,40,70,${.5 * (1 - f)})`; c.beginPath(); c.arc(vx + Math.sin(f * 5 + i) * 30 + f * 90, hz - 200 - f * 190, 20 + f * 50, 0, 6.28); c.fill(); }
+    pgRidge(c, hz + 40, 150, 1.2, "#5a3a6a", -t * 6); pgRidge(c, hz + 85, 120, 3.1, "#3b2a55", -t * 11); pgRidge(c, hz + 140, 90, 5.5, "#241a3a", -t * 18);
+    // Kabut berlapis
+    for (let k = 0; k < 3; k++) { const mg = c.createLinearGradient(0, hz + 20 + k * 40, 0, hz + 100 + k * 40); mg.addColorStop(0, "rgba(255,225,200,0)"); mg.addColorStop(.5, `rgba(255,225,200,${.28 - k * .06})`); mg.addColorStop(1, "rgba(255,225,200,0)"); c.fillStyle = mg; c.fillRect(((t * (8 + k * 6)) % 120) - 120, hz + 20 + k * 40, WIDTH + 240, 90); }
+    pgRidge(c, HEIGHT + 20, 150, 7.7, "#120c1e", -t * 30);
+    // Raja Tanduk di punggungan
+    if (t > 11) { const a = Math.min(1, (t - 11) / 2), sx = WIDTH * .78, sy2 = hz + 55; c.save(); c.globalAlpha = a; const gl = c.createRadialGradient(sx, sy2 - 20, 4, sx, sy2 - 20, 120); gl.addColorStop(0, "rgba(255,220,100,.7)"); gl.addColorStop(1, "rgba(255,200,60,0)"); c.fillStyle = gl; c.fillRect(sx - 130, sy2 - 150, 260, 260); c.fillStyle = "#ffe08a"; c.beginPath(); c.ellipse(sx, sy2 - 20, 38, 22, 0, 0, 6.28); c.fill(); c.fillRect(sx + 24, sy2 - 52, 18, 28); c.beginPath(); c.arc(sx + 42, sy2 - 52, 13, 0, 6.28); c.fill(); c.strokeStyle = "#ffcf40"; c.lineWidth = 5; c.beginPath(); c.arc(sx + 48, sy2 - 62, 15, 3.4, 6.3); c.stroke(); for (const lx of [-24, -10, 12, 26]) c.fillRect(sx + lx, sy2 - 2, 6, 26); c.restore(); }
+    // Arsyad berlari
+    if (t > 17) { const ax = -80 + (t - 17) * 180; c.fillStyle = "#0a0614"; c.fillRect(ax, HEIGHT - 150 + Math.sin(t * 14) * 4, 22, 46); c.beginPath(); c.arc(ax + 11, HEIGHT - 160, 11, 0, 6.28); c.fill(); c.fillStyle = "#e0352b"; c.fillRect(ax - 4, HEIGHT - 168, 30, 7); }
+    // burung
+    c.strokeStyle = "rgba(20,10,30,.8)"; c.lineWidth = 2; for (let i = 0; i < 5; i++) { const bx = (t * 40 + i * 190) % (WIDTH + 100) - 50, by = 90 + i * 22 + Math.sin(t + i) * 8, w = Math.sin(t * 8 + i) * 5; c.beginPath(); c.moveTo(bx - 10, by - w); c.lineTo(bx, by); c.lineTo(bx + 10, by - w); c.stroke(); }
+    c.restore();
+    const vg = c.createRadialGradient(WIDTH / 2, HEIGHT / 2, 220, WIDTH / 2, HEIGHT / 2, 640); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.6)"); c.fillStyle = vg; c.fillRect(0, 0, WIDTH, HEIGHT);
+    const bar = 46 * Math.min(1, t / 1.2); c.fillStyle = "#000"; c.fillRect(0, 0, WIDTH, bar); c.fillRect(0, HEIGHT - bar, WIDTH, bar);
+    if (t < 1.2) { c.fillStyle = `rgba(0,0,0,${1 - t / 1.2})`; c.fillRect(0, 0, WIDTH, HEIGHT); }
+    let cur = null; for (const l of PG_LINES) if (t >= l[0]) cur = l; if (cur && t < 22.2) { const n = Math.floor((t - cur[0]) * 34), who = cur[1], col = who === "Arsyad" ? "#6ef5ff" : "#ffd98a"; c.textAlign = "center"; c.font = "800 15px 'Fredoka',sans-serif"; c.fillStyle = col; c.fillText(who.toUpperCase(), WIDTH / 2, HEIGHT - 112); c.font = "600 21px 'Plus Jakarta Sans',sans-serif"; c.lineWidth = 5; c.strokeStyle = "rgba(0,0,0,.85)"; const tx = cur[2].slice(0, n); c.strokeText(tx, WIDTH / 2, HEIGHT - 80); c.fillStyle = "#fff"; c.fillText(tx, WIDTH / 2, HEIGHT - 80); }
+    if (t > 21 && t < 24) { const a = Math.min(1, (t - 21) / .6) * Math.min(1, (24 - t) / .6); c.globalAlpha = a; c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(0, 210, WIDTH, 120); c.textAlign = "center"; c.fillStyle = "#ffd020"; c.font = "800 18px 'Fredoka',sans-serif"; c.fillText("BAB 1", WIDTH / 2, 248); c.fillStyle = "#fff"; c.font = "900 44px 'Fredoka',sans-serif"; c.fillText("RAJA TANDUK", WIDTH / 2, 298); c.globalAlpha = 1; }
+    c.fillStyle = "rgba(255,255,255,.55)"; c.font = "700 12px sans-serif"; c.textAlign = "right"; c.fillText("Ketuk / Spasi: lanjut ▶▶", WIDTH - 20, bar + 20);
+  }
+  function epicCimindi(c, ticks) {
+    const t = ticks / 1000; c.save();
+    const dim = c.createLinearGradient(0, 0, 0, HEIGHT); dim.addColorStop(0, "rgba(5,20,50,.38)"); dim.addColorStop(1, "rgba(0,40,70,.18)"); c.fillStyle = dim; c.fillRect(0, 0, WIDTH, HEIGHT);
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 7; i++) { const x = 70 + i * 135, gl = c.createRadialGradient(x, 16, 2, x, 16, 110); gl.addColorStop(0, `rgba(120,230,255,${.5 + .15 * Math.sin(t * 2 + i)})`); gl.addColorStop(1, "rgba(60,160,255,0)"); c.fillStyle = gl; c.fillRect(x - 110, 0, 220, 130); }
+    c.strokeStyle = "rgba(190,225,255,.35)"; c.lineWidth = 1.5; for (let i = 0; i < 130; i++) { const sp = 700 + (i % 5) * 160, y = ((t * sp + i * 97) % (HEIGHT + 80)) - 40, x = (i * 71) % (WIDTH + 80) - 20 - y * .12; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 5, y + 20 + i % 3 * 6); c.stroke(); }
+    c.strokeStyle = "rgba(130,210,255,.22)"; c.lineWidth = 2; for (let k = 0; k < 6; k++) { c.beginPath(); for (let x = 0; x <= WIDTH; x += 20) { const y = 420 + k * 24 + Math.sin(x * .02 + t * (2 + k * .4) + k) * (4 + k); x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
+    c.restore();
+    const ph = (t % 9); if (ph < .22) { c.fillStyle = `rgba(215,235,255,${(.22 - ph) * 2.6})`; c.fillRect(0, 0, WIDTH, HEIGHT); if (ph < .12) { c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 3; c.beginPath(); let x = 300 + Math.floor(t / 9) % 5 * 90, y = 0; c.moveTo(x, y); for (let i = 0; i < 7; i++) { x += (i % 2 ? 26 : -22); y += 42; c.lineTo(x, y); } c.stroke(); } }
+    const vg = c.createRadialGradient(WIDTH / 2, HEIGHT / 2, 240, WIDTH / 2, HEIGHT / 2, 650); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,10,30,.5)"); c.fillStyle = vg; c.fillRect(0, 0, WIDTH, HEIGHT);
+  }
+  function epicAtmos(c, ticks) {
+    const t = ticks / 1000; c.save(); c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 5; i++) { const x = 120 + i * 190 + Math.sin(t * .3 + i) * 30, g = c.createLinearGradient(x, 0, x - 160, HEIGHT * .7); g.addColorStop(0, `rgba(255,214,140,${.1 + .04 * Math.sin(t + i)})`); g.addColorStop(1, "rgba(255,214,140,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 50, 0); c.lineTo(x - 110, HEIGHT * .7); c.lineTo(x - 210, HEIGHT * .7); c.fill(); }
+    for (let i = 0; i < 26; i++) { const f = ((t * (.05 + (i % 5) * .02) + i * .137) % 1), x = (f * WIDTH * 1.2 + i * 83) % WIDTH, y = HEIGHT * (.1 + (i * .31 % .7)) + Math.sin(t * 1.5 + i) * 18; c.fillStyle = i % 3 ? "rgba(255,200,120,.5)" : "rgba(255,150,170,.5)"; c.beginPath(); c.ellipse(x, y, 3.5, 2, t + i, 0, 6.28); c.fill(); }
+    c.restore();
+    const vg = c.createRadialGradient(WIDTH / 2, HEIGHT / 2, 260, WIDTH / 2, HEIGHT / 2, 650); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(10,0,25,.42)"); c.fillStyle = vg; c.fillRect(0, 0, WIDTH, HEIGHT);
+  }
   function render(ticks) {
+    if (game.state === "PROLOG" && PG) { pgRender(ticks); return; }
     if ([ "K2D_DUEL", "K2D_WIN", "K2D_LOSE" ].includes(game.state)) { k2dRender(); return; }
     if (fpActive()) { fpRender(); return; }
     if (rhActive()) { rhRender(); return; }
@@ -5741,8 +6211,10 @@
     ctx.translate(-WIDTH * 0.5, -HEIGHT * 0.5);
 
     const collapse_prog = game.state === "SKY_COLLAPSE" ? Math.min(1.0, game.cutscene_timer / 3.2) : 0.0;
-    const env_to_draw = ["MAIN_MENU", "CHAPTER_SELECT", "GALLERY"].includes(game.state) ? "DAY" : game.env_mode;
+    const env_to_draw = ["MAIN_MENU", "DIFFICULTY", "CHAPTER_SELECT", "GALLERY"].includes(game.state) ? "DAY" : game.env_mode;
     draw3DEnvironment(game.scroll_z, cam_x, cam_y, env_to_draw, collapse_prog, ticks);
+    if (env_to_draw === "DAY" && ACTIVE_PLAY_STATES.includes(game.state)) epicAtmos(ctx, ticks);
+    if (env_to_draw === "CIMINDI" && ACTIVE_PLAY_STATES.includes(game.state)) epicCimindi(ctx, ticks);
 
     // Efek Speed Lines saat memacu domba
     if (isMounted && ACTIVE_PLAY_STATES.includes(game.state) && game.state !== "PAUSED") {
@@ -5782,7 +6254,7 @@
       else if (g_kind === "sobana") draw3DMesh(buildSobana3D(rot_x, 0.0, 420.0, ticks), cam_x, cam_y);
       else if (g_kind === "robot_cina") draw3DMesh(buildRobotCina3D(rot_x, 0.0, 420.0, ticks), cam_x, cam_y);
       else if (g_kind === "keris") draw3DMesh(buildKeris3D(rot_x, 0.0, 420.0, ticks), cam_x, cam_y);
-    } else if (!["MAIN_MENU", "CHAPTER_SELECT"].includes(game.state)) {
+    } else if (!["MAIN_MENU", "DIFFICULTY", "CHAPTER_SELECT"].includes(game.state)) {
       const render_queue = [];
       for (const ent of game.entities) {
         // SINGLETON Aan Jawa: bila pendamping (aan_ally) aktif, entitas ally lama TIDAK boleh digambar lagi
@@ -5995,6 +6467,21 @@
     // =================================================================
     // UI OVERLAYS PER STATE
     // =================================================================
+    if (game.state === "DIFFICULTY") {
+      ctx.fillStyle = "rgba(10, 14, 24, 0.6)"; ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      drawRoundBox(105, 36, WIDTH - 210, 488, 22, "rgba(18, 24, 38, 0.92)", rgbStr(GOLD), 2);
+      drawText("PILIH TINGKAT KESULITAN", WIDTH / 2, 84, "700 32px 'Fredoka', sans-serif", rgbStr(GOLD));
+      DIFF_NAMES.forEach((nm, i) => {
+        const sel = i === game.diff_idx, bx = WIDTH / 2 - 260, by = 118 + i * 92, bw = 520, bh = 78;
+        drawRoundBox(bx, by, bw, bh, 14, sel ? rgbStr(GOLD) : "rgba(38, 48, 70, 0.92)", sel ? rgbStr(WHITE) : rgbStr(GOLD), 2);
+        drawText((i + 1) + ".  " + nm + (i === DIFF.i ? "  ✓" : ""), WIDTH / 2, by + 28, "800 24px 'Plus Jakarta Sans', sans-serif", sel ? rgbStr(BLACK) : rgbStr(WHITE));
+        drawText(DIFF_DESC[i], WIDTH / 2, by + 56, "600 14px 'Plus Jakarta Sans', sans-serif", sel ? "rgb(40,30,10)" : "rgb(205,215,235)");
+        game.clickZones.push({ x: bx, y: by, w: bw, h: bh, onClick: () => { audio.playSFX("ui"); pickDiff(i); } });
+      });
+      drawText("↑↓ / 1-4 pilih • Enter pilih • Esc kembali", WIDTH / 2, 500, "600 13px 'Plus Jakarta Sans', sans-serif", "rgb(215, 225, 240)");
+      return;
+    }
+
     if (game.state === "MAIN_MENU") {
       ctx.fillStyle = "rgba(10, 14, 24, 0.55)";
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
@@ -6015,6 +6502,11 @@
         game.clickZones.push({ x: bx, y: by, w: bw, h: bh, onClick: () => executeMainMenu(i) });
       });
 
+      drawRoundBox(652, 396, 190, 52, 12, "rgba(38, 48, 70, 0.95)", rgbStr(CYAN_GLOW), 2);
+      drawText("KESULITAN [K]", 747, 412, "600 11px 'Plus Jakarta Sans', sans-serif", "rgb(215, 225, 240)");
+      drawText(DIFF_NAMES[DIFF.i], 747, 432, "800 18px 'Plus Jakarta Sans', sans-serif", rgbStr(GOLD));
+      game.clickZones.push({ x: 652, y: 396, w: 190, h: 52, onClick: openDiff });
+
       drawText("Kontrol: [A/D] Pindah Jalur • [W/Spasi] Lompat • [P] Pause • Touch/Swipe HP", WIDTH / 2, 464, "500 13px 'Plus Jakarta Sans', sans-serif", "rgb(215, 225, 240)");
       drawText("Klik atau Tap tombol menu di atas untuk memulai!", WIDTH / 2, 492, "700 13px 'Plus Jakarta Sans', sans-serif", rgbStr(EMERALD_GLOW));
       return;
@@ -6025,6 +6517,7 @@
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
       drawText("PILIH CHAPTER PETUALANGAN", WIDTH / 2, 42, "700 28px 'Fredoka', sans-serif", rgbStr(GOLD));
+      drawText("Kesulitan: " + DIFF_NAMES[DIFF.i] + " (ubah di menu utama)", WIDTH / 2, 66, "700 13px 'Plus Jakarta Sans', sans-serif", rgbStr(CYAN_GLOW));
 
       CHAPTER_LIST.forEach(([ch_title, cp_key], i) => {
         const col = i % 2;
@@ -6152,10 +6645,10 @@
     // Banner Cutscene Otomatis
     if (["ERUPTION_CUTSCENE", "ASCEND_CUTSCENE", "SKY_COLLAPSE", "BITE_CUTSCENE", "FUSION_CUTSCENE", "GIANT_HAND_CUTSCENE", "RETURN_GARUT_CUTSCENE"].includes(game.state)) {
       const banners = {
-        ERUPTION_CUTSCENE: ["SEGEL GUNUNG GARUT AKTIF!", rgbStr(ORANGE), "Si Raja Tanduk menginjak batu larangan. Ternyata bukan batu hias...", rgbStr(WHITE)],
+        ERUPTION_CUTSCENE: ["SEGEL GUNUNG GARUT AKTIF!", rgbStr(ORANGE), "Raja Tanduk menginjak batu larangan. Ternyata bukan batu hias...", rgbStr(WHITE)],
         ASCEND_CUTSCENE: ["TERLEMPAR MENUJU NEGERI DI ATAS LANGIT...", rgbStr(GOLD), "Awan keemasan menyambut di cakrawala tertinggi...", rgbStr(CYAN_GLOW)],
         SKY_COLLAPSE: ["JALUR AWAN KEHILANGAN PENOPANG!", rgbStr(RED), "Aura Judan Fikrul padam. Jembatan awan ikut menyerah...", rgbStr(WHITE)],
-        BITE_CUTSCENE: ["KRAUK!! FIKRUL DIGIGIT SI RAJA TANDUK!", rgbStr(GOLD), "Fajar datang menolong sebelum domba meminta gigitan kedua...", rgbStr(CYAN_GLOW)],
+        BITE_CUTSCENE: ["KRAUK!! FIKRUL DIGIGIT RAJA TANDUK!", rgbStr(GOLD), "Fajar datang menolong sebelum domba meminta gigitan kedua...", rgbStr(CYAN_GLOW)],
         FUSION_CUTSCENE: ["INTI MAGLEV AKTIF DI LUAR PROSEDUR!", rgbStr(MAGENTA_MAGNET), "Dua pendekar mengabaikan tulisan PERINGATAN dan menyatu...", rgbStr(CYAN_GLOW)],
         GIANT_HAND_CUTSCENE: ["PRASASTI ALIF: LIFT ANTAR-BENUA!", rgbStr(CYAN_GLOW), "Konvoi naik menuju China. Sayangnya tombol turun tidak ditemukan...", rgbStr(GOLD)],
         RETURN_GARUT_CUTSCENE: ["KEMBALI KE GARUT BERSAMA SAHABAT NUSANTARA!", rgbStr(GOLD), "Konvoi 3 Domba Tangguh melaju pulang menuju tanah Pasundan!", rgbStr(CYAN_GLOW)],
@@ -6194,7 +6687,7 @@
 
       if (game.state === "PLAYING" || game.paused_from === "PLAYING") {
         const prog = Math.min(1.0, game.distance / TARGET_GARUT);
-        drawText(`Menuju Si Raja Tanduk: ${Math.min(Math.floor(game.distance), TARGET_GARUT)}m / ${TARGET_GARUT}m`, WIDTH / 2, 20, "700 15px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK), "center", false);
+        drawText(`Menuju Raja Tanduk: ${Math.min(Math.floor(game.distance), TARGET_GARUT)}m / ${TARGET_GARUT}m`, WIDTH / 2, 20, "700 15px 'Plus Jakarta Sans', sans-serif", rgbStr(BLACK), "center", false);
         drawRoundBox(bar_x, 34, bar_w, bar_h, 6, rgbStr(WHITE), rgbStr(BLACK), 2);
         drawRoundBox(bar_x, 34, bar_w * prog, bar_h, 6, rgbStr(GOLD), null);
       } else if (game.state === "BOSS_AAN" || game.paused_from === "BOSS_AAN") {
@@ -6299,13 +6792,27 @@
 
   let lastTime = performance.now();
   function gameLoop(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000.0);
+    const dt0 = Math.min(0.05, (now - lastTime) / 1000.0);
     lastTime = now;
-    update(dt, now);
+    if (NP.on && !npState()) { NP.on = false; try { audio.ctx && audio.ctx.resume(); } catch (e) { } }
+    if (BI.on) BI.fz += dt0;
+    const frz = BI.on && ["BOSS_AAN", "BOSS_NAZWA", "BOSS_REVI", "BOSS_RAYA_REVANDA", "BOSS_HANI", "ALIF_BOSS", "MAGLEV_BOSS", "K2D_DUEL", "DS_FPS", "TM_FIGHT"].includes(game.state);
+    const RB = ["BOSS_AAN", "BOSS_NAZWA", "BOSS_REVI", "BOSS_RAYA_REVANDA", "BOSS_HANI", "ALIF_BOSS", "MAGLEV_BOSS"];
+    const frz2 = !!game.entrance_banner && RB.includes(game.state);
+    if (frz2 && !NP.on) { const eb = game.entrance_banner; eb.timer += dt0; for (let i = game.entrance_fx.length - 1; i >= 0; i--) { const fx = game.entrance_fx[i]; fx.timer += dt0; if (fx.timer >= fx.maxTimer) game.entrance_fx.splice(i, 1); } if (eb.timer >= eb.maxTimer) game.entrance_banner = null; }
+    const dt = NP.on || frz || frz2 ? 0 : dt0;
+    if ((frz || frz2) && RB.includes(game.state)) game.shake_timer = Math.max(0, game.shake_timer - 1);
+    else update(dt, now);
+    bossWatch();
     render(now);
     nzOverlay();
     dsOverlay(dt);
+    biOverlay(NP.on || game.state === "PAUSED" ? 0 : dt0);
     k2dOverlay(dt);
+    gtOverlay(dt);
+    npOverlay();
+    if (anyModule() || npState()) btnPauseEl.classList.toggle("hidden", !(npState() || NP.on));
+    if (csMusKey && !CS_MUS_STATES.includes(game.state)) csMusic(null);
     requestAnimationFrame(gameLoop);
   }
 
